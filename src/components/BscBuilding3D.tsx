@@ -2,11 +2,14 @@
 
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import * as THREE from "three";
-import { Box, Layers, RotateCcw } from "lucide-react";
+import { Box, Layers, Minus, Plus, RotateCcw } from "lucide-react";
 
 interface BscBuilding3DProps {
   introDone: boolean;
 }
+
+type MaterialKind = "concrete" | "mid" | "glass" | "road" | "foliage";
+type CameraPresetId = "front" | "aerial" | "closeup";
 
 interface BuildingAssembly {
   group: THREE.Group;
@@ -14,9 +17,20 @@ interface BuildingAssembly {
   delay: number;
 }
 
-const DEFAULT_ROT_Y = -0.62;
-const DEFAULT_ROT_X = 0.28;
-const MIN_PITCH = 0.14;
+const CAMERA_PRESETS: Record<
+  CameraPresetId,
+  { label: string; rotY: number; rotX: number; zoom: number }
+> = {
+  front: { label: "หน้าตึก", rotY: -0.52, rotX: 0.19, zoom: 1.0 },
+  aerial: { label: "มุมสูง", rotY: -0.78, rotX: 0.62, zoom: 0.9 },
+  closeup: { label: "โคลสอัป", rotY: -0.34, rotX: 0.15, zoom: 1.32 },
+};
+
+const BASE_CAM_Z = 13.0;
+const MIN_ZOOM = 0.75;
+const MAX_ZOOM = 1.45;
+const ZOOM_STEP = 0.15;
+const MIN_PITCH = 0.1;
 const MAX_PITCH = 0.85;
 
 function easeOutCubic(t: number): number {
@@ -24,8 +38,7 @@ function easeOutCubic(t: number): number {
 }
 
 /**
- * Generates surface grid lines on a box face so architectural facades look
- * like crisp CAD curtain-wall mullions rather than blank cubes.
+ * Generates surface mullion grid lines on a facade plane.
  */
 function createFacadeGridGeometry(
   width: number,
@@ -52,17 +65,31 @@ function createFacadeGridGeometry(
 }
 
 /**
- * Generates an open architectural diagonal truss / V-brace polyline on a plane.
+ * Generates an extruded sloped-roof volume so the front pavilion captures
+ * the signature pitched cantilever silhouette of the BSc building.
  */
-function createTrussGeometry(
-  points: Array<[number, number, number]>
+function createCantileverPavilionGeometry(
+  width: number,
+  depth: number,
+  frontHeight: number,
+  rearHeight: number,
+  frontOverhangSlope: number
 ): THREE.BufferGeometry {
-  const vertices: number[] = [];
-  for (let i = 0; i < points.length - 1; i++) {
-    vertices.push(...points[i], ...points[i + 1]);
-  }
-  const geo = new THREE.BufferGeometry();
-  geo.setAttribute("position", new THREE.Float32BufferAttribute(vertices, 3));
+  const halfW = width / 2;
+  const shape = new THREE.Shape();
+  // Profile in XY (front-right view), extruded along Z (depth)
+  shape.moveTo(-halfW, 0);
+  shape.lineTo(halfW, 0);
+  shape.lineTo(halfW + frontOverhangSlope * 0.4, rearHeight);
+  shape.lineTo(-halfW - frontOverhangSlope, frontHeight);
+  shape.closePath();
+
+  const geo = new THREE.ExtrudeGeometry(shape, {
+    depth,
+    bevelEnabled: false,
+    steps: 1,
+  });
+  geo.translate(0, 0, -depth / 2);
   return geo;
 }
 
@@ -71,22 +98,27 @@ export function BscBuilding3D({ introDone }: BscBuilding3DProps) {
   const [webglFailed, setWebglFailed] = useState(false);
   const [exploded, setExploded] = useState(false);
   const [wireframeMode, setWireframeMode] = useState(false);
+  const [activePreset, setActivePreset] = useState<CameraPresetId | null>("front");
+  const [zoom, setZoom] = useState(CAMERA_PRESETS.front.zoom);
   const [hasInteracted, setHasInteracted] = useState(false);
 
-  // Refs synced into the animation loop without re-creating the WebGL context
   const explodedRef = useRef(false);
   const wireframeRef = useRef(false);
   const introDoneRef = useRef(introDone);
-  const targetResetRef = useRef(false);
+  const targetZoomRef = useRef(CAMERA_PRESETS.front.zoom);
+  const targetCameraPoseRef = useRef<{ rotY: number; rotX: number } | null>(
+    null
+  );
   const replayAssemblyRef = useRef(false);
 
   const solidMeshesRef = useRef<THREE.Mesh[]>([]);
   const edgeLinesRef = useRef<THREE.LineSegments[]>([]);
   const edgeMatInkRef = useRef<THREE.LineBasicMaterial | null>(null);
   const edgeMatCadRef = useRef<THREE.LineBasicMaterial | null>(null);
+
   const rotStateRef = useRef({
-    rotY: DEFAULT_ROT_Y,
-    rotX: DEFAULT_ROT_X,
+    rotY: CAMERA_PRESETS.front.rotY,
+    rotX: CAMERA_PRESETS.front.rotX,
     velY: 0,
     velX: 0,
     dragging: false,
@@ -105,6 +137,10 @@ export function BscBuilding3D({ introDone }: BscBuilding3DProps) {
   }, [introDone]);
 
   useEffect(() => {
+    targetZoomRef.current = zoom;
+  }, [zoom]);
+
+  useEffect(() => {
     wireframeRef.current = wireframeMode;
     for (const mesh of solidMeshesRef.current) {
       mesh.visible = !wireframeMode;
@@ -119,9 +155,32 @@ export function BscBuilding3D({ introDone }: BscBuilding3DProps) {
     }
   }, [wireframeMode]);
 
+  const handleSelectPreset = useCallback((presetId: CameraPresetId) => {
+    const preset = CAMERA_PRESETS[presetId];
+    setActivePreset(presetId);
+    setZoom(preset.zoom);
+    targetCameraPoseRef.current = { rotY: preset.rotY, rotX: preset.rotX };
+    rotStateRef.current.velY = 0;
+    rotStateRef.current.velX = 0;
+    rotStateRef.current.lastInteractAt = performance.now();
+  }, []);
+
+  const handleZoomStep = useCallback((delta: number) => {
+    setActivePreset(null);
+    setZoom((prev) => {
+      const next = Math.round((prev + delta) * 100) / 100;
+      return Math.max(MIN_ZOOM, Math.min(MAX_ZOOM, next));
+    });
+  }, []);
+
   const handleResetView = useCallback(() => {
     setExploded(false);
-    targetResetRef.current = true;
+    setActivePreset("front");
+    setZoom(CAMERA_PRESETS.front.zoom);
+    targetCameraPoseRef.current = {
+      rotY: CAMERA_PRESETS.front.rotY,
+      rotX: CAMERA_PRESETS.front.rotX,
+    };
     replayAssemblyRef.current = true;
     rotStateRef.current.velY = 0;
     rotStateRef.current.velX = 0;
@@ -162,51 +221,85 @@ export function BscBuilding3D({ introDone }: BscBuilding3DProps) {
       0.1,
       100
     );
-    camera.position.set(0, 2.35, 13.6);
-    camera.lookAt(0, 1.35, 0);
+    let currentZoom = targetZoomRef.current;
+    camera.position.set(0, 1.95, BASE_CAM_Z / currentZoom);
+    camera.lookAt(0, 1.55, 0);
 
-    // Subtle directional lighting for dark ink shading variation across faces
-    const ambientLight = new THREE.AmbientLight(0xffffff, 0.72);
-    const keyLight = new THREE.DirectionalLight(0xffffff, 0.95);
-    keyLight.position.set(8, 14, 10);
-    const fillLight = new THREE.DirectionalLight(0xffe600, 0.25);
-    fillLight.position.set(-10, 4, -6);
-    scene.add(ambientLight, keyLight, fillLight);
+    // Sculpted Ink + Glass Sheen Studio Lighting
+    const hemiLight = new THREE.HemisphereLight(0xf4f4f0, 0x080b11, 0.58);
+    const keyLight = new THREE.DirectionalLight(0xffffff, 1.05);
+    keyLight.position.set(9, 15, 11);
+    const rimLight = new THREE.DirectionalLight(0xffe600, 0.3);
+    rimLight.position.set(-10, 6, -8);
+    const backFillLight = new THREE.DirectionalLight(0xdbeafe, 0.35);
+    backFillLight.position.set(4, 5, -12);
+    scene.add(hemiLight, keyLight, rimLight, backFillLight);
 
-    // Shared Materials (disposed cleanly on unmount)
+    // Resource tracking for clean disposal
     const disposables: Array<{ dispose: () => void }> = [];
     const registerDisposable = <T extends { dispose: () => void }>(item: T): T => {
       disposables.push(item);
       return item;
     };
 
-    const solidInkMat = registerDisposable(
-      new THREE.MeshStandardMaterial({
-        color: 0x080b11,
-        roughness: 0.85,
-        metalness: 0.08,
-        polygonOffset: true,
-        polygonOffsetFactor: 1,
-        polygonOffsetUnits: 1,
-      })
-    );
-
-    const solidSurfaceMat = registerDisposable(
-      new THREE.MeshStandardMaterial({
-        color: 0x0d131f,
-        roughness: 0.75,
-        metalness: 0.12,
-        polygonOffset: true,
-        polygonOffsetFactor: 1,
-        polygonOffsetUnits: 1,
-      })
-    );
+    const materials: Record<MaterialKind, THREE.MeshStandardMaterial> = {
+      concrete: registerDisposable(
+        new THREE.MeshStandardMaterial({
+          color: 0x080b11,
+          roughness: 0.86,
+          metalness: 0.08,
+          polygonOffset: true,
+          polygonOffsetFactor: 1,
+          polygonOffsetUnits: 1,
+        })
+      ),
+      mid: registerDisposable(
+        new THREE.MeshStandardMaterial({
+          color: 0x111927,
+          roughness: 0.72,
+          metalness: 0.15,
+          polygonOffset: true,
+          polygonOffsetFactor: 1,
+          polygonOffsetUnits: 1,
+        })
+      ),
+      glass: registerDisposable(
+        new THREE.MeshStandardMaterial({
+          color: 0x162238,
+          roughness: 0.22,
+          metalness: 0.58,
+          polygonOffset: true,
+          polygonOffsetFactor: 1,
+          polygonOffsetUnits: 1,
+        })
+      ),
+      road: registerDisposable(
+        new THREE.MeshStandardMaterial({
+          color: 0x0a0f1a,
+          roughness: 0.92,
+          metalness: 0.04,
+          polygonOffset: true,
+          polygonOffsetFactor: 1,
+          polygonOffsetUnits: 1,
+        })
+      ),
+      foliage: registerDisposable(
+        new THREE.MeshStandardMaterial({
+          color: 0x0f172a,
+          roughness: 0.82,
+          metalness: 0.06,
+          polygonOffset: true,
+          polygonOffsetFactor: 1,
+          polygonOffsetUnits: 1,
+        })
+      ),
+    };
 
     const edgeMatInk = registerDisposable(
       new THREE.LineBasicMaterial({
         color: 0xffffff,
         transparent: true,
-        opacity: 0.88,
+        opacity: 0.86,
       })
     );
     const edgeMatCad = registerDisposable(
@@ -250,16 +343,13 @@ export function BscBuilding3D({ introDone }: BscBuilding3DProps) {
       opts: {
         pos?: [number, number, number];
         rot?: [number, number, number];
+        mat?: MaterialKind;
         isAccent?: boolean;
-        surfaceShade?: boolean;
         edgeThreshold?: number;
       } = {}
     ) => {
       registerDisposable(geo);
-      const mesh = new THREE.Mesh(
-        geo,
-        opts.surfaceShade ? solidSurfaceMat : solidInkMat
-      );
+      const mesh = new THREE.Mesh(geo, materials[opts.mat ?? "concrete"]);
       if (opts.pos) mesh.position.set(...opts.pos);
       if (opts.rot) mesh.rotation.set(...opts.rot);
       mesh.visible = !wireframeRef.current;
@@ -284,6 +374,56 @@ export function BscBuilding3D({ introDone }: BscBuilding3DProps) {
         edgeLines.push(line);
       }
       return mesh;
+    };
+
+    /**
+     * Places a thick physical 3D structural beam connecting two 3D points.
+     */
+    const addDiagonalBeam = (
+      parent: THREE.Group,
+      start: [number, number, number],
+      end: [number, number, number],
+      thickness = 0.11,
+      depth = 0.12,
+      isAccent = false
+    ) => {
+      const vStart = new THREE.Vector3(...start);
+      const vEnd = new THREE.Vector3(...end);
+      const dir = new THREE.Vector3().subVectors(vEnd, vStart);
+      const len = dir.length();
+      if (len < 0.001) return;
+
+      const mid = new THREE.Vector3().addVectors(vStart, vEnd).multiplyScalar(0.5);
+      const quat = new THREE.Quaternion().setFromUnitVectors(
+        new THREE.Vector3(0, 1, 0),
+        dir.normalize()
+      );
+      const geo = registerDisposable(
+        new THREE.BoxGeometry(thickness, len, depth)
+      );
+
+      const mesh = new THREE.Mesh(geo, materials.concrete);
+      mesh.position.copy(mid);
+      mesh.quaternion.copy(quat);
+      mesh.visible = !wireframeRef.current;
+      parent.add(mesh);
+      solidMeshes.push(mesh);
+
+      const edgesGeo = registerDisposable(new THREE.EdgesGeometry(geo, 18));
+      const line = new THREE.LineSegments(
+        edgesGeo,
+        isAccent
+          ? accentLineMat
+          : wireframeRef.current
+            ? edgeMatCad
+            : edgeMatInk
+      );
+      line.position.copy(mid);
+      line.quaternion.copy(quat);
+      parent.add(line);
+      if (!isAccent) {
+        edgeLines.push(line);
+      }
     };
 
     const addLineDetail = (
@@ -313,45 +453,144 @@ export function BscBuilding3D({ introDone }: BscBuilding3DProps) {
       return line;
     };
 
-    // Root Pivot centered at building base
+    const addMaquetteTree = (
+      parent: THREE.Group,
+      x: number,
+      z: number,
+      scale = 1
+    ) => {
+      // Trunk
+      addArchPart(
+        parent,
+        new THREE.CylinderGeometry(0.035 * scale, 0.055 * scale, 0.42 * scale, 6),
+        { pos: [x, 0.21 * scale + 0.18, z], mat: "concrete" }
+      );
+      // Multi-cluster faceted geometric canopy
+      const clusters: Array<[number, number, number, number]> = [
+        [0, 0.54, 0, 0.28],
+        [-0.16, 0.46, 0.1, 0.2],
+        [0.16, 0.48, -0.08, 0.21],
+      ];
+      clusters.forEach(([ox, oy, oz, r]) => {
+        addArchPart(
+          parent,
+          new THREE.IcosahedronGeometry(r * scale, 0),
+          {
+            pos: [x + ox * scale, oy * scale + 0.18, z + oz * scale],
+            mat: "foliage",
+            edgeThreshold: 8,
+          }
+        );
+      });
+    };
+
     const worldPivot = new THREE.Group();
-    worldPivot.position.set(0, -0.25, 0);
-    worldPivot.rotation.set(DEFAULT_ROT_X, DEFAULT_ROT_Y, 0);
+    worldPivot.position.set(0, -0.22, 0);
+    worldPivot.rotation.set(
+      CAMERA_PRESETS.front.rotX,
+      CAMERA_PRESETS.front.rotY,
+      0
+    );
     scene.add(worldPivot);
 
     // ------------------------------------------------------------------
-    // 1. Plinth & Compass Base (Architectural Ground + Rings)
+    // 1. Plinth, Plaza Steps, Curved Driveway & Architectural Maquette Trees
     // ------------------------------------------------------------------
     const plinthGroup = new THREE.Group();
-    addArchPart(plinthGroup, new THREE.BoxGeometry(7.2, 0.22, 5.2), {
-      pos: [0.1, 0.11, 0],
+    // Main architectural terrace slab
+    addArchPart(plinthGroup, new THREE.BoxGeometry(7.6, 0.18, 5.4), {
+      pos: [0.15, 0.09, -0.1],
+      mat: "concrete",
     });
-    // Entrance wide stairs in front of pavilion
-    for (let s = 0; s < 4; s++) {
+    // Sub-plinth step around front pavilion
+    addArchPart(plinthGroup, new THREE.BoxGeometry(3.4, 0.12, 2.5), {
+      pos: [-1.45, 0.24, 1.0],
+      mat: "mid",
+    });
+
+    // Wide 6-step entrance staircase right in front of the portico
+    for (let s = 0; s < 6; s++) {
       addArchPart(
         plinthGroup,
-        new THREE.BoxGeometry(2.5 + s * 0.18, 0.09, 0.28),
-        { pos: [-1.15, 0.045 + (3 - s) * 0.06, 2.25 + s * 0.24] }
+        new THREE.BoxGeometry(2.35 + s * 0.1, 0.055, 0.19),
+        {
+          pos: [-0.75, 0.03 + (5 - s) * 0.035, 2.28 + s * 0.17],
+          mat: "mid",
+        }
       );
     }
 
-    // Subtle CAD Ground Grid
-    const gridHelper = new THREE.GridHelper(10.5, 16, 0x080b11, 0x080b11);
+    // Left-front stepped retaining parapet & accessibility ramp wrap
+    addArchPart(plinthGroup, new THREE.BoxGeometry(0.12, 0.28, 2.8), {
+      pos: [-3.12, 0.26, 1.1],
+      mat: "mid",
+    });
+    addArchPart(plinthGroup, new THREE.BoxGeometry(1.5, 0.24, 0.12), {
+      pos: [-2.4, 0.24, 2.48],
+      mat: "mid",
+    });
+
+    // Curved Foreground Plaza Road Ribbon + White Dashed Centerline
+    const roadShape = new THREE.Shape();
+    roadShape.absarc(0.4, -0.6, 4.7, Math.PI * 0.68, Math.PI * 1.18, false);
+    roadShape.absarc(0.4, -0.6, 3.85, Math.PI * 1.18, Math.PI * 0.68, true);
+    roadShape.closePath();
+    const roadGeo = new THREE.ExtrudeGeometry(roadShape, {
+      depth: 0.03,
+      bevelEnabled: false,
+      curveSegments: 28,
+    });
+    roadGeo.rotateX(Math.PI / 2);
+    addArchPart(plinthGroup, roadGeo, {
+      pos: [0, 0.035, 0],
+      mat: "road",
+      edgeThreshold: 25,
+    });
+
+    // Road dashed centerline
+    const roadDashPts: number[] = [];
+    for (let i = 0; i < 20; i += 2) {
+      const t1 = Math.PI * (0.7 + (i / 20) * 0.46);
+      const t2 = Math.PI * (0.7 + ((i + 1) / 20) * 0.46);
+      roadDashPts.push(
+        0.4 + Math.cos(t1) * 4.27,
+        0.05,
+        -0.6 - Math.sin(t1) * 4.27,
+        0.4 + Math.cos(t2) * 4.27,
+        0.05,
+        -0.6 - Math.sin(t2) * 4.27
+      );
+    }
+    const roadDashGeo = new THREE.BufferGeometry();
+    roadDashGeo.setAttribute(
+      "position",
+      new THREE.Float32BufferAttribute(roadDashPts, 3)
+    );
+    addLineDetail(plinthGroup, roadDashGeo, { isAccent: true });
+
+    // 5 Geometric Maquette Trees framed like the original illustration
+    addMaquetteTree(plinthGroup, -3.55, 1.35, 0.92);
+    addMaquetteTree(plinthGroup, 1.15, 2.05, 1.12);
+    addMaquetteTree(plinthGroup, 1.85, 2.25, 0.85);
+    addMaquetteTree(plinthGroup, 2.95, 1.7, 0.95);
+    addMaquetteTree(plinthGroup, 3.6, 1.1, 0.8);
+
+    // CAD Ground Grid + Counter-Rotating Compass Rings
+    const gridHelper = new THREE.GridHelper(11.4, 18, 0x080b11, 0x080b11);
     if (Array.isArray(gridHelper.material)) {
       gridHelper.material.forEach((m) => {
         m.transparent = true;
-        m.opacity = 0.14;
+        m.opacity = 0.13;
         registerDisposable(m);
       });
     } else {
       gridHelper.material.transparent = true;
-      gridHelper.material.opacity = 0.14;
+      gridHelper.material.opacity = 0.13;
       registerDisposable(gridHelper.material);
     }
     registerDisposable(gridHelper.geometry);
     plinthGroup.add(gridHelper);
 
-    // Counter-rotating architectural compass rings around base
     const outerCompassGroup = new THREE.Group();
     const innerCompassGroup = new THREE.Group();
     const makeCircleGeo = (radius: number, segments: number, dashed: boolean) => {
@@ -374,181 +613,307 @@ export function BscBuilding3D({ introDone }: BscBuilding3DProps) {
       return registerDisposable(g);
     };
     outerCompassGroup.add(
-      new THREE.LineSegments(makeCircleGeo(4.85, 72, true), ringCadMat)
+      new THREE.LineSegments(makeCircleGeo(5.35, 80, true), ringCadMat)
     );
-    // 4 Yellow #FFE600 cardinal ticks on outer ring
     const tickPts: number[] = [];
     for (let k = 0; k < 4; k++) {
       const ang = (k * Math.PI) / 2;
       tickPts.push(
-        Math.cos(ang) * 4.55,
+        Math.cos(ang) * 5.05,
         0.03,
-        Math.sin(ang) * 4.55,
-        Math.cos(ang) * 5.08,
+        Math.sin(ang) * 5.05,
+        Math.cos(ang) * 5.6,
         0.03,
-        Math.sin(ang) * 5.08
+        Math.sin(ang) * 5.6
       );
     }
     const tickGeo = registerDisposable(new THREE.BufferGeometry());
     tickGeo.setAttribute("position", new THREE.Float32BufferAttribute(tickPts, 3));
     outerCompassGroup.add(new THREE.LineSegments(tickGeo, accentLineMat));
     innerCompassGroup.add(
-      new THREE.LineSegments(makeCircleGeo(4.25, 64, false), subtleGridMat)
+      new THREE.LineSegments(makeCircleGeo(4.7, 72, false), subtleGridMat)
     );
     plinthGroup.add(outerCompassGroup, innerCompassGroup);
 
     // ------------------------------------------------------------------
-    // 2. Front Glass Auditorium Pavilion (Iconic V/X-brace + Canopy)
+    // 2. Front Cantilevered Auditorium Pavilion (Pitched Roof + 3D A-Braces)
     // ------------------------------------------------------------------
     const frontWingGroup = new THREE.Group();
-    // Main pavilion body
-    addArchPart(frontWingGroup, new THREE.BoxGeometry(2.85, 2.35, 2.25), {
-      pos: [-1.45, 1.4, 0.95],
-      surfaceShade: true,
+
+    // Recessed ground-floor glass lobby tucked under cantilever overhang
+    addArchPart(frontWingGroup, new THREE.BoxGeometry(2.55, 0.82, 1.9), {
+      pos: [-1.42, 0.68, 0.92],
+      mat: "glass",
     });
-    // Angled rising roofline parapet
-    addArchPart(frontWingGroup, new THREE.BoxGeometry(2.92, 0.22, 2.32), {
-      pos: [-1.45, 2.68, 0.92],
-      rot: [0, 0, 0.1],
+    addLineDetail(
+      frontWingGroup,
+      createFacadeGridGeometry(2.5, 0.78, 9, 2),
+      { pos: [-1.42, 0.68, 1.88] }
+    );
+    addLineDetail(
+      frontWingGroup,
+      createFacadeGridGeometry(1.86, 0.78, 6, 2),
+      { pos: [-2.705, 0.68, 0.92], rot: [0, Math.PI / 2, 0] }
+    );
+
+    // Recessed ground-floor support piers
+    [
+      [-2.58, 1.8],
+      [-1.42, 1.8],
+      [-0.25, 1.8],
+      [-2.58, 0.12],
+    ].forEach(([px, pz]) => {
+      addArchPart(frontWingGroup, new THREE.BoxGeometry(0.14, 0.86, 0.14), {
+        pos: [px, 0.68, pz],
+        mat: "concrete",
+      });
+    });
+
+    // Upper sculpted cantilevered glass pavilion (pitched upward at front-left)
+    const upperPavilionGeo = createCantileverPavilionGeometry(
+      2.82,
+      2.22,
+      1.85,
+      1.48,
+      0.26
+    );
+    addArchPart(frontWingGroup, upperPavilionGeo, {
+      pos: [-1.45, 1.06, 0.96],
+      mat: "glass",
+      edgeThreshold: 16,
+    });
+
+    // Crisp pitched roof slab coping & #FFE600 architectural accent rim
+    addArchPart(frontWingGroup, new THREE.BoxGeometry(3.16, 0.14, 2.34), {
+      pos: [-1.52, 2.78, 0.96],
+      rot: [0, 0, -0.12],
+      mat: "concrete",
       isAccent: true,
     });
-    // Side glass facade grid
+
+    // Dense curtain-wall mullions on front and left angled faces
     addLineDetail(
       frontWingGroup,
-      createFacadeGridGeometry(2.2, 2.2, 8, 7),
-      { pos: [-2.885, 1.4, 0.95], rot: [0, Math.PI / 2, 0] }
+      createFacadeGridGeometry(2.74, 1.56, 11, 6),
+      { pos: [-1.45, 1.88, 2.08] }
     );
-    // Front curtain wall mullion grid
     addLineDetail(
       frontWingGroup,
-      createFacadeGridGeometry(2.78, 2.25, 10, 7),
-      { pos: [-1.45, 1.4, 2.085] }
+      createFacadeGridGeometry(2.14, 1.66, 8, 6),
+      { pos: [-2.94, 1.94, 0.96], rot: [0, Math.PI / 2, 0] }
     );
-    // Iconic #FFE600 M/V-shaped diagonal structural steel truss on front face
-    addLineDetail(
+
+    // Physical 3D Diagonal Structural A-Frame / Chevron Steel Bracing (Front Face)
+    addDiagonalBeam(
       frontWingGroup,
-      createTrussGeometry([
-        [-2.8, 0.3, 2.1],
-        [-2.25, 2.52, 2.1],
-        [-1.45, 0.35, 2.1],
-        [-0.65, 2.52, 2.1],
-        [-0.08, 0.3, 2.1],
-      ]),
-      { isAccent: true }
+      [-2.82, 1.08, 2.1],
+      [-2.05, 2.86, 2.1],
+      0.13,
+      0.14,
+      true
     );
-    // Secondary crisp side diagonal brace
-    addLineDetail(
+    addDiagonalBeam(
       frontWingGroup,
-      createTrussGeometry([
-        [-2.9, 0.32, 2.02],
-        [-2.9, 2.52, 0.95],
-        [-2.9, 0.32, -0.1],
-      ]),
-      { isAccent: true }
+      [-2.05, 2.86, 2.1],
+      [-1.36, 1.08, 2.1],
+      0.12,
+      0.14,
+      false
     );
-    // Projecting Entrance Canopy / Portico + Columns
-    addArchPart(frontWingGroup, new THREE.BoxGeometry(2.55, 0.16, 0.9), {
-      pos: [-0.85, 1.02, 2.38],
+    addDiagonalBeam(
+      frontWingGroup,
+      [-1.36, 1.08, 2.1],
+      [-0.65, 2.66, 2.1],
+      0.12,
+      0.14,
+      false
+    );
+    addDiagonalBeam(
+      frontWingGroup,
+      [-0.65, 2.66, 2.1],
+      [-0.04, 1.08, 2.1],
+      0.13,
+      0.14,
+      true
+    );
+
+    // Physical 3D Diagonal Structural Bracing (Left Side Face)
+    addDiagonalBeam(
+      frontWingGroup,
+      [-2.96, 1.08, 1.98],
+      [-2.96, 2.84, 1.02],
+      0.12,
+      0.13,
+      true
+    );
+    addDiagonalBeam(
+      frontWingGroup,
+      [-2.96, 2.84, 1.02],
+      [-2.96, 1.08, -0.08],
+      0.12,
+      0.13,
+      false
+    );
+
+    // Bold Projecting Entrance Portico Canopy + Thick Rectangular Piers
+    addArchPart(frontWingGroup, new THREE.BoxGeometry(2.75, 0.2, 1.02), {
+      pos: [-0.72, 1.1, 2.38],
+      mat: "concrete",
       isAccent: true,
     });
-    addArchPart(frontWingGroup, new THREE.BoxGeometry(0.14, 0.85, 0.14), {
-      pos: [-1.98, 0.6, 2.68],
+    addArchPart(frontWingGroup, new THREE.BoxGeometry(2.58, 0.08, 0.88), {
+      pos: [-0.72, 0.98, 2.38],
+      mat: "mid",
     });
-    addArchPart(frontWingGroup, new THREE.BoxGeometry(0.14, 0.85, 0.14), {
-      pos: [0.28, 0.6, 2.68],
+    addArchPart(frontWingGroup, new THREE.BoxGeometry(0.18, 0.98, 0.2), {
+      pos: [-1.88, 0.65, 2.74],
+      mat: "concrete",
+    });
+    addArchPart(frontWingGroup, new THREE.BoxGeometry(0.18, 0.98, 0.2), {
+      pos: [0.46, 0.65, 2.74],
+      mat: "concrete",
     });
 
     // ------------------------------------------------------------------
-    // 3. Signature Twin Towers with Open Crown Frames
+    // 3. Signature Twin Towers + Central Glass Atrium + Open Crown Cages
     // ------------------------------------------------------------------
     const twinTowersGroup = new THREE.Group();
-    const towerPositions: Array<[number, number]> = [
-      [-0.78, -0.75],
-      [0.32, -0.75],
-    ];
-    towerPositions.forEach(([tx, tz]) => {
-      // Tall shaft
-      addArchPart(twinTowersGroup, new THREE.BoxGeometry(0.74, 4.15, 0.74), {
-        pos: [tx, 2.28, tz],
+    // Recessed central glass atrium spine linking the two towers
+    addArchPart(twinTowersGroup, new THREE.BoxGeometry(0.56, 4.15, 0.66), {
+      pos: [-0.25, 2.25, -0.78],
+      mat: "glass",
+    });
+    addLineDetail(
+      twinTowersGroup,
+      createFacadeGridGeometry(0.5, 3.9, 3, 14),
+      { pos: [-0.25, 2.25, -0.44] }
+    );
+
+    const towerXs = [-0.92, 0.42];
+    towerXs.forEach((tx) => {
+      // Main tower concrete shaft
+      addArchPart(twinTowersGroup, new THREE.BoxGeometry(0.84, 4.45, 0.88), {
+        pos: [tx, 2.4, -0.78],
+        mat: "concrete",
       });
-      // Vertical texture lines on shaft
-      addLineDetail(
-        twinTowersGroup,
-        createFacadeGridGeometry(0.68, 3.9, 4, 14),
-        { pos: [tx, 2.28, tz + 0.376] }
-      );
-      // Open architectural crown frame (4 corner posts + top ring beam in #FFE600)
-      const crownBaseY = 4.35;
+      // Vertical recessed glass slit strip on tower front & side
+      addArchPart(twinTowersGroup, new THREE.BoxGeometry(0.28, 4.1, 0.06), {
+        pos: [tx, 2.32, -0.32],
+        mat: "glass",
+      });
+      // Tower horizontal architectural fin rings
+      for (let lv = 0; lv < 7; lv++) {
+        addArchPart(twinTowersGroup, new THREE.BoxGeometry(0.92, 0.06, 0.94), {
+          pos: [tx, 0.8 + lv * 0.56, -0.78],
+          mat: "mid",
+        });
+      }
+
+      // Open Hollow Crown Cage at Tower Summit
+      const crownBaseY = 4.62;
       const postOffsets: Array<[number, number]> = [
-        [-0.29, -0.29],
-        [0.29, -0.29],
-        [-0.29, 0.29],
-        [0.29, 0.29],
+        [-0.33, -0.34],
+        [0.33, -0.34],
+        [-0.33, 0.34],
+        [0.33, 0.34],
       ];
       postOffsets.forEach(([ox, oz]) => {
-        addArchPart(twinTowersGroup, new THREE.BoxGeometry(0.12, 0.75, 0.12), {
-          pos: [tx + ox, crownBaseY + 0.375, tz + oz],
+        addArchPart(twinTowersGroup, new THREE.BoxGeometry(0.15, 0.84, 0.15), {
+          pos: [tx + ox, crownBaseY + 0.42, -0.78 + oz],
+          mat: "concrete",
         });
       });
-      // Crown roof frame beams
-      addArchPart(twinTowersGroup, new THREE.BoxGeometry(0.76, 0.12, 0.76), {
-        pos: [tx, crownBaseY + 0.78, tz],
+      // Heavy crown ring roof frame + #FFE600 skylight highlight
+      addArchPart(twinTowersGroup, new THREE.BoxGeometry(0.88, 0.14, 0.92), {
+        pos: [tx, crownBaseY + 0.88, -0.78],
+        mat: "concrete",
         isAccent: true,
       });
+      addArchPart(twinTowersGroup, new THREE.BoxGeometry(0.56, 0.18, 0.56), {
+        pos: [tx, crownBaseY + 0.36, -0.78],
+        mat: "glass",
+      });
     });
 
     // ------------------------------------------------------------------
-    // 4. Main Multi-Story Academic Block (Stepped Louvers & Floor Bands)
+    // 4. Stepped Multi-Story Academic Wing (Deep Recessed Window Bays)
     // ------------------------------------------------------------------
     const mainSlabGroup = new THREE.Group();
-    // Rear spine block
-    addArchPart(mainSlabGroup, new THREE.BoxGeometry(3.25, 3.85, 1.65), {
-      pos: [1.35, 2.12, -0.75],
-      surfaceShade: true,
+    // Rear 9-story main spine
+    addArchPart(mainSlabGroup, new THREE.BoxGeometry(3.35, 4.05, 1.68), {
+      pos: [1.75, 2.2, -0.82],
+      mat: "mid",
     });
-    // Stepped mid-height horizontal wing on front-right
-    addArchPart(mainSlabGroup, new THREE.BoxGeometry(2.65, 2.65, 1.35), {
-      pos: [1.4, 1.52, 0.42],
+    // Rooftop mechanical/stair penthouse band
+    addArchPart(mainSlabGroup, new THREE.BoxGeometry(2.6, 0.35, 1.05), {
+      pos: [1.75, 4.38, -0.92],
+      mat: "concrete",
     });
-    // Horizontal architectural sun-shading fins across front face
-    for (let f = 0; f < 6; f++) {
-      addArchPart(mainSlabGroup, new THREE.BoxGeometry(2.74, 0.08, 0.16), {
-        pos: [1.4, 0.72 + f * 0.38, 1.12],
+
+    // Forward 6-story stepped wing with deep window bays
+    addArchPart(mainSlabGroup, new THREE.BoxGeometry(2.75, 2.75, 1.32), {
+      pos: [1.75, 1.56, 0.38],
+      mat: "glass",
+    });
+    // Horizontal projecting floor slab ledges (7 levels)
+    for (let fl = 0; fl < 7; fl++) {
+      addArchPart(mainSlabGroup, new THREE.BoxGeometry(2.86, 0.1, 1.42), {
+        pos: [1.75, 0.38 + fl * 0.42, 0.38],
+        mat: "concrete",
       });
     }
-    // Window mullion lines across upper and mid main slab
+    // Vertical concrete bay pilasters framing the glass facade
+    for (let col = 0; col < 6; col++) {
+      addArchPart(mainSlabGroup, new THREE.BoxGeometry(0.11, 2.76, 1.4), {
+        pos: [0.46 + col * 0.51, 1.56, 0.38],
+        mat: "mid",
+      });
+    }
+    // Upper exposed floors (floors 7-9) glass curtain wall + louvers
+    addArchPart(mainSlabGroup, new THREE.BoxGeometry(3.12, 1.05, 0.08), {
+      pos: [1.75, 3.55, 0.05],
+      mat: "glass",
+    });
     addLineDetail(
       mainSlabGroup,
-      createFacadeGridGeometry(3.15, 3.5, 14, 12),
-      { pos: [1.35, 2.2, 0.085] }
+      createFacadeGridGeometry(3.05, 1.0, 12, 3),
+      { pos: [1.75, 3.55, 0.1] }
     );
+    // Rear window mullions
     addLineDetail(
       mainSlabGroup,
-      createFacadeGridGeometry(3.15, 3.5, 14, 12),
-      { pos: [1.35, 2.2, -1.585] }
+      createFacadeGridGeometry(3.2, 3.7, 14, 10),
+      { pos: [1.75, 2.2, -1.67] }
     );
 
     // ------------------------------------------------------------------
-    // 5. Right Curved Cylindrical Wing
+    // 5. Far-Right Curved Cylindrical Wing (Glass + 8 Floor Rings)
     // ------------------------------------------------------------------
     const curvedWingGroup = new THREE.Group();
     addArchPart(
       curvedWingGroup,
-      new THREE.CylinderGeometry(1.02, 1.02, 3.55, 20, 1),
-      { pos: [2.75, 1.98, -0.55], edgeThreshold: 22 }
+      new THREE.CylinderGeometry(1.06, 1.06, 3.75, 24, 1),
+      { pos: [3.15, 2.06, -0.58], mat: "glass", edgeThreshold: 22 }
     );
-    // Horizontal floor rings on curved wing
-    for (let r = 0; r < 6; r++) {
+    // Projecting horizontal floor cornice rings + top #FFE600 parapet
+    for (let r = 0; r < 8; r++) {
       addArchPart(
         curvedWingGroup,
-        new THREE.CylinderGeometry(1.06, 1.06, 0.07, 20, 1),
+        new THREE.CylinderGeometry(1.12, 1.12, 0.08, 24, 1),
         {
-          pos: [2.75, 0.62 + r * 0.54, -0.55],
-          isAccent: r === 5,
+          pos: [3.15, 0.44 + r * 0.48, -0.58],
+          mat: "concrete",
+          isAccent: r === 7,
           edgeThreshold: 24,
         }
       );
     }
+    // Curved rooftop mechanical core
+    addArchPart(
+      curvedWingGroup,
+      new THREE.CylinderGeometry(0.68, 0.68, 0.34, 18, 1),
+      { pos: [3.15, 4.08, -0.58], mat: "mid", edgeThreshold: 24 }
+    );
 
     worldPivot.add(
       plinthGroup,
@@ -565,12 +930,12 @@ export function BscBuilding3D({ introDone }: BscBuilding3DProps) {
     // 6. Ambient Motion: Horizontal Scan Plane & Orbiting Science Nodes
     // ------------------------------------------------------------------
     const scanGroup = new THREE.Group();
-    const scanPlaneGeo = registerDisposable(new THREE.PlaneGeometry(7.6, 5.6));
+    const scanPlaneGeo = registerDisposable(new THREE.PlaneGeometry(8.2, 5.8));
     const scanPlaneMat = registerDisposable(
       new THREE.MeshBasicMaterial({
         color: 0xffe600,
         transparent: true,
-        opacity: 0.1,
+        opacity: 0.09,
         side: THREE.DoubleSide,
         depthWrite: false,
       })
@@ -579,13 +944,13 @@ export function BscBuilding3D({ introDone }: BscBuilding3DProps) {
     scanPlane.rotation.x = Math.PI / 2;
 
     const scanBorderGeo = registerDisposable(
-      new THREE.EdgesGeometry(new THREE.BoxGeometry(7.6, 0.02, 5.6))
+      new THREE.EdgesGeometry(new THREE.BoxGeometry(8.2, 0.02, 5.8))
     );
     const scanBorderMat = registerDisposable(
       new THREE.LineBasicMaterial({
         color: 0xffe600,
         transparent: true,
-        opacity: 0.65,
+        opacity: 0.62,
       })
     );
     const scanBorder = new THREE.LineSegments(scanBorderGeo, scanBorderMat);
@@ -596,14 +961,13 @@ export function BscBuilding3D({ introDone }: BscBuilding3DProps) {
     }
     worldPivot.add(scanGroup);
 
-    // Floating science particles orbiting upper silhouette
     const particleCount = 72;
     const particlePos = new Float32Array(particleCount * 3);
     for (let i = 0; i < particleCount; i++) {
-      const radius = 3.2 + Math.random() * 2.4;
+      const radius = 3.6 + Math.random() * 2.5;
       const theta = Math.random() * Math.PI * 2;
       particlePos[i * 3] = Math.cos(theta) * radius;
-      particlePos[i * 3 + 1] = 0.6 + Math.random() * 4.4;
+      particlePos[i * 3 + 1] = 0.6 + Math.random() * 4.8;
       particlePos[i * 3 + 2] = Math.sin(theta) * radius;
     }
     const particleGeo = registerDisposable(new THREE.BufferGeometry());
@@ -614,7 +978,7 @@ export function BscBuilding3D({ introDone }: BscBuilding3DProps) {
     const particleMat = registerDisposable(
       new THREE.PointsMaterial({
         color: 0xffe600,
-        size: 0.085,
+        size: 0.08,
         transparent: true,
         opacity: 0.78,
       })
@@ -625,7 +989,6 @@ export function BscBuilding3D({ introDone }: BscBuilding3DProps) {
     }
     worldPivot.add(particles);
 
-    // Sub-assembly list for staggered intro & Exploded View interpolation
     const assemblies: BuildingAssembly[] = [
       {
         group: plinthGroup,
@@ -634,27 +997,26 @@ export function BscBuilding3D({ introDone }: BscBuilding3DProps) {
       },
       {
         group: frontWingGroup,
-        explodedOffset: new THREE.Vector3(-0.85, 0.25, 1.15),
-        delay: 0.1,
+        explodedOffset: new THREE.Vector3(-0.95, 0.28, 1.25),
+        delay: 0.08,
       },
       {
         group: mainSlabGroup,
-        explodedOffset: new THREE.Vector3(0.65, 0.35, -0.75),
-        delay: 0.2,
+        explodedOffset: new THREE.Vector3(0.7, 0.35, -0.8),
+        delay: 0.16,
       },
       {
         group: twinTowersGroup,
-        explodedOffset: new THREE.Vector3(-0.2, 1.25, -0.35),
-        delay: 0.3,
+        explodedOffset: new THREE.Vector3(-0.22, 1.35, -0.38),
+        delay: 0.24,
       },
       {
         group: curvedWingGroup,
-        explodedOffset: new THREE.Vector3(1.25, 0.45, -0.15),
-        delay: 0.38,
+        explodedOffset: new THREE.Vector3(1.35, 0.45, -0.18),
+        delay: 0.32,
       },
     ];
 
-    // Initial assembly pose (start disassembled if animating)
     if (!prefersReducedMotion) {
       assemblies.forEach((a) => {
         a.group.position.set(0, -2.0, 0);
@@ -723,9 +1085,10 @@ export function BscBuilding3D({ introDone }: BscBuilding3DProps) {
         assemblyStartMs = nowMs;
       }
 
-      // 1. Assembly Intro + Exploded View Target Interpolation
       const elapsedSec =
-        assemblyStartMs === null ? 0 : Math.max(0, (nowMs - assemblyStartMs) / 1000);
+        assemblyStartMs === null
+          ? 0
+          : Math.max(0, (nowMs - assemblyStartMs) / 1000);
 
       for (const a of assemblies) {
         const progress = prefersReducedMotion
@@ -749,20 +1112,28 @@ export function BscBuilding3D({ introDone }: BscBuilding3DProps) {
         a.group.position.z += (targetZ - a.group.position.z) * lerpFactor;
       }
 
-      // 2. Orbit, Drag Inertia & Auto-Orbit
+      // Smooth Zoom Interpolation
+      const zoomLerp = prefersReducedMotion ? 1 : Math.min(1, dt * 8);
+      currentZoom += (targetZoomRef.current - currentZoom) * zoomLerp;
+      camera.position.z = BASE_CAM_Z / currentZoom;
+      camera.lookAt(0, 1.55, 0);
+
+      // Smooth Preset Lerp or Inertia Orbit
       const rot = rotStateRef.current;
-      if (targetResetRef.current) {
+      const targetPose = targetCameraPoseRef.current;
+      if (targetPose) {
         const diffY = Math.atan2(
-          Math.sin(DEFAULT_ROT_Y - rot.rotY),
-          Math.cos(DEFAULT_ROT_Y - rot.rotY)
+          Math.sin(targetPose.rotY - rot.rotY),
+          Math.cos(targetPose.rotY - rot.rotY)
         );
-        const diffX = DEFAULT_ROT_X - rot.rotX;
-        rot.rotY += diffY * Math.min(1, dt * 6.5);
-        rot.rotX += diffX * Math.min(1, dt * 6.5);
+        const diffX = targetPose.rotX - rot.rotX;
+        const poseLerp = prefersReducedMotion ? 1 : Math.min(1, dt * 6.5);
+        rot.rotY += diffY * poseLerp;
+        rot.rotX += diffX * poseLerp;
         if (Math.abs(diffY) < 0.005 && Math.abs(diffX) < 0.005) {
-          rot.rotY = DEFAULT_ROT_Y;
-          rot.rotX = DEFAULT_ROT_X;
-          targetResetRef.current = false;
+          rot.rotY = targetPose.rotY;
+          rot.rotX = targetPose.rotX;
+          targetCameraPoseRef.current = null;
         }
       } else if (!rot.dragging) {
         rot.rotY += rot.velY;
@@ -771,28 +1142,26 @@ export function BscBuilding3D({ introDone }: BscBuilding3DProps) {
         rot.velX *= 0.92;
         rot.rotX = Math.max(MIN_PITCH, Math.min(MAX_PITCH, rot.rotX));
 
-        // Resume gentle architectural orbit after 2.2s idle
         if (
           !prefersReducedMotion &&
           nowMs - rot.lastInteractAt > 2200 &&
           Math.abs(rot.velY) < 0.001
         ) {
-          rot.rotY += dt * 0.18;
+          rot.rotY += dt * 0.16;
         }
       }
 
       worldPivot.rotation.y = rot.rotY;
       worldPivot.rotation.x = rot.rotX;
 
-      // 3. Ambient Rings, Scan Beam & Floating Particles
       if (!prefersReducedMotion) {
         outerCompassGroup.rotation.y += dt * 0.12;
         innerCompassGroup.rotation.y -= dt * 0.16;
         particles.rotation.y += dt * 0.06;
 
-        const scanWave = (Math.sin(nowMs * 0.0014) + 1) * 0.5; // 0..1
-        scanGroup.position.y = 0.25 + scanWave * 4.55;
-        scanPlaneMat.opacity = 0.06 + Math.sin(scanWave * Math.PI) * 0.07;
+        const scanWave = (Math.sin(nowMs * 0.00135) + 1) * 0.5;
+        scanGroup.position.y = 0.3 + scanWave * 5.0;
+        scanPlaneMat.opacity = 0.055 + Math.sin(scanWave * Math.PI) * 0.065;
       }
 
       renderer.render(scene, camera);
@@ -813,10 +1182,10 @@ export function BscBuilding3D({ introDone }: BscBuilding3DProps) {
     };
   }, []);
 
-  // Pointer Drag Handlers (360° yaw + pitch on mouse; pan-y scroll preserved on mobile)
   const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
     if (e.button !== 0 && e.pointerType === "mouse") return;
-    targetResetRef.current = false;
+    targetCameraPoseRef.current = null;
+    setActivePreset(null);
     setHasInteracted(true);
     const rot = rotStateRef.current;
     rot.dragging = true;
@@ -872,13 +1241,37 @@ export function BscBuilding3D({ introDone }: BscBuilding3DProps) {
   }
 
   return (
-    <div className="relative w-full h-[350px] sm:h-[430px] lg:h-[520px] flex flex-col">
+    <div className="relative w-full h-[360px] sm:h-[440px] lg:h-[530px] flex flex-col">
       {/* Top-Left 3D Interaction Tag */}
       <div className="pointer-events-none absolute top-1 left-1 z-10 inline-flex items-center gap-2 border border-[var(--border-light)] bg-[var(--bg-card)]/90 px-2.5 py-1 backdrop-blur-sm">
         <span className="h-2 w-2 bg-[var(--accent)] border border-[var(--ink-primary)]" />
         <span className="font-mono text-[11px] font-semibold tracking-wide text-[var(--ink-primary)]">
-          {hasInteracted ? "3D BSc · หมุนได้ 360°" : "3D MODEL · ลากเพื่อหมุน 360°"}
+          {hasInteracted ? "3D BSc MAQUETTE · 360°" : "3D BSc · ลากเพื่อหมุน 360°"}
         </span>
+      </div>
+
+      {/* Top-Right Zoom +/- Controls (No wheel hijacking) */}
+      <div className="absolute top-1 right-1 z-10 inline-flex border border-[var(--border-light)] bg-[var(--bg-card)]/90 divide-x divide-black/15 backdrop-blur-sm">
+        <button
+          type="button"
+          onClick={() => handleZoomStep(ZOOM_STEP)}
+          disabled={zoom >= MAX_ZOOM}
+          aria-label="ซูมเข้า"
+          title="ซูมเข้า"
+          className="flex h-8 w-8 items-center justify-center text-[var(--ink-primary)] hover:bg-[var(--accent)] disabled:opacity-35 transition-colors duration-150"
+        >
+          <Plus className="h-3.5 w-3.5" />
+        </button>
+        <button
+          type="button"
+          onClick={() => handleZoomStep(-ZOOM_STEP)}
+          disabled={zoom <= MIN_ZOOM}
+          aria-label="ซูมออก"
+          title="ซูมออก"
+          className="flex h-8 w-8 items-center justify-center text-[var(--ink-primary)] hover:bg-[var(--accent)] disabled:opacity-35 transition-colors duration-150"
+        >
+          <Minus className="h-3.5 w-3.5" />
+        </button>
       </div>
 
       {/* Interactive WebGL Viewport */}
@@ -897,6 +1290,31 @@ export function BscBuilding3D({ introDone }: BscBuilding3DProps) {
 
       {/* Compact Architectural HUD Control Bar */}
       <div className="relative z-10 pt-2 flex flex-wrap items-center justify-center lg:justify-end gap-1.5">
+        <div
+          role="group"
+          aria-label="สลับมุมกล้องด่วน"
+          className="inline-flex border border-[var(--border-light)] bg-[var(--bg-card)] divide-x divide-black/15"
+        >
+          {(Object.keys(CAMERA_PRESETS) as CameraPresetId[]).map((presetId) => {
+            const active = activePreset === presetId;
+            return (
+              <button
+                key={presetId}
+                type="button"
+                aria-pressed={active}
+                onClick={() => handleSelectPreset(presetId)}
+                className={`min-h-[38px] px-2.5 py-1.5 font-display text-xs transition-colors duration-150 ${
+                  active
+                    ? "bg-[var(--bg-ink)] text-[var(--accent)] font-semibold"
+                    : "text-[var(--ink-primary)] hover:bg-[var(--bg-paper)]"
+                }`}
+              >
+                {CAMERA_PRESETS[presetId].label}
+              </button>
+            );
+          })}
+        </div>
+
         <button
           type="button"
           aria-pressed={exploded}
@@ -928,10 +1346,12 @@ export function BscBuilding3D({ introDone }: BscBuilding3DProps) {
         <button
           type="button"
           onClick={handleResetView}
-          className="inline-flex min-h-[38px] items-center gap-1.5 border border-[var(--border-light)] bg-[var(--bg-card)] px-3 py-1.5 font-display text-xs font-medium text-[var(--ink-secondary)] hover:border-[var(--ink-primary)] hover:text-[var(--ink-primary)] active:scale-[0.97] transition-[transform,border-color,color] duration-150"
+          aria-label="รีเซ็ตมุมมอง"
+          title="รีเซ็ตมุมมอง"
+          className="inline-flex min-h-[38px] items-center gap-1.5 border border-[var(--border-light)] bg-[var(--bg-card)] px-2.5 py-1.5 font-display text-xs font-medium text-[var(--ink-secondary)] hover:border-[var(--ink-primary)] hover:text-[var(--ink-primary)] active:scale-[0.97] transition-[transform,border-color,color] duration-150"
         >
           <RotateCcw className="h-3.5 w-3.5" />
-          <span>รีเซ็ตมุมมอง</span>
+          <span className="hidden sm:inline">รีเซ็ต</span>
         </button>
       </div>
     </div>

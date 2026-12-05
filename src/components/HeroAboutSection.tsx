@@ -1,6 +1,7 @@
 "use client";
 
-import React, { useCallback, useEffect, useRef } from "react";
+import React, { useEffect } from "react";
+import dynamic from "next/dynamic";
 import {
   ArrowDown,
   ArrowRight,
@@ -14,6 +15,22 @@ import {
 } from "lucide-react";
 import { ScrollReveal } from "@/components/ScrollReveal";
 import { SiteConfig } from "@/types/hub";
+
+const BscBuilding3D = dynamic(
+  () => import("@/components/BscBuilding3D").then((m) => m.BscBuilding3D),
+  {
+    ssr: false,
+    loading: () => (
+      <div className="w-full h-[350px] sm:h-[430px] lg:h-[520px] flex items-center justify-center lg:justify-end">
+        <img
+          src="/assets/bsc-blueprint.png"
+          alt="ภาพเส้นสายสถาปัตยกรรมอาคารศูนย์วิทยาศาสตร์ คณะวิทยาศาสตร์ ม.อ."
+          className="w-full max-w-xl h-auto max-h-[34vh] sm:max-h-[44vh] lg:max-h-[54vh] object-contain mix-blend-multiply opacity-90 select-none"
+        />
+      </div>
+    ),
+  }
+);
 
 function renderMissionIcon(iconName: string, isPrimary: boolean) {
   const colorClass = isPrimary
@@ -100,37 +117,10 @@ export function CoverSlide({
   onSelectSection,
   onReplayIntro,
 }: CoverSlideProps) {
-  const blueprintWrapRef = useRef<HTMLDivElement | null>(null);
-
-  const handleMouseMove = useCallback((e: React.MouseEvent<HTMLElement>) => {
-    const target = blueprintWrapRef.current;
-    if (!target) return;
-    if (
-      !window.matchMedia("(pointer: fine)").matches ||
-      window.matchMedia("(prefers-reduced-motion: reduce)").matches
-    ) {
-      return;
-    }
-    const rect = e.currentTarget.getBoundingClientRect();
-    const nx = (e.clientX - rect.left) / rect.width - 0.5;
-    const ny = (e.clientY - rect.top) / rect.height - 0.5;
-    const tx = (-nx * 16).toFixed(1);
-    const ty = (-ny * 12).toFixed(1);
-    target.style.transform = `translate3d(${tx}px, ${ty}px, 0)`;
-  }, []);
-
-  const handleMouseLeave = useCallback(() => {
-    const target = blueprintWrapRef.current;
-    if (!target) return;
-    target.style.transform = "translate3d(0px, 0px, 0)";
-  }, []);
-
   return (
     <section
       id="top"
       aria-label="หน้าแรก สโมสรนักศึกษาคณะวิทยาศาสตร์"
-      onMouseMove={handleMouseMove}
-      onMouseLeave={handleMouseLeave}
       className="min-h-[100dvh] w-full bg-[var(--bg-paper)] bg-architectural-grid text-[var(--ink-primary)] flex flex-col justify-between pt-20 sm:pt-24 pb-8"
     >
       <div className="mx-auto max-w-[1280px] w-full px-5 sm:px-8 lg:px-12 my-auto py-6 sm:py-10">
@@ -201,22 +191,11 @@ export function CoverSlide({
           </div>
 
           <div
-            className={`min-w-0 flex items-center justify-center lg:justify-end transition-[transform,opacity] duration-700 ease-out delay-200 ${
-              introDone
-                ? "opacity-100 translate-y-0"
-                : "opacity-0 translate-y-6"
+            className={`min-w-0 w-full flex items-center justify-center lg:justify-end transition-opacity duration-700 ease-out delay-200 ${
+              introDone ? "opacity-100" : "opacity-0"
             }`}
           >
-            <div
-              ref={blueprintWrapRef}
-              className="w-full flex justify-center lg:justify-end transition-transform duration-300 ease-out will-change-transform"
-            >
-              <img
-                src="/assets/bsc-blueprint.png"
-                alt="ภาพเส้นสายสถาปัตยกรรมอาคารศูนย์วิทยาศาสตร์ คณะวิทยาศาสตร์ ม.อ."
-                className="w-full max-w-xl h-auto max-h-[34vh] sm:max-h-[44vh] lg:max-h-[54vh] object-contain mix-blend-multiply opacity-90 select-none"
-              />
-            </div>
+            <BscBuilding3D introDone={introDone} />
           </div>
         </div>
       </div>

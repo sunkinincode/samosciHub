@@ -43,9 +43,10 @@ export function SlideDeck({ config, members, services }: SlideDeckProps) {
     return () => window.clearTimeout(timer);
   }, [introRunKey]);
 
-  // Scroll progress tracking via requestAnimationFrame
+  // Scroll progress & exact 64px top-edge section detection via requestAnimationFrame
   useEffect(() => {
     let rafId = 0;
+    const PROBE_Y = 66;
 
     const updateScroll = () => {
       const scrollTop = window.scrollY;
@@ -53,6 +54,19 @@ export function SlideDeck({ config, members, services }: SlideDeckProps) {
         document.documentElement.scrollHeight - window.innerHeight;
       const pct = docHeight > 0 ? (scrollTop / docHeight) * 100 : 0;
       setScrollProgress(Math.max(0, Math.min(100, pct)));
+
+      let detected = NAV_ITEMS[0].id;
+      for (const item of NAV_ITEMS) {
+        const el = document.getElementById(item.id);
+        if (el && el.getBoundingClientRect().top <= PROBE_Y) {
+          detected = item.id;
+        }
+      }
+      if (docHeight > 0 && scrollTop >= docHeight - 2) {
+        detected = NAV_ITEMS[NAV_ITEMS.length - 1].id;
+      }
+      setActiveSectionId((prev) => (prev === detected ? prev : detected));
+
       rafId = 0;
     };
 
@@ -64,38 +78,12 @@ export function SlideDeck({ config, members, services }: SlideDeckProps) {
 
     updateScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll, { passive: true });
     return () => {
       window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
       if (rafId) window.cancelAnimationFrame(rafId);
     };
-  }, []);
-
-  // Section tracking via IntersectionObserver
-  useEffect(() => {
-    const ids = NAV_ITEMS.map((item) => item.id);
-    const elements = ids
-      .map((id) => document.getElementById(id))
-      .filter((el): el is HTMLElement => Boolean(el));
-
-    if (elements.length === 0) return;
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        const visible = entries
-          .filter((e) => e.isIntersecting)
-          .sort((a, b) => b.intersectionRatio - a.intersectionRatio);
-        if (visible[0]?.target.id) {
-          setActiveSectionId(visible[0].target.id);
-        }
-      },
-      {
-        rootMargin: "-20% 0px -45% 0px",
-        threshold: [0.05, 0.25, 0.5],
-      }
-    );
-
-    elements.forEach((el) => observer.observe(el));
-    return () => observer.disconnect();
   }, []);
 
   const scrollToSection = useCallback((href: string) => {

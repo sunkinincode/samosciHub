@@ -96,7 +96,7 @@ export function ServicesSection({ services }: ServicesSectionProps) {
     <section
       id="services"
       aria-label="เว็บไซต์บริการของทางสโมสร"
-      className="relative overflow-hidden w-full bg-[var(--bg-ink)] bg-architectural-grid-dark text-[var(--ink-on-dark)] py-20 sm:py-28 border-t border-[var(--border-dark)]"
+      className="scroll-mt-16 relative overflow-hidden w-full bg-[var(--bg-ink)] bg-architectural-grid-dark text-[var(--ink-on-dark)] py-20 sm:py-28 border-t border-[var(--border-dark)]"
     >
       {/* Subtle Dome Pavilion Architectural Backdrop */}
       <div

@@ -286,7 +286,7 @@ export function MembersSection({
     <section
       id="members"
       aria-label="ทำเนียบสโมสรนักศึกษา กรรมการและอนุกรรมการ"
-      className="w-full bg-[var(--bg-paper)] text-[var(--ink-primary)] py-20 sm:py-28 border-t border-[var(--border-light)]"
+      className="scroll-mt-16 w-full bg-[var(--bg-paper)] text-[var(--ink-primary)] py-20 sm:py-28 border-t border-[var(--border-light)]"
     >
       <div className="mx-auto max-w-[1280px] w-full px-5 sm:px-8 lg:px-12 space-y-8 sm:space-y-10">
         <div className="space-y-5">

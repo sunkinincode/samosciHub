@@ -99,7 +99,7 @@ export function ContactSection({ config }: ContactSectionProps) {
     <footer
       id="contact"
       aria-label="ช่องทางติดต่อสโมสรนักศึกษาและส่วนท้ายเว็บไซต์"
-      className="w-full bg-[var(--bg-paper)] bg-architectural-grid text-[var(--ink-primary)] border-t border-[var(--border-light)]"
+      className="scroll-mt-16 w-full bg-[var(--bg-paper)] bg-architectural-grid text-[var(--ink-primary)] border-t border-[var(--border-light)]"
     >
       {/* Light Architectural Contact Finale */}
       <div className="mx-auto max-w-[1280px] w-full px-5 sm:px-8 lg:px-12 pt-20 sm:pt-24 pb-16 sm:pb-20 space-y-8">

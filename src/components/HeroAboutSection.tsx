@@ -242,7 +242,7 @@ export function WhoWeAreSlide({
     <section
       id="about"
       aria-label="เราคือใครและพันธกิจสโมสรนักศึกษา"
-      className="w-full bg-[var(--bg-ink)] bg-architectural-grid-dark text-[var(--ink-on-dark)]"
+      className="scroll-mt-16 w-full bg-[var(--bg-ink)] bg-architectural-grid-dark text-[var(--ink-on-dark)]"
     >
       {/* Architectural #FFE600 Marquee Strip */}
       <div

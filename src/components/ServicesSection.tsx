@@ -1,7 +1,15 @@
 "use client";
 
 import React, { useMemo, useState } from "react";
-import { ArrowUpRight, Globe, Search, Star } from "lucide-react";
+import {
+  ArrowUpRight,
+  BookOpen,
+  Globe,
+  HeartHandshake,
+  Package,
+  Search,
+  Ticket,
+} from "lucide-react";
 import { ScrollReveal } from "@/components/ScrollReveal";
 import { ServiceStatus, ServiceWebsite } from "@/types/hub";
 
@@ -9,24 +17,44 @@ interface ServicesSectionProps {
   services: ServiceWebsite[];
 }
 
-const FALLBACK_SERVICE_IMG = "/assets/services/service-1.svg";
+function isCustomServiceImage(url?: string): boolean {
+  if (!url || !url.trim()) return false;
+  return !/^\/assets\/services\/service-\d+\.svg$/i.test(url.trim());
+}
+
+function renderCategoryIcon(category: string) {
+  if (category.includes("พัสดุ") || category.includes("สถานที่")) {
+    return <Package className="h-4 w-4" />;
+  }
+  if (category.includes("วิชาการ") || category.includes("เรียน")) {
+    return <BookOpen className="h-4 w-4" />;
+  }
+  if (category.includes("กิจกรรม")) {
+    return <Ticket className="h-4 w-4" />;
+  }
+  if (category.includes("สวัสดิการ") || category.includes("ร้องเรียน")) {
+    return <HeartHandshake className="h-4 w-4" />;
+  }
+  return <Globe className="h-4 w-4" />;
+}
 
 function getStatusBadge(status: ServiceStatus) {
   switch (status) {
     case "active":
       return {
         label: "เปิดใช้งาน",
-        className: "border-[#FFE600]/45 bg-[#080B11]/90 text-[#FFE600]",
+        className:
+          "border-[var(--accent)]/45 bg-[var(--bg-ink)] text-[var(--accent)]",
       };
     case "coming_soon":
       return {
         label: "เร็วๆ นี้",
-        className: "border-white/25 bg-[#080B11]/90 text-slate-200",
+        className: "border-white/25 bg-[var(--bg-ink)] text-slate-200",
       };
     case "maintenance":
       return {
         label: "ปิดปรับปรุง",
-        className: "border-rose-400/40 bg-[#080B11]/90 text-rose-200",
+        className: "border-rose-400/40 bg-[var(--bg-ink)] text-rose-200",
       };
   }
 }
@@ -34,12 +62,20 @@ function getStatusBadge(status: ServiceStatus) {
 export function ServicesSection({ services }: ServicesSectionProps) {
   const [selectedCategory, setSelectedCategory] = useState<string>("ทั้งหมด");
   const [searchQuery, setSearchQuery] = useState("");
+  const [failedImages, setFailedImages] = useState<Record<string, boolean>>({});
 
-  const categories = useMemo(() => {
-    const unique = Array.from(
-      new Set(services.map((s) => s.category).filter(Boolean))
-    );
-    return ["ทั้งหมด", ...unique];
+  const categoryOptions = useMemo(() => {
+    const counts = new Map<string, number>();
+    for (const srv of services) {
+      if (srv.category) {
+        counts.set(srv.category, (counts.get(srv.category) ?? 0) + 1);
+      }
+    }
+    const items = Array.from(counts.entries()).map(([name, count]) => ({
+      name,
+      count,
+    }));
+    return [{ name: "ทั้งหมด", count: services.length }, ...items];
   }, [services]);
 
   const filteredServices = useMemo(() => {
@@ -60,12 +96,12 @@ export function ServicesSection({ services }: ServicesSectionProps) {
     <section
       id="services"
       aria-label="เว็บไซต์บริการของทางสโมสร"
-      className="relative overflow-hidden w-full bg-[var(--bg-ink)] text-[var(--ink-on-dark)] py-20 sm:py-28 border-t border-[var(--border-dark)]"
+      className="relative overflow-hidden w-full bg-[var(--bg-ink)] bg-architectural-grid-dark text-[var(--ink-on-dark)] py-20 sm:py-28 border-t border-[var(--border-dark)]"
     >
       {/* Subtle Dome Pavilion Architectural Backdrop */}
       <div
         aria-hidden="true"
-        className="pointer-events-none select-none absolute -top-6 right-0 w-[420px] sm:w-[560px] lg:w-[680px] opacity-[0.07]"
+        className="pointer-events-none select-none absolute -top-6 right-0 w-[420px] sm:w-[560px] lg:w-[680px] opacity-[0.06]"
       >
         <img
           src="/assets/dome-blueprint.png"
@@ -75,8 +111,9 @@ export function ServicesSection({ services }: ServicesSectionProps) {
       </div>
 
       <div className="relative z-10 mx-auto max-w-[1280px] w-full px-5 sm:px-8 lg:px-12 space-y-8 sm:space-y-10">
-        <ScrollReveal className="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-2">
-          <div className="max-w-2xl space-y-2.5">
+        {/* Header & Clean Single-Row Filter Bar */}
+        <div className="space-y-5">
+          <ScrollReveal className="max-w-2xl space-y-2.5">
             <ScrollReveal variant="clip-up">
               <h2 className="font-display text-3xl sm:text-4xl lg:text-[2.75rem] font-bold tracking-[-0.025em] text-white">
                 เว็บไซต์บริการของทางสโมสร
@@ -84,57 +121,66 @@ export function ServicesSection({ services }: ServicesSectionProps) {
             </ScrollReveal>
             <p className="text-sm sm:text-base text-[var(--ink-on-dark-muted)]">
               ศูนย์รวมเว็บแอปและระบบบริการออนไลน์สำหรับนักศึกษาคณะวิทยาศาสตร์ ม.อ.
-              อัปเดตและจัดการได้จากระบบหลังบ้าน
+              ใช้งานสะดวกในที่เดียว
             </p>
-          </div>
+          </ScrollReveal>
 
-          <span className="font-display text-xs sm:text-sm text-slate-300 shrink-0">
-            แสดง {filteredServices.length} จาก {services.length} บริการ
-          </span>
-        </ScrollReveal>
+          <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 border-b border-[var(--border-dark)]">
+            <div
+              role="group"
+              aria-label="กรองตามหมวดหมู่บริการ"
+              className="flex items-center gap-5 sm:gap-7 overflow-x-auto no-scrollbar max-w-full"
+            >
+              {categoryOptions.map((cat) => {
+                const active = cat.name === selectedCategory;
+                return (
+                  <button
+                    key={cat.name}
+                    type="button"
+                    aria-pressed={active}
+                    onClick={() => setSelectedCategory(cat.name)}
+                    className={`relative shrink-0 inline-flex items-baseline gap-1.5 pb-3 pt-1.5 font-display text-xs sm:text-sm transition-colors duration-150 ${
+                      active
+                        ? "font-semibold text-white"
+                        : "font-medium text-slate-400 hover:text-slate-200"
+                    }`}
+                  >
+                    <span>{cat.name}</span>
+                    <span
+                      className={`font-mono text-[11px] ${
+                        active ? "text-[var(--accent)]" : "text-slate-500"
+                      }`}
+                    >
+                      {cat.count}
+                    </span>
+                    {active && (
+                      <span
+                        aria-hidden="true"
+                        className="absolute inset-x-0 bottom-0 h-[2px] bg-[var(--accent)]"
+                      />
+                    )}
+                  </button>
+                );
+              })}
+            </div>
 
-        <ScrollReveal
-          variant="line-x"
-          className="h-[1px] w-full bg-[var(--border-dark)]"
-        />
-
-        {/* Category Filter + Search */}
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
-          <div className="flex overflow-x-auto no-scrollbar max-w-full sm:flex-wrap gap-2 pr-3 pb-1 sm:pr-0 sm:pb-0">
-            {categories.map((cat) => {
-              const active = cat === selectedCategory;
-              return (
-                <button
-                  key={cat}
-                  type="button"
-                  aria-pressed={active}
-                  onClick={() => setSelectedCategory(cat)}
-                  className={`shrink-0 px-3 py-1.5 font-display text-xs border active:scale-[0.97] transition-[transform,background-color,color,border-color] duration-150 ${
-                    active
-                      ? "border-[var(--accent)] bg-[var(--accent)] text-[var(--ink-primary)] font-semibold"
-                      : "border-[var(--border-dark)] bg-[var(--bg-surface)] text-slate-300 hover:border-white/50 hover:text-white"
-                  }`}
-                >
-                  {cat}
-                </button>
-              );
-            })}
-          </div>
-
-          <div className="relative w-full md:w-72 shrink-0">
-            <Search className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
-            <input
-              type="search"
-              aria-label="ค้นหาบริการหรือเว็บไซต์"
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="ค้นหาเว็บไซต์บริการ..."
-              className="w-full border border-[var(--border-dark)] bg-[var(--bg-surface)] pl-9 pr-3 py-2 text-xs sm:text-sm text-white placeholder:text-slate-400 focus:border-[var(--accent)] focus:outline-none transition-colors duration-200"
-            />
+            <div className="w-full lg:w-64 pb-2.5 shrink-0">
+              <div className="relative">
+                <Search className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
+                <input
+                  type="search"
+                  aria-label="ค้นหาบริการหรือเว็บไซต์"
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  placeholder="ค้นหาเว็บไซต์บริการ..."
+                  className="w-full border border-[var(--border-dark)] bg-[var(--bg-surface)] pl-9 pr-3 py-2 text-xs sm:text-sm text-white placeholder:text-slate-400 focus:border-[var(--accent)] focus:outline-none transition-colors duration-150"
+                />
+              </div>
+            </div>
           </div>
         </div>
 
-        {/* Services Bento Grid */}
+        {/* Clean Architectural Service Tiles */}
         {filteredServices.length === 0 ? (
           <div className="border border-dashed border-white/20 bg-[var(--bg-surface)] p-12 text-center space-y-3">
             <Globe className="mx-auto h-8 w-8 text-slate-500" />
@@ -155,12 +201,16 @@ export function ServicesSection({ services }: ServicesSectionProps) {
         ) : (
           <div
             key={selectedCategory}
-            className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"
+            className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-[repeat(3,minmax(0,1fr))] gap-5 sm:gap-6"
           >
             {filteredServices.map((service, index) => {
               const statusBadge = getStatusBadge(service.status);
               const isMaintenance = service.status === "maintenance";
               const isComingSoon = service.status === "coming_soon";
+              const showCustomCover =
+                isCustomServiceImage(service.imageUrl) &&
+                !failedImages[service.id];
+
               return (
                 <article
                   key={service.id}
@@ -173,53 +223,70 @@ export function ServicesSection({ services }: ServicesSectionProps) {
                     aria-hidden="true"
                     className="pointer-events-none absolute top-0 inset-x-0 z-10 h-[2px] bg-[var(--accent)] origin-left scale-x-0 group-hover:scale-x-100 transition-transform duration-300 ease-out"
                   />
-                  {/* Preview Cover */}
-                  <div className="relative h-44 sm:h-48 w-full overflow-hidden bg-[var(--bg-ink)] border-b border-[var(--border-dark)]">
-                    <img
-                      src={service.imageUrl || FALLBACK_SERVICE_IMG}
-                      alt={service.title}
-                      onError={(e) => {
-                        if (!e.currentTarget.src.endsWith(FALLBACK_SERVICE_IMG)) {
-                          e.currentTarget.src = FALLBACK_SERVICE_IMG;
-                        }
-                      }}
-                      className="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.04]"
-                    />
 
-                    <div className="absolute inset-x-3 top-3 flex items-start justify-between gap-2">
-                      <div className="flex flex-wrap items-center gap-1.5 min-w-0">
-                        <span className="border border-white/20 bg-[#080B11]/90 px-2.5 py-1 font-display text-[11px] text-slate-200 truncate max-w-full">
-                          {service.category}
-                        </span>
-                        {service.featured && (
-                          <span className="inline-flex items-center gap-1 bg-[var(--accent)] px-2 py-1 font-display text-[11px] font-semibold text-[var(--ink-primary)] shrink-0">
-                            <Star className="h-3 w-3 fill-[var(--ink-primary)]" />
-                            <span>แนะนำ</span>
+                  {/* Render custom cover image only when an admin uploaded a real image */}
+                  {showCustomCover && (
+                    <div className="h-40 w-full overflow-hidden border-b border-[var(--border-dark)] bg-[var(--bg-ink)]">
+                      <img
+                        src={service.imageUrl}
+                        alt={service.title}
+                        onError={() =>
+                          setFailedImages((prev) => ({
+                            ...prev,
+                            [service.id]: true,
+                          }))
+                        }
+                        className="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.04]"
+                      />
+                    </div>
+                  )}
+
+                  <div className="p-6 flex-1 flex flex-col justify-between gap-6 select-text min-w-0">
+                    <div className="space-y-4">
+                      {/* Top Meta Row: Category Icon + Index | Status */}
+                      <div className="flex items-center justify-between gap-3">
+                        <div className="flex items-center gap-2.5 min-w-0">
+                          <div className="flex h-10 w-10 shrink-0 items-center justify-center border border-[var(--border-dark)] bg-[var(--bg-ink)] text-[var(--accent)]">
+                            {renderCategoryIcon(service.category)}
+                          </div>
+                          <span className="font-mono text-xs font-semibold text-slate-400">
+                            {String(index + 1).padStart(2, "0")}
                           </span>
-                        )}
+                        </div>
+
+                        <span
+                          className={`shrink-0 border px-2.5 py-1 font-display text-[11px] font-medium ${statusBadge.className}`}
+                        >
+                          {statusBadge.label}
+                        </span>
                       </div>
 
-                      <span
-                        className={`shrink-0 border px-2.5 py-1 font-display text-[11px] font-medium ${statusBadge.className}`}
-                      >
-                        {statusBadge.label}
-                      </span>
-                    </div>
-                  </div>
+                      {/* Title & Description */}
+                      <div className="space-y-2 min-w-0">
+                        <div className="flex flex-wrap items-center gap-2 text-xs">
+                          <span className="font-display text-slate-400">
+                            {service.category}
+                          </span>
+                          {service.featured && (
+                            <span className="font-display font-semibold text-[var(--accent)]">
+                              แนะนำ
+                            </span>
+                          )}
+                        </div>
 
-                  {/* Content */}
-                  <div className="p-5 flex-1 flex flex-col justify-between gap-4 select-text min-w-0">
-                    <div className="space-y-2">
-                      <h3 className="font-display text-lg font-bold text-white leading-snug">
-                        {service.title}
-                      </h3>
-                      <p className="text-sm text-[var(--ink-on-dark-muted)] leading-relaxed">
-                        {service.description}
-                      </p>
+                        <h3 className="font-display text-lg sm:text-xl font-bold text-white leading-snug">
+                          {service.title}
+                        </h3>
+
+                        <p className="text-sm text-[var(--ink-on-dark-muted)] leading-relaxed">
+                          {service.description}
+                        </p>
+                      </div>
                     </div>
 
-                    <div className="pt-3.5 border-t border-[var(--border-dark)] flex items-center justify-between gap-3">
-                      <span className="font-mono text-[11px] text-slate-400 truncate">
+                    {/* Bottom Action Bar */}
+                    <div className="pt-4 border-t border-[var(--border-dark)] flex items-center justify-between gap-3">
+                      <span className="font-mono text-[11px] text-slate-400 truncate min-w-0">
                         {service.url.replace(/^https?:\/\//, "")}
                       </span>
 

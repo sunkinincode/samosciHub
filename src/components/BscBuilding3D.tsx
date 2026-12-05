@@ -26,7 +26,7 @@ const CAMERA_PRESETS: Record<
   closeup: { label: "โคลสอัป", rotY: -0.34, rotX: 0.16, zoom: 1.38 },
 };
 
-const BASE_CAM_Z = 17.6;
+const BASE_CAM_Z = 15.8;
 const MIN_ZOOM = 0.65;
 const MAX_ZOOM = 1.55;
 const ZOOM_STEP = 0.15;
@@ -207,7 +207,12 @@ export function BscBuilding3D({ introDone }: BscBuilding3DProps) {
       "(prefers-reduced-motion: reduce)"
     ).matches;
 
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    const getRenderPixelRatio = () =>
+      Math.max(2, Math.min(window.devicePixelRatio || 1, 3));
+
+    renderer.setPixelRatio(getRenderPixelRatio());
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+    renderer.toneMapping = THREE.NoToneMapping;
     renderer.setClearColor(0x000000, 0);
     renderer.domElement.style.display = "block";
     renderer.domElement.style.width = "100%";
@@ -251,78 +256,49 @@ export function BscBuilding3D({ introDone }: BscBuilding3DProps) {
       return item;
     };
 
+    const makeSolidMat = (
+      color: number,
+      roughness: number,
+      metalness: number
+    ) =>
+      registerDisposable(
+        new THREE.MeshStandardMaterial({
+          color,
+          roughness,
+          metalness,
+          polygonOffset: true,
+          polygonOffsetFactor: 1.5,
+          polygonOffsetUnits: 1.5,
+        })
+      );
+
     const materials: Record<MaterialKind, THREE.MeshStandardMaterial> = {
-      concrete: registerDisposable(
-        new THREE.MeshStandardMaterial({
-          color: 0x080b11,
-          roughness: 0.86,
-          metalness: 0.08,
-          polygonOffset: true,
-          polygonOffsetFactor: 1,
-          polygonOffsetUnits: 1,
-        })
-      ),
-      mid: registerDisposable(
-        new THREE.MeshStandardMaterial({
-          color: 0x111927,
-          roughness: 0.72,
-          metalness: 0.15,
-          polygonOffset: true,
-          polygonOffsetFactor: 1,
-          polygonOffsetUnits: 1,
-        })
-      ),
-      glass: registerDisposable(
-        new THREE.MeshStandardMaterial({
-          color: 0x162238,
-          roughness: 0.22,
-          metalness: 0.58,
-          polygonOffset: true,
-          polygonOffsetFactor: 1,
-          polygonOffsetUnits: 1,
-        })
-      ),
-      road: registerDisposable(
-        new THREE.MeshStandardMaterial({
-          color: 0x0a0f1a,
-          roughness: 0.92,
-          metalness: 0.04,
-          polygonOffset: true,
-          polygonOffsetFactor: 1,
-          polygonOffsetUnits: 1,
-        })
-      ),
-      foliage: registerDisposable(
-        new THREE.MeshStandardMaterial({
-          color: 0x0f172a,
-          roughness: 0.82,
-          metalness: 0.06,
-          polygonOffset: true,
-          polygonOffsetFactor: 1,
-          polygonOffsetUnits: 1,
-        })
-      ),
+      concrete: makeSolidMat(0x080b11, 0.86, 0.08),
+      mid: makeSolidMat(0x111927, 0.72, 0.15),
+      glass: makeSolidMat(0x162238, 0.22, 0.58),
+      road: makeSolidMat(0x0a0f1a, 0.92, 0.04),
+      foliage: makeSolidMat(0x0f172a, 0.82, 0.06),
     };
 
     const edgeMatInk = registerDisposable(
       new THREE.LineBasicMaterial({
         color: 0xffffff,
         transparent: true,
-        opacity: 0.86,
+        opacity: 0.94,
       })
     );
     const edgeMatCad = registerDisposable(
       new THREE.LineBasicMaterial({
         color: 0x080b11,
         transparent: true,
-        opacity: 0.82,
+        opacity: 0.9,
       })
     );
     const accentLineMat = registerDisposable(
       new THREE.LineBasicMaterial({
         color: 0xffe600,
         transparent: true,
-        opacity: 0.96,
+        opacity: 1.0,
       })
     );
     const subtleGridMat = registerDisposable(
@@ -700,15 +676,15 @@ export function BscBuilding3D({ introDone }: BscBuilding3DProps) {
       isAccent: true,
     });
 
-    // Dense curtain-wall mullions on front and left angled faces
+    // Clean curtain-wall mullions on front and left angled faces
     addLineDetail(
       frontWingGroup,
-      createFacadeGridGeometry(2.74, 1.56, 11, 6),
+      createFacadeGridGeometry(2.74, 1.56, 8, 5),
       { pos: [-1.45, 1.88, 2.08] }
     );
     addLineDetail(
       frontWingGroup,
-      createFacadeGridGeometry(2.14, 1.66, 8, 6),
+      createFacadeGridGeometry(2.14, 1.66, 6, 5),
       { pos: [-2.94, 1.94, 0.96], rot: [0, Math.PI / 2, 0] }
     );
 
@@ -885,13 +861,13 @@ export function BscBuilding3D({ introDone }: BscBuilding3DProps) {
     });
     addLineDetail(
       mainSlabGroup,
-      createFacadeGridGeometry(3.05, 1.0, 12, 3),
+      createFacadeGridGeometry(3.05, 1.0, 8, 3),
       { pos: [1.75, 3.55, 0.1] }
     );
     // Rear window mullions
     addLineDetail(
       mainSlabGroup,
-      createFacadeGridGeometry(3.2, 3.7, 14, 10),
+      createFacadeGridGeometry(3.2, 3.7, 10, 8),
       { pos: [1.75, 2.2, -1.67] }
     );
 
@@ -1042,6 +1018,7 @@ export function BscBuilding3D({ introDone }: BscBuilding3DProps) {
       const h = Math.max(1, container.clientHeight);
       camera.aspect = w / h;
       camera.updateProjectionMatrix();
+      renderer.setPixelRatio(getRenderPixelRatio());
       renderer.setSize(w, h, false);
     };
     handleResize();

@@ -51,9 +51,9 @@ export function SecurityTab({ onNotify }: SecurityTabProps) {
   };
 
   return (
-    <div className="max-w-xl rounded-2xl border border-sky-400/20 bg-[#0B1120] p-6 sm:p-8 space-y-6">
+    <div className="max-w-xl border border-white/15 bg-[#0D131F] p-6 sm:p-8 space-y-6">
       <div className="flex items-start gap-3">
-        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-yellow-400/35 bg-yellow-400/10 text-yellow-300">
+        <div className="flex h-10 w-10 shrink-0 items-center justify-center border border-[#FFE600] bg-[#FFE600] text-[#080B11]">
           <KeyRound className="h-5 w-5" />
         </div>
         <div>
@@ -74,7 +74,7 @@ export function SecurityTab({ onNotify }: SecurityTabProps) {
             required
             value={currentPassword}
             onChange={(e) => setCurrentPassword(e.target.value)}
-            className="w-full rounded-xl border border-sky-400/25 bg-[#060911] px-4 py-2.5 text-sm text-white focus:border-yellow-400 focus:outline-none"
+            className="w-full border border-white/20 bg-[#080B11] px-4 py-2.5 text-sm text-white focus:border-[#FFE600] focus:outline-none"
           />
         </div>
 
@@ -87,7 +87,7 @@ export function SecurityTab({ onNotify }: SecurityTabProps) {
             required
             value={newPassword}
             onChange={(e) => setNewPassword(e.target.value)}
-            className="w-full rounded-xl border border-sky-400/25 bg-[#060911] px-4 py-2.5 text-sm text-white focus:border-yellow-400 focus:outline-none"
+            className="w-full border border-white/20 bg-[#080B11] px-4 py-2.5 text-sm text-white focus:border-[#FFE600] focus:outline-none"
           />
         </div>
 
@@ -100,14 +100,14 @@ export function SecurityTab({ onNotify }: SecurityTabProps) {
             required
             value={confirmPassword}
             onChange={(e) => setConfirmPassword(e.target.value)}
-            className="w-full rounded-xl border border-sky-400/25 bg-[#060911] px-4 py-2.5 text-sm text-white focus:border-yellow-400 focus:outline-none"
+            className="w-full border border-white/20 bg-[#080B11] px-4 py-2.5 text-sm text-white focus:border-[#FFE600] focus:outline-none"
           />
         </div>
 
         <button
           type="submit"
           disabled={saving}
-          className="inline-flex items-center gap-2 rounded-xl bg-yellow-400 px-5 py-2.5 text-sm font-semibold text-[#060911] hover:bg-yellow-300 disabled:opacity-50 transition-colors"
+          className="inline-flex items-center gap-2 bg-[#FFE600] px-5 py-2.5 text-sm font-bold text-[#080B11] hover:bg-white disabled:opacity-50 transition-colors"
         >
           {saving ? (
             <Loader2 className="h-4 w-4 animate-spin" />

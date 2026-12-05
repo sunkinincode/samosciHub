@@ -119,10 +119,10 @@ function AdminConsoleInner() {
 
   if (checkingAuth) {
     return (
-      <div className="min-h-screen bg-[#060911] flex items-center justify-center">
-        <div className="flex items-center gap-3 text-sky-300">
+      <div className="min-h-screen bg-[#080B11] flex items-center justify-center">
+        <div className="flex items-center gap-3 text-[#FFE600]">
           <Loader2 className="h-6 w-6 animate-spin" />
-          <span className="text-sm">กำลังตรวจสอบสิทธิ์ระบบหลังบ้าน...</span>
+          <span className="font-mono text-sm">กำลังตรวจสอบสิทธิ์ระบบหลังบ้าน...</span>
         </div>
       </div>
     );
@@ -172,12 +172,12 @@ function AdminConsoleInner() {
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="กรอกรหัสผ่านแอดมิน..."
-                className="w-full rounded-xl border border-sky-400/30 bg-[#060911] px-4 py-3 text-sm text-white placeholder:text-slate-500 focus:border-yellow-400 focus:outline-none"
+                className="w-full border border-white/20 bg-[#080B11] px-4 py-3 text-sm text-white placeholder:text-slate-500 focus:border-[#FFE600] focus:outline-none"
               />
             </div>
 
             {loginError && (
-              <p className="rounded-xl border border-rose-400/35 bg-rose-500/10 px-3.5 py-2.5 text-xs text-rose-200">
+              <p className="border border-rose-400/35 bg-rose-500/10 px-3.5 py-2.5 text-xs text-rose-200">
                 {loginError}
               </p>
             )}
@@ -185,16 +185,16 @@ function AdminConsoleInner() {
             <button
               type="submit"
               disabled={loggingIn}
-              className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-yellow-400 px-5 py-3 text-sm font-semibold text-[#060911] hover:bg-yellow-300 disabled:opacity-50 transition-colors"
+              className="w-full inline-flex items-center justify-center gap-2 bg-[#FFE600] px-5 py-3 text-sm font-bold text-[#080B11] hover:bg-white disabled:opacity-50 transition-colors"
             >
               {loggingIn && <Loader2 className="h-4 w-4 animate-spin" />}
               <span>{loggingIn ? "กำลังเข้าสู่ระบบ..." : "เข้าสู่ระบบหลังบ้าน"}</span>
             </button>
           </form>
 
-          <p className="rounded-xl border border-sky-400/15 bg-[#060911]/80 px-3.5 py-2.5 text-xs text-slate-400">
+          <p className="border border-white/15 bg-[#080B11] px-3.5 py-2.5 text-xs text-slate-400">
             รหัสผ่านเริ่มต้นสำหรับติดตั้งครั้งแรก:{" "}
-            <code className="font-mono text-yellow-300">samosci2026</code>{" "}
+            <code className="font-mono text-[#FFE600]">samosci2026</code>{" "}
             (สามารถเปลี่ยนได้ในแท็บตั้งค่ารหัสผ่าน)
           </p>
         </div>
@@ -203,12 +203,12 @@ function AdminConsoleInner() {
   }
 
   return (
-    <div className="min-h-screen bg-[#060911] text-slate-50 flex flex-col">
+    <div className="min-h-screen bg-[#080B11] text-slate-50 flex flex-col">
       {/* Admin Topbar */}
-      <header className="sticky top-0 z-40 border-b border-sky-400/20 bg-[#080D19]/95 backdrop-blur-md">
+      <header className="sticky top-0 z-40 border-b border-white/15 bg-[#080B11]/95 backdrop-blur-md">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
           <div className="flex items-center gap-3">
-            <LayoutDashboard className="h-5 w-5 text-yellow-300" />
+            <LayoutDashboard className="h-5 w-5 text-[#FFE600]" />
             <span className="font-display font-bold text-white text-sm sm:text-base">
               SAMO SCI PSU · ระบบจัดการหลังบ้าน
             </span>
@@ -217,7 +217,7 @@ function AdminConsoleInner() {
           <div className="flex items-center gap-2.5">
             <Link
               href="/"
-              className="inline-flex items-center gap-1.5 rounded-xl border border-sky-400/30 bg-sky-500/10 px-3.5 py-2 text-xs font-medium text-sky-200 hover:bg-sky-500/20 transition-colors"
+              className="inline-flex items-center gap-1.5 border border-white/20 bg-[#0D131F] px-3.5 py-2 font-mono text-xs font-medium text-slate-200 hover:border-[#FFE600] hover:text-[#FFE600] transition-colors"
             >
               <ArrowLeft className="h-3.5 w-3.5" />
               <span>ดูหน้าเว็บไซต์จริง</span>
@@ -226,7 +226,7 @@ function AdminConsoleInner() {
             <button
               type="button"
               onClick={handleLogout}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-rose-400/30 bg-rose-500/10 px-3.5 py-2 text-xs font-medium text-rose-200 hover:bg-rose-500/20 transition-colors"
+              className="inline-flex items-center gap-1.5 border border-rose-400/35 bg-rose-500/10 px-3.5 py-2 font-mono text-xs font-medium text-rose-200 hover:bg-rose-500/20 transition-colors"
             >
               <LogOut className="h-3.5 w-3.5" />
               <span>ออกจากระบบ</span>
@@ -239,7 +239,7 @@ function AdminConsoleInner() {
       {toast && (
         <div className="fixed top-20 right-4 z-50 max-w-sm">
           <div
-            className={`flex items-center gap-2.5 rounded-xl border px-4 py-3 text-sm shadow-2xl backdrop-blur-md ${
+            className={`flex items-center gap-2.5 border px-4 py-3 text-sm shadow-2xl backdrop-blur-md ${
               toast.type === "success"
                 ? "border-emerald-400/50 bg-[#0A1F1C]/95 text-emerald-200"
                 : "border-rose-400/50 bg-[#240B14]/95 text-rose-200"
@@ -258,14 +258,14 @@ function AdminConsoleInner() {
       {/* Main Container */}
       <main className="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8 py-8 flex-1 space-y-8">
         {/* Tabs */}
-        <div className="flex flex-wrap gap-2 border-b border-sky-400/15 pb-4">
+        <div className="flex flex-wrap gap-2 border-b border-white/15 pb-4">
           <button
             type="button"
             onClick={() => setActiveTab("services")}
-            className={`inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-medium border transition-colors ${
+            className={`inline-flex items-center gap-2 px-4 py-2.5 text-sm font-medium border transition-colors ${
               activeTab === "services"
-                ? "border-yellow-400 bg-yellow-400 text-[#060911] font-semibold"
-                : "border-sky-400/20 bg-[#0B1120] text-slate-300 hover:text-white"
+                ? "border-[#FFE600] bg-[#FFE600] text-[#080B11] font-bold"
+                : "border-white/15 bg-[#0D131F] text-slate-300 hover:border-white/40 hover:text-white"
             }`}
           >
             <Globe className="h-4 w-4" />
@@ -275,23 +275,23 @@ function AdminConsoleInner() {
           <button
             type="button"
             onClick={() => setActiveTab("members")}
-            className={`inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-medium border transition-colors ${
+            className={`inline-flex items-center gap-2 px-4 py-2.5 text-sm font-medium border transition-colors ${
               activeTab === "members"
-                ? "border-yellow-400 bg-yellow-400 text-[#060911] font-semibold"
-                : "border-sky-400/20 bg-[#0B1120] text-slate-300 hover:text-white"
+                ? "border-[#FFE600] bg-[#FFE600] text-[#080B11] font-bold"
+                : "border-white/15 bg-[#0D131F] text-slate-300 hover:border-white/40 hover:text-white"
             }`}
           >
             <Users className="h-4 w-4" />
-            <span>คณะกรรมการสโมสร ({hubData?.members.length ?? 0})</span>
+            <span>ทำเนียบสโมสรฯ ({hubData?.members.length ?? 0})</span>
           </button>
 
           <button
             type="button"
             onClick={() => setActiveTab("config")}
-            className={`inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-medium border transition-colors ${
+            className={`inline-flex items-center gap-2 px-4 py-2.5 text-sm font-medium border transition-colors ${
               activeTab === "config"
-                ? "border-yellow-400 bg-yellow-400 text-[#060911] font-semibold"
-                : "border-sky-400/20 bg-[#0B1120] text-slate-300 hover:text-white"
+                ? "border-[#FFE600] bg-[#FFE600] text-[#080B11] font-bold"
+                : "border-white/15 bg-[#0D131F] text-slate-300 hover:border-white/40 hover:text-white"
             }`}
           >
             <Settings className="h-4 w-4" />
@@ -301,10 +301,10 @@ function AdminConsoleInner() {
           <button
             type="button"
             onClick={() => setActiveTab("security")}
-            className={`inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-medium border transition-colors ${
+            className={`inline-flex items-center gap-2 px-4 py-2.5 text-sm font-medium border transition-colors ${
               activeTab === "security"
-                ? "border-yellow-400 bg-yellow-400 text-[#060911] font-semibold"
-                : "border-sky-400/20 bg-[#0B1120] text-slate-300 hover:text-white"
+                ? "border-[#FFE600] bg-[#FFE600] text-[#080B11] font-bold"
+                : "border-white/15 bg-[#0D131F] text-slate-300 hover:border-white/40 hover:text-white"
             }`}
           >
             <KeyRound className="h-4 w-4" />
@@ -314,9 +314,9 @@ function AdminConsoleInner() {
 
         {/* Active Tab Content */}
         {!hubData ? (
-          <div className="py-16 flex items-center justify-center text-sky-300 gap-2">
+          <div className="py-16 flex items-center justify-center text-[#FFE600] gap-2">
             <Loader2 className="h-5 w-5 animate-spin" />
-            <span>กำลังโหลดข้อมูล...</span>
+            <span className="font-mono text-sm">กำลังโหลดข้อมูล...</span>
           </div>
         ) : (
           <>
@@ -362,7 +362,7 @@ export default function AdminPage() {
   return (
     <Suspense
       fallback={
-        <div className="min-h-screen bg-[#060911] flex items-center justify-center text-sky-300">
+        <div className="min-h-screen bg-[#080B11] flex items-center justify-center text-[#FFE600]">
           <Loader2 className="h-6 w-6 animate-spin" />
         </div>
       }

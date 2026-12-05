@@ -10,6 +10,10 @@
   --card-white: #ffffff;
 }
 
+html {
+  scroll-behavior: smooth;
+}
+
 html,
 body {
   background-color: #080b11;
@@ -308,6 +312,9 @@ body {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
   .animate-logo-zoom,
   .animate-intro-overlay,
   .animate-intro-hairline,

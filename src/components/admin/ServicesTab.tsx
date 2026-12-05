@@ -158,8 +158,8 @@ export function ServicesTab({
   return (
     <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
       {/* Form Column */}
-      <div className="lg:col-span-5 rounded-2xl border border-sky-400/25 bg-[#0B1120] p-6 space-y-5">
-        <div className="flex items-center justify-between border-b border-sky-400/15 pb-3">
+      <div className="lg:col-span-5 border border-white/15 bg-[#0D131F] p-6 space-y-5">
+        <div className="flex items-center justify-between border-b border-white/15 pb-3">
           <h2 className="text-lg font-bold text-white">
             {editingId ? "แก้ไขเว็บไซต์บริการ" : "เพิ่มเว็บไซต์บริการใหม่"}
           </h2>
@@ -167,7 +167,7 @@ export function ServicesTab({
             <button
               type="button"
               onClick={resetForm}
-              className="inline-flex items-center gap-1 rounded-lg border border-slate-700 px-2.5 py-1 text-xs text-slate-300 hover:text-white"
+              className="inline-flex items-center gap-1 border border-white/20 px-2.5 py-1 text-xs text-slate-300 hover:border-[#FFE600] hover:text-[#FFE600]"
             >
               <X className="h-3.5 w-3.5" />
               <span>ยกเลิกแก้ไข</span>
@@ -186,7 +186,7 @@ export function ServicesTab({
               value={form.title}
               onChange={(e) => setForm({ ...form, title: e.target.value })}
               placeholder="เช่น ระบบจองห้องและยืมพัสดุสโมสร"
-              className="w-full rounded-xl border border-sky-400/25 bg-[#060911] px-3.5 py-2.5 text-sm text-white placeholder:text-slate-500 focus:border-yellow-400 focus:outline-none"
+              className="w-full border border-white/20 bg-[#080B11] px-3.5 py-2.5 text-sm text-white placeholder:text-slate-500 focus:border-[#FFE600] focus:outline-none"
             />
           </div>
 
@@ -200,7 +200,7 @@ export function ServicesTab({
               value={form.url}
               onChange={(e) => setForm({ ...form, url: e.target.value })}
               placeholder="https://service.samosci.psu.ac.th"
-              className="w-full rounded-xl border border-sky-400/25 bg-[#060911] px-3.5 py-2.5 text-sm text-white placeholder:text-slate-500 focus:border-yellow-400 focus:outline-none"
+              className="w-full border border-white/20 bg-[#080B11] px-3.5 py-2.5 text-sm text-white placeholder:text-slate-500 focus:border-[#FFE600] focus:outline-none"
             />
           </div>
 
@@ -214,7 +214,7 @@ export function ServicesTab({
                 list="service-categories"
                 value={form.category}
                 onChange={(e) => setForm({ ...form, category: e.target.value })}
-                className="w-full rounded-xl border border-sky-400/25 bg-[#060911] px-3.5 py-2.5 text-sm text-white focus:border-yellow-400 focus:outline-none"
+                className="w-full border border-white/20 bg-[#080B11] px-3.5 py-2.5 text-sm text-white focus:border-[#FFE600] focus:outline-none"
               />
               <datalist id="service-categories">
                 {CATEGORY_SUGGESTIONS.map((c) => (
@@ -232,7 +232,7 @@ export function ServicesTab({
                 onChange={(e) =>
                   setForm({ ...form, status: e.target.value as ServiceStatus })
                 }
-                className="w-full rounded-xl border border-sky-400/25 bg-[#060911] px-3.5 py-2.5 text-sm text-white focus:border-yellow-400 focus:outline-none"
+                className="w-full border border-white/20 bg-[#080B11] px-3.5 py-2.5 text-sm text-white focus:border-[#FFE600] focus:outline-none"
               >
                 <option value="active">เปิดใช้งาน</option>
                 <option value="coming_soon">เร็วๆ นี้</option>
@@ -250,7 +250,7 @@ export function ServicesTab({
               value={form.description}
               onChange={(e) => setForm({ ...form, description: e.target.value })}
               placeholder="อธิบายจุดประสงค์และวิธีใช้งานสำหรับนักศึกษา..."
-              className="w-full rounded-xl border border-sky-400/25 bg-[#060911] px-3.5 py-2.5 text-sm text-white placeholder:text-slate-500 focus:border-yellow-400 focus:outline-none"
+              className="w-full border border-white/20 bg-[#080B11] px-3.5 py-2.5 text-sm text-white placeholder:text-slate-500 focus:border-[#FFE600] focus:outline-none"
             />
           </div>
 
@@ -265,7 +265,7 @@ export function ServicesTab({
               type="checkbox"
               checked={form.featured}
               onChange={(e) => setForm({ ...form, featured: e.target.checked })}
-              className="h-4 w-4 rounded border-slate-600 bg-[#060911] text-yellow-400 focus:ring-yellow-400"
+              className="h-4 w-4 border-white/25 bg-[#080B11] text-[#FFE600] focus:ring-[#FFE600]"
             />
             <span>ปักหมุดเป็นบริการแนะนำ (Featured)</span>
           </label>
@@ -273,7 +273,7 @@ export function ServicesTab({
           <button
             type="submit"
             disabled={saving}
-            className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-yellow-400 px-5 py-3 text-sm font-semibold text-[#060911] hover:bg-yellow-300 disabled:opacity-50 transition-colors"
+            className="w-full inline-flex items-center justify-center gap-2 bg-[#FFE600] px-5 py-3 text-sm font-bold text-[#080B11] hover:bg-white disabled:opacity-50 transition-colors"
           >
             {saving ? (
               <Loader2 className="h-4 w-4 animate-spin" />
@@ -305,7 +305,7 @@ export function ServicesTab({
         </div>
 
         {services.length === 0 ? (
-          <div className="rounded-2xl border border-dashed border-sky-400/25 bg-[#0B1120] p-10 text-center text-sm text-slate-400">
+          <div className="border border-dashed border-white/20 bg-[#0D131F] p-10 text-center text-sm text-slate-400">
             ยังไม่มีเว็บไซต์บริการ กดเพิ่มรายการใหม่จากแบบฟอร์มด้านซ้าย
           </div>
         ) : (
@@ -313,20 +313,20 @@ export function ServicesTab({
             {services.map((srv, idx) => (
               <div
                 key={srv.id}
-                className="flex flex-col sm:flex-row gap-4 rounded-2xl border border-sky-400/20 bg-[#0B1120] p-4 items-start sm:items-center justify-between"
+                className="flex flex-col sm:flex-row gap-4 border border-white/15 bg-[#0D131F] p-4 items-start sm:items-center justify-between"
               >
                 <div className="flex items-start gap-3.5 min-w-0">
                   <img
                     src={srv.imageUrl}
                     alt={srv.title}
-                    className="h-16 w-24 shrink-0 rounded-lg border border-sky-400/20 object-cover bg-[#060911]"
+                    className="h-16 w-24 shrink-0 border border-white/15 object-cover bg-[#080B11]"
                   />
                   <div className="min-w-0 space-y-1">
                     <div className="flex flex-wrap items-center gap-2">
-                      <span className="rounded bg-sky-500/15 px-2 py-0.5 text-[11px] font-medium text-sky-200">
+                      <span className="border border-white/15 bg-[#080B11] px-2 py-0.5 font-mono text-[11px] font-medium text-slate-200">
                         {srv.category}
                       </span>
-                      <span className="text-[11px] text-slate-400">
+                      <span className="font-mono text-[11px] text-slate-400">
                         สถานะ:{" "}
                         {srv.status === "active"
                           ? "เปิดใช้งาน"
@@ -335,7 +335,7 @@ export function ServicesTab({
                             : "ปิดปรับปรุง"}
                       </span>
                       {srv.featured && (
-                        <span className="text-[11px] font-semibold text-yellow-300">
+                        <span className="bg-[#FFE600] px-1.5 py-0.5 font-mono text-[10px] font-bold text-[#080B11]">
                           ★ แนะนำ
                         </span>
                       )}
@@ -350,7 +350,7 @@ export function ServicesTab({
                       href={srv.url}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1 text-[11px] text-sky-300 hover:underline"
+                      className="inline-flex items-center gap-1 font-mono text-[11px] text-[#FFE600] hover:underline"
                     >
                       <span className="truncate max-w-[260px]">{srv.url}</span>
                       <ExternalLink className="h-3 w-3 shrink-0" />
@@ -364,7 +364,7 @@ export function ServicesTab({
                     disabled={idx === 0}
                     onClick={() => handleMove(idx, -1)}
                     aria-label="เลื่อนขึ้น"
-                    className="rounded-lg border border-slate-700 bg-[#060911] p-2 text-slate-300 hover:border-sky-400 disabled:opacity-30"
+                    className="border border-white/20 bg-[#080B11] p-2 text-slate-300 hover:border-[#FFE600] hover:text-[#FFE600] disabled:opacity-30"
                   >
                     <ArrowUp className="h-3.5 w-3.5" />
                   </button>
@@ -373,7 +373,7 @@ export function ServicesTab({
                     disabled={idx === services.length - 1}
                     onClick={() => handleMove(idx, 1)}
                     aria-label="เลื่อนลง"
-                    className="rounded-lg border border-slate-700 bg-[#060911] p-2 text-slate-300 hover:border-sky-400 disabled:opacity-30"
+                    className="border border-white/20 bg-[#080B11] p-2 text-slate-300 hover:border-[#FFE600] hover:text-[#FFE600] disabled:opacity-30"
                   >
                     <ArrowDown className="h-3.5 w-3.5" />
                   </button>
@@ -381,7 +381,7 @@ export function ServicesTab({
                     type="button"
                     onClick={() => startEdit(srv)}
                     aria-label="แก้ไข"
-                    className="rounded-lg border border-sky-400/30 bg-sky-500/10 p-2 text-sky-200 hover:bg-sky-500/20"
+                    className="border border-[#FFE600]/40 bg-[#FFE600]/10 p-2 text-[#FFE600] hover:bg-[#FFE600] hover:text-[#080B11]"
                   >
                     <Pencil className="h-3.5 w-3.5" />
                   </button>
@@ -389,7 +389,7 @@ export function ServicesTab({
                     type="button"
                     onClick={() => handleDelete(srv.id, srv.title)}
                     aria-label="ลบ"
-                    className="rounded-lg border border-rose-400/30 bg-rose-500/10 p-2 text-rose-200 hover:bg-rose-500/20"
+                    className="border border-rose-400/35 bg-rose-500/10 p-2 text-rose-200 hover:bg-rose-500/20"
                   >
                     <Trash2 className="h-3.5 w-3.5" />
                   </button>

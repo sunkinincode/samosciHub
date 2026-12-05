@@ -181,16 +181,16 @@ export function MembersTab({
   return (
     <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
       {/* Form Column */}
-      <div className="lg:col-span-5 rounded-2xl border border-sky-400/25 bg-[#0B1120] p-6 space-y-5">
-        <div className="flex items-center justify-between border-b border-sky-400/15 pb-3">
+      <div className="lg:col-span-5 border border-white/15 bg-[#0D131F] p-6 space-y-5">
+        <div className="flex items-center justify-between border-b border-white/15 pb-3">
           <h2 className="text-lg font-bold text-white">
-            {editingId ? "แก้ไขข้อมูลกรรมการ" : "เพิ่มคณะกรรมการสโมสร"}
+            {editingId ? "แก้ไขข้อมูลสมาชิก" : "เพิ่มรายชื่อในทำเนียบสโมสร"}
           </h2>
           {editingId && (
             <button
               type="button"
               onClick={resetForm}
-              className="inline-flex items-center gap-1 rounded-lg border border-slate-700 px-2.5 py-1 text-xs text-slate-300 hover:text-white"
+              className="inline-flex items-center gap-1 border border-white/20 px-2.5 py-1 text-xs text-slate-300 hover:border-[#FFE600] hover:text-[#FFE600]"
             >
               <X className="h-3.5 w-3.5" />
               <span>ยกเลิกแก้ไข</span>
@@ -210,7 +210,7 @@ export function MembersTab({
                 value={form.name}
                 onChange={(e) => setForm({ ...form, name: e.target.value })}
                 placeholder="เช่น ธนกฤต ศรีสุวรรณ"
-                className="w-full rounded-xl border border-sky-400/25 bg-[#060911] px-3.5 py-2.5 text-sm text-white focus:border-yellow-400 focus:outline-none"
+                className="w-full border border-white/20 bg-[#080B11] px-3.5 py-2.5 text-sm text-white focus:border-[#FFE600] focus:outline-none"
               />
             </div>
 
@@ -223,7 +223,7 @@ export function MembersTab({
                 value={form.nickname}
                 onChange={(e) => setForm({ ...form, nickname: e.target.value })}
                 placeholder="เช่น ภูมิ"
-                className="w-full rounded-xl border border-sky-400/25 bg-[#060911] px-3.5 py-2.5 text-sm text-white focus:border-yellow-400 focus:outline-none"
+                className="w-full border border-white/20 bg-[#080B11] px-3.5 py-2.5 text-sm text-white focus:border-[#FFE600] focus:outline-none"
               />
             </div>
           </div>
@@ -236,10 +236,10 @@ export function MembersTab({
               <button
                 type="button"
                 onClick={() => setForm({ ...form, group: "committee" })}
-                className={`rounded-xl border px-3 py-2 text-xs font-semibold transition-colors ${
+                className={`border px-3 py-2 text-xs font-bold transition-colors ${
                   form.group === "committee"
-                    ? "border-yellow-400 bg-yellow-400 text-[#060911]"
-                    : "border-sky-400/25 bg-[#060911] text-slate-300 hover:border-sky-400"
+                    ? "border-[#FFE600] bg-[#FFE600] text-[#080B11]"
+                    : "border-white/20 bg-[#080B11] text-slate-300 hover:border-white/50"
                 }`}
               >
                 กรรมการสโมสรฯ
@@ -247,10 +247,10 @@ export function MembersTab({
               <button
                 type="button"
                 onClick={() => setForm({ ...form, group: "subcommittee" })}
-                className={`rounded-xl border px-3 py-2 text-xs font-semibold transition-colors ${
+                className={`border px-3 py-2 text-xs font-bold transition-colors ${
                   form.group === "subcommittee"
-                    ? "border-yellow-400 bg-yellow-400 text-[#060911]"
-                    : "border-sky-400/25 bg-[#060911] text-slate-300 hover:border-sky-400"
+                    ? "border-[#FFE600] bg-[#FFE600] text-[#080B11]"
+                    : "border-white/20 bg-[#080B11] text-slate-300 hover:border-white/50"
                 }`}
               >
                 อนุกรรมการ
@@ -269,7 +269,7 @@ export function MembersTab({
                 value={form.role}
                 onChange={(e) => setForm({ ...form, role: e.target.value })}
                 placeholder="เช่น นายกสโมสรนักศึกษา"
-                className="w-full rounded-xl border border-sky-400/25 bg-[#060911] px-3.5 py-2.5 text-sm text-white focus:border-yellow-400 focus:outline-none"
+                className="w-full border border-white/20 bg-[#080B11] px-3.5 py-2.5 text-sm text-white focus:border-[#FFE600] focus:outline-none"
               />
             </div>
 
@@ -284,7 +284,7 @@ export function MembersTab({
                 onChange={(e) =>
                   setForm({ ...form, department: e.target.value })
                 }
-                className="w-full rounded-xl border border-sky-400/25 bg-[#060911] px-3.5 py-2.5 text-sm text-white focus:border-yellow-400 focus:outline-none"
+                className="w-full border border-white/20 bg-[#080B11] px-3.5 py-2.5 text-sm text-white focus:border-[#FFE600] focus:outline-none"
               />
               <datalist id="member-departments">
                 {DEPARTMENT_SUGGESTIONS.map((d) => (
@@ -305,7 +305,7 @@ export function MembersTab({
                 setForm({ ...form, yearAndMajor: e.target.value })
               }
               placeholder="เช่น ชั้นปีที่ 3 · วิทยาการคอมพิวเตอร์"
-              className="w-full rounded-xl border border-sky-400/25 bg-[#060911] px-3.5 py-2.5 text-sm text-white focus:border-yellow-400 focus:outline-none"
+              className="w-full border border-white/20 bg-[#080B11] px-3.5 py-2.5 text-sm text-white focus:border-[#FFE600] focus:outline-none"
             />
           </div>
 
@@ -317,7 +317,7 @@ export function MembersTab({
               rows={3}
               value={form.bio}
               onChange={(e) => setForm({ ...form, bio: e.target.value })}
-              className="w-full rounded-xl border border-sky-400/25 bg-[#060911] px-3.5 py-2.5 text-sm text-white focus:border-yellow-400 focus:outline-none"
+              className="w-full border border-white/20 bg-[#080B11] px-3.5 py-2.5 text-sm text-white focus:border-[#FFE600] focus:outline-none"
             />
           </div>
 
@@ -329,7 +329,7 @@ export function MembersTab({
               type="text"
               value={form.quote}
               onChange={(e) => setForm({ ...form, quote: e.target.value })}
-              className="w-full rounded-xl border border-sky-400/25 bg-[#060911] px-3.5 py-2.5 text-sm text-white focus:border-yellow-400 focus:outline-none"
+              className="w-full border border-white/20 bg-[#080B11] px-3.5 py-2.5 text-sm text-white focus:border-[#FFE600] focus:outline-none"
             />
           </div>
 
@@ -340,41 +340,11 @@ export function MembersTab({
             aspectClass="aspect-[4/5]"
           />
 
-          <div className="pt-2 border-t border-sky-400/15 space-y-3">
-            <p className="text-xs font-semibold text-sky-300">
+          <div className="pt-3 border-t border-white/15 space-y-3">
+            <p className="font-mono text-xs font-semibold text-[#FFE600]">
               ช่องทางติดต่อส่วนตัว (แสดงเมื่อกดที่รูปภาพ)
             </p>
-            <div>
-            <label className="block text-xs font-medium text-slate-300 mb-1.5">
-              กลุ่มในทำเนียบสโมสร *
-            </label>
-            <div className="grid grid-cols-2 gap-2">
-              <button
-                type="button"
-                onClick={() => setForm({ ...form, group: "committee" })}
-                className={`rounded-xl border px-3 py-2 text-xs font-semibold transition-colors ${
-                  form.group === "committee"
-                    ? "border-yellow-400 bg-yellow-400 text-[#060911]"
-                    : "border-sky-400/25 bg-[#060911] text-slate-300 hover:border-sky-400"
-                }`}
-              >
-                กรรมการสโมสรฯ
-              </button>
-              <button
-                type="button"
-                onClick={() => setForm({ ...form, group: "subcommittee" })}
-                className={`rounded-xl border px-3 py-2 text-xs font-semibold transition-colors ${
-                  form.group === "subcommittee"
-                    ? "border-yellow-400 bg-yellow-400 text-[#060911]"
-                    : "border-sky-400/25 bg-[#060911] text-slate-300 hover:border-sky-400"
-                }`}
-              >
-                อนุกรรมการ
-              </button>
-            </div>
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <input
                 type="text"
                 value={form.contacts.line || ""}
@@ -385,7 +355,7 @@ export function MembersTab({
                   })
                 }
                 placeholder="LINE ID"
-                className="w-full rounded-xl border border-sky-400/25 bg-[#060911] px-3.5 py-2 text-xs text-white focus:border-yellow-400 focus:outline-none"
+                className="w-full border border-white/20 bg-[#080B11] px-3.5 py-2 text-xs text-white focus:border-[#FFE600] focus:outline-none"
               />
               <input
                 type="text"
@@ -397,7 +367,7 @@ export function MembersTab({
                   })
                 }
                 placeholder="Instagram (เช่น @name หรือ URL)"
-                className="w-full rounded-xl border border-sky-400/25 bg-[#060911] px-3.5 py-2 text-xs text-white focus:border-yellow-400 focus:outline-none"
+                className="w-full border border-white/20 bg-[#080B11] px-3.5 py-2 text-xs text-white focus:border-[#FFE600] focus:outline-none"
               />
               <input
                 type="text"
@@ -409,7 +379,7 @@ export function MembersTab({
                   })
                 }
                 placeholder="Facebook (URL หรือชื่อ)"
-                className="w-full rounded-xl border border-sky-400/25 bg-[#060911] px-3.5 py-2 text-xs text-white focus:border-yellow-400 focus:outline-none"
+                className="w-full border border-white/20 bg-[#080B11] px-3.5 py-2 text-xs text-white focus:border-[#FFE600] focus:outline-none"
               />
               <input
                 type="email"
@@ -421,7 +391,7 @@ export function MembersTab({
                   })
                 }
                 placeholder="Email (เช่น name@psu.ac.th)"
-                className="w-full rounded-xl border border-sky-400/25 bg-[#060911] px-3.5 py-2 text-xs text-white focus:border-yellow-400 focus:outline-none"
+                className="w-full border border-white/20 bg-[#080B11] px-3.5 py-2 text-xs text-white focus:border-[#FFE600] focus:outline-none"
               />
             </div>
           </div>
@@ -429,7 +399,7 @@ export function MembersTab({
           <button
             type="submit"
             disabled={saving}
-            className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-yellow-400 px-5 py-3 text-sm font-semibold text-[#060911] hover:bg-yellow-300 disabled:opacity-50 transition-colors"
+            className="w-full inline-flex items-center justify-center gap-2 bg-[#FFE600] px-5 py-3 text-sm font-bold text-[#080B11] hover:bg-white disabled:opacity-50 transition-colors"
           >
             {saving ? (
               <Loader2 className="h-4 w-4 animate-spin" />
@@ -442,8 +412,8 @@ export function MembersTab({
               {saving
                 ? "กำลังบันทึก..."
                 : editingId
-                  ? "บันทึกการแก้ไขกรรมการ"
-                  : "เพิ่มรายชื่อกรรมการ"}
+                  ? "บันทึกการแก้ไขข้อมูล"
+                  : "เพิ่มรายชื่อในทำเนียบ"}
             </span>
           </button>
         </form>
@@ -464,10 +434,10 @@ export function MembersTab({
           <button
             type="button"
             onClick={() => setListFilter("all")}
-            className={`rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors ${
+            className={`border px-3 py-1.5 font-mono text-xs transition-colors ${
               listFilter === "all"
-                ? "border-yellow-400 bg-yellow-400 text-[#060911] font-semibold"
-                : "border-sky-400/20 bg-[#0B1120] text-slate-300 hover:text-white"
+                ? "border-[#FFE600] bg-[#FFE600] text-[#080B11] font-bold"
+                : "border-white/15 bg-[#0D131F] text-slate-300 hover:border-white/40 hover:text-white"
             }`}
           >
             ทั้งหมด ({members.length})
@@ -475,10 +445,10 @@ export function MembersTab({
           <button
             type="button"
             onClick={() => setListFilter("committee")}
-            className={`rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors ${
+            className={`border px-3 py-1.5 font-mono text-xs transition-colors ${
               listFilter === "committee"
-                ? "border-yellow-400 bg-yellow-400 text-[#060911] font-semibold"
-                : "border-sky-400/20 bg-[#0B1120] text-slate-300 hover:text-white"
+                ? "border-[#FFE600] bg-[#FFE600] text-[#080B11] font-bold"
+                : "border-white/15 bg-[#0D131F] text-slate-300 hover:border-white/40 hover:text-white"
             }`}
           >
             กรรมการสโมสรฯ ({committeeCount})
@@ -486,10 +456,10 @@ export function MembersTab({
           <button
             type="button"
             onClick={() => setListFilter("subcommittee")}
-            className={`rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors ${
+            className={`border px-3 py-1.5 font-mono text-xs transition-colors ${
               listFilter === "subcommittee"
-                ? "border-yellow-400 bg-yellow-400 text-[#060911] font-semibold"
-                : "border-sky-400/20 bg-[#0B1120] text-slate-300 hover:text-white"
+                ? "border-[#FFE600] bg-[#FFE600] text-[#080B11] font-bold"
+                : "border-white/15 bg-[#0D131F] text-slate-300 hover:border-white/40 hover:text-white"
             }`}
           >
             อนุกรรมการ ({subcommitteeCount})
@@ -503,29 +473,29 @@ export function MembersTab({
             return (
               <div
                 key={mem.id}
-                className="flex flex-col sm:flex-row gap-4 rounded-2xl border border-sky-400/20 bg-[#0B1120] p-4 items-start sm:items-center justify-between"
+                className="flex flex-col sm:flex-row gap-4 border border-white/15 bg-[#0D131F] p-4 items-start sm:items-center justify-between"
               >
                 <div className="flex items-center gap-3.5 min-w-0">
                   <img
                     src={mem.imageUrl}
                     alt={mem.name}
-                    className="h-16 w-14 shrink-0 rounded-lg border border-sky-400/20 object-cover bg-[#060911]"
+                    className="h-16 w-14 shrink-0 border border-white/15 object-cover bg-[#080B11]"
                   />
                   <div className="min-w-0 space-y-0.5">
                     <div className="flex flex-wrap items-center gap-2">
                       <span
-                        className={`rounded px-2 py-0.5 text-[11px] font-semibold ${
+                        className={`px-2 py-0.5 font-mono text-[11px] font-bold ${
                           isSub
-                            ? "bg-emerald-500/15 text-emerald-200 border border-emerald-400/30"
-                            : "bg-yellow-400/15 text-yellow-200 border border-yellow-400/30"
+                            ? "bg-white text-[#080B11]"
+                            : "bg-[#FFE600] text-[#080B11]"
                         }`}
                       >
                         {isSub ? "อนุกรรมการ" : "กรรมการสโมสรฯ"}
                       </span>
-                      <span className="rounded bg-sky-500/15 px-2 py-0.5 text-[11px] font-medium text-sky-200">
+                      <span className="border border-white/15 bg-[#080B11] px-2 py-0.5 text-[11px] font-medium text-slate-200">
                         {mem.department}
                       </span>
-                      <span className="text-[11px] font-semibold text-yellow-300">
+                      <span className="text-[11px] font-semibold text-[#FFE600]">
                         {mem.role}
                       </span>
                     </div>
@@ -544,7 +514,7 @@ export function MembersTab({
                     disabled={fullIdx <= 0}
                     onClick={() => handleMove(fullIdx, -1)}
                     aria-label="เลื่อนขึ้น"
-                    className="rounded-lg border border-slate-700 bg-[#060911] p-2 text-slate-300 hover:border-sky-400 disabled:opacity-30"
+                    className="border border-white/20 bg-[#080B11] p-2 text-slate-300 hover:border-[#FFE600] hover:text-[#FFE600] disabled:opacity-30"
                   >
                     <ArrowUp className="h-3.5 w-3.5" />
                   </button>
@@ -553,7 +523,7 @@ export function MembersTab({
                     disabled={fullIdx === -1 || fullIdx >= members.length - 1}
                     onClick={() => handleMove(fullIdx, 1)}
                     aria-label="เลื่อนลง"
-                    className="rounded-lg border border-slate-700 bg-[#060911] p-2 text-slate-300 hover:border-sky-400 disabled:opacity-30"
+                    className="border border-white/20 bg-[#080B11] p-2 text-slate-300 hover:border-[#FFE600] hover:text-[#FFE600] disabled:opacity-30"
                   >
                     <ArrowDown className="h-3.5 w-3.5" />
                   </button>
@@ -561,7 +531,7 @@ export function MembersTab({
                     type="button"
                     onClick={() => startEdit(mem)}
                     aria-label="แก้ไข"
-                    className="rounded-lg border border-sky-400/30 bg-sky-500/10 p-2 text-sky-200 hover:bg-sky-500/20"
+                    className="border border-[#FFE600]/40 bg-[#FFE600]/10 p-2 text-[#FFE600] hover:bg-[#FFE600] hover:text-[#080B11]"
                   >
                     <Pencil className="h-3.5 w-3.5" />
                   </button>
@@ -569,7 +539,7 @@ export function MembersTab({
                     type="button"
                     onClick={() => handleDelete(mem.id, mem.name)}
                     aria-label="ลบ"
-                    className="rounded-lg border border-rose-400/30 bg-rose-500/10 p-2 text-rose-200 hover:bg-rose-500/20"
+                    className="border border-rose-400/35 bg-rose-500/10 p-2 text-rose-200 hover:bg-rose-500/20"
                   >
                     <Trash2 className="h-3.5 w-3.5" />
                   </button>

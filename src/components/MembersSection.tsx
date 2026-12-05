@@ -2,8 +2,6 @@
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
-  ArrowLeft,
-  ArrowRight,
   ArrowUpRight,
   Check,
   Copy,
@@ -16,9 +14,9 @@ import {
   UserCheck,
   X,
 } from "lucide-react";
+import { ScrollReveal } from "@/components/ScrollReveal";
 import { Member, MemberGroup } from "@/types/hub";
 
-const MEMBERS_PER_PAGE = 4;
 const FALLBACK_MEMBER_IMG = "/assets/members/member-1.svg";
 
 function getMemberGroup(member: Member): MemberGroup {
@@ -33,15 +31,10 @@ interface MembersSectionProps {
 
 export function MembersSection({
   members,
-  isActive = true,
   onModalOpenChange,
 }: MembersSectionProps) {
   const [activeGroup, setActiveGroup] = useState<"all" | MemberGroup>("all");
   const [activeDept, setActiveDept] = useState<string>("ทั้งหมด");
-  const [pageIndex, setPageIndex] = useState(0);
-  const [navDirection, setNavDirection] = useState<"next" | "prev" | "filter">(
-    "filter"
-  );
   const [selectedMember, setSelectedMember] = useState<Member | null>(null);
   const [closingModal, setClosingModal] = useState(false);
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
@@ -73,28 +66,9 @@ export function MembersSection({
     return groupMembers.filter((m) => m.department === activeDept);
   }, [groupMembers, activeDept]);
 
-  const totalPages = Math.max(
-    1,
-    Math.ceil(filteredMembers.length / MEMBERS_PER_PAGE)
-  );
-  const safePageIndex = Math.min(pageIndex, totalPages - 1);
-
-  const paginatedMembers = useMemo(() => {
-    const start = safePageIndex * MEMBERS_PER_PAGE;
-    return filteredMembers.slice(start, start + MEMBERS_PER_PAGE);
-  }, [filteredMembers, safePageIndex]);
-
   const handleSelectGroup = (group: "all" | MemberGroup) => {
-    setNavDirection("filter");
     setActiveGroup(group);
     setActiveDept("ทั้งหมด");
-    setPageIndex(0);
-  };
-
-  const handleSelectDept = (dept: string) => {
-    setNavDirection("filter");
-    setActiveDept(dept);
-    setPageIndex(0);
   };
 
   const openModal = useCallback((member: Member) => {
@@ -142,13 +116,6 @@ export function MembersSection({
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [selectedMember, closeModal]);
 
-  const cardAnimClass =
-    navDirection === "next"
-      ? "animate-card-from-right"
-      : navDirection === "prev"
-      ? "animate-card-from-left"
-      : "animate-card-swap";
-
   const handleCopy = async (value: string, key: string) => {
     try {
       await navigator.clipboard.writeText(value);
@@ -162,29 +129,28 @@ export function MembersSection({
   return (
     <section
       id="members"
-      aria-label="มีใครบ้างในสโมสรนักศึกษา"
-      className="h-full w-full bg-[#F4F4F0] text-[#080B11] flex items-center justify-center pl-5 pr-12 sm:pl-10 sm:pr-14 lg:pl-14 lg:pr-20 py-4 lg:py-10 overflow-y-auto overflow-x-hidden"
+      aria-label="ทำเนียบสโมสรนักศึกษา กรรมการและอนุกรรมการ"
+      className="w-full bg-[#F4F4F0] text-[#080B11] py-20 sm:py-24 lg:py-28 px-5 sm:px-10 lg:px-14 border-t border-black/10"
     >
-      <div className="mx-auto max-w-[1360px] w-full my-auto">
-        <div
-          className={`flex flex-col md:flex-row md:items-end justify-between gap-2 sm:gap-4 border-b border-black/15 pb-3 sm:pb-5 transition-all duration-700 delay-75 ${
-            isActive ? "opacity-100 translate-y-0" : "opacity-0 translate-y-4"
-          }`}
-        >
-          <div className="max-w-2xl">
-            <div className="overflow-hidden">
-              <h2
-                className={`font-display text-2xl sm:text-4xl lg:text-[2.75rem] font-bold tracking-[-0.025em] text-[#080B11] transition-[transform,opacity] duration-700 ease-out ${
-                  isActive
-                    ? "opacity-100 translate-y-0"
-                    : "opacity-0 translate-y-[105%]"
-                }`}
-              >
-                มีใครบ้างในสโมสรนักศึกษา
-              </h2>
-            </div>
-            <p className="mt-1 sm:mt-2 text-xs sm:text-base text-slate-700">
-              รู้จักคณะกรรมการบริหารและทีมงานแต่ละฝ่าย สามารถ{" "}
+      <div className="mx-auto max-w-[1360px] w-full space-y-6 sm:space-y-8">
+        <ScrollReveal className="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-black/15 pb-5">
+          <div className="max-w-2xl space-y-2">
+            <p className="font-mono text-xs tracking-widest text-[#080B11]/70 uppercase">
+              03 / 05 · COMMITTEE &amp; SUBCOMMITTEE
+            </p>
+            <h2 className="font-display text-3xl sm:text-4xl lg:text-[2.75rem] font-bold tracking-[-0.025em] text-[#080B11]">
+              ทำเนียบสโมสรนักศึกษา
+            </h2>
+            <p className="text-sm sm:text-base text-slate-700">
+              แยกกลุ่ม{" "}
+              <strong className="font-semibold text-[#080B11]">
+                กรรมการสโมสรฯ
+              </strong>{" "}
+              และ{" "}
+              <strong className="font-semibold text-[#080B11]">
+                อนุกรรมการ
+              </strong>{" "}
+              อย่างชัดเจน{" "}
               <span className="font-semibold text-[#080B11] underline decoration-[#FFE600] decoration-4 underline-offset-4">
                 คลิกที่รูปภาพของแต่ละคน
               </span>{" "}
@@ -192,68 +158,59 @@ export function MembersSection({
             </p>
           </div>
 
-          <div className="flex items-center gap-4 font-mono text-[11px] sm:text-xs text-[#080B11]/80 shrink-0">
-            <span className="inline-flex items-center gap-1.5">
-              <UserCheck className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
-              <span>{filteredMembers.length} MEMBERS</span>
+          <div className="flex items-center gap-3 font-mono text-xs text-[#080B11]/80 shrink-0">
+            <span className="inline-flex items-center gap-1.5 border border-black/15 bg-white px-3 py-1.5">
+              <UserCheck className="h-4 w-4" />
+              <span>แสดง {filteredMembers.length} คน</span>
             </span>
-            <span>SLIDE 04 / 06</span>
           </div>
-        </div>
+        </ScrollReveal>
 
-        {/* Primary Group Switch (กรรมการสโมสรฯ / อนุกรรมการ) + Department Filter + Pagination */}
-        <div
-          className={`mt-3 sm:mt-4 space-y-2 transition-all duration-700 delay-100 ${
-            isActive ? "opacity-100 translate-y-0" : "opacity-0 translate-y-4"
-          }`}
-        >
-          <div
-            role="tablist"
-            aria-label="กรองตามกลุ่มในทำเนียบสโมสร"
-            data-horizontal-scroll="true"
-            className="inline-flex max-w-full overflow-x-auto no-scrollbar border border-[#080B11]/25 bg-white divide-x divide-black/15"
-          >
-            {(
-              [
-                {
-                  id: "all",
-                  label: `ทั้งหมด (${members.length})`,
-                },
-                {
-                  id: "committee",
-                  label: `กรรมการสโมสรฯ (${committeeCount})`,
-                },
-                {
-                  id: "subcommittee",
-                  label: `อนุกรรมการ (${subcommitteeCount})`,
-                },
-              ] as const
-            ).map((tab) => {
-              const active = activeGroup === tab.id;
-              return (
-                <button
-                  key={tab.id}
-                  type="button"
-                  role="tab"
-                  aria-selected={active}
-                  onClick={() => handleSelectGroup(tab.id)}
-                  className={`shrink-0 px-3 sm:px-4 py-1.5 font-mono text-[11px] sm:text-xs active:scale-[0.98] transition-colors duration-150 ${
-                    active
-                      ? "bg-[#080B11] text-[#FFE600] font-bold"
-                      : "bg-white text-[#080B11] font-medium hover:bg-[#F4F4F0]"
-                  }`}
-                >
-                  {tab.label}
-                </button>
-              );
-            })}
+        {/* Primary Group Switch + Department Filter */}
+        <div className="space-y-3">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div
+              role="tablist"
+              aria-label="กรองตามกลุ่มในทำเนียบสโมสร"
+              className="inline-flex max-w-full overflow-x-auto no-scrollbar border border-[#080B11]/25 bg-white divide-x divide-black/15"
+            >
+              {(
+                [
+                  { id: "all", label: `ทั้งหมด (${members.length})` },
+                  {
+                    id: "committee",
+                    label: `กรรมการสโมสรฯ (${committeeCount})`,
+                  },
+                  {
+                    id: "subcommittee",
+                    label: `อนุกรรมการ (${subcommitteeCount})`,
+                  },
+                ] as const
+              ).map((tab) => {
+                const active = activeGroup === tab.id;
+                return (
+                  <button
+                    key={tab.id}
+                    type="button"
+                    role="tab"
+                    aria-selected={active}
+                    onClick={() => handleSelectGroup(tab.id)}
+                    className={`shrink-0 px-3.5 sm:px-4 py-2 font-mono text-xs active:scale-[0.98] transition-colors duration-150 ${
+                      active
+                        ? "bg-[#080B11] text-[#FFE600] font-bold"
+                        : "bg-white text-[#080B11] font-medium hover:bg-[#F4F4F0]"
+                    }`}
+                  >
+                    {tab.label}
+                  </button>
+                );
+              })}
+            </div>
           </div>
 
-          <div className="flex flex-col md:flex-row md:items-center justify-between gap-2.5 sm:gap-3">
           <div
             role="tablist"
             aria-label="กรองตามฝ่ายในสโมสร"
-            data-horizontal-scroll="true"
             className="flex overflow-x-auto no-scrollbar max-w-full sm:flex-wrap gap-1.5 pr-3 pb-1 sm:pr-0 sm:pb-0"
           >
             {departments.map((dept) => {
@@ -264,8 +221,8 @@ export function MembersSection({
                   type="button"
                   role="tab"
                   aria-selected={active}
-                  onClick={() => handleSelectDept(dept)}
-                  className={`shrink-0 px-2.5 sm:px-3 py-1 sm:py-1.5 text-[11px] sm:text-xs font-medium border active:scale-[0.97] transition-all duration-150 ${
+                  onClick={() => setActiveDept(dept)}
+                  className={`shrink-0 px-3 py-1.5 text-xs font-medium border active:scale-[0.97] transition-all duration-150 ${
                     active
                       ? "border-[#080B11] bg-[#FFE600] text-[#080B11] font-semibold"
                       : "border-black/15 bg-white text-[#080B11]/80 hover:border-[#080B11] hover:text-[#080B11]"
@@ -276,78 +233,44 @@ export function MembersSection({
               );
             })}
           </div>
-
-          {totalPages > 1 && (
-            <div className="flex items-center gap-2 shrink-0">
-              <button
-                type="button"
-                onClick={() => {
-                  setNavDirection("prev");
-                  setPageIndex((p) => Math.max(0, p - 1));
-                }}
-                disabled={safePageIndex === 0}
-                aria-label="ดูสมาชิกชุดก่อนหน้า"
-                className="group inline-flex items-center gap-1 sm:gap-1.5 border border-[#080B11]/25 bg-white px-2.5 sm:px-3 py-1 sm:py-1.5 font-mono text-[11px] sm:text-xs font-semibold text-[#080B11] hover:bg-[#FFE600] hover:border-[#080B11] active:scale-[0.97] disabled:opacity-35 disabled:cursor-not-allowed transition-all duration-150"
-              >
-                <ArrowLeft className="h-3.5 w-3.5 transition-transform duration-150 group-hover:-translate-x-0.5" />
-                <span>ก่อนหน้า</span>
-              </button>
-
-              <span className="border border-[#080B11]/15 bg-white px-2.5 sm:px-3 py-1 sm:py-1.5 font-mono text-[11px] sm:text-xs font-semibold text-[#080B11]">
-                หน้า {safePageIndex + 1} / {totalPages}
-              </span>
-
-              <button
-                type="button"
-                onClick={() => {
-                  setNavDirection("next");
-                  setPageIndex((p) => Math.min(totalPages - 1, p + 1));
-                }}
-                disabled={safePageIndex >= totalPages - 1}
-                aria-label="ดูสมาชิกชุดถัดไป"
-                className="group inline-flex items-center gap-1 sm:gap-1.5 border border-[#080B11]/25 bg-white px-2.5 sm:px-3 py-1 sm:py-1.5 font-mono text-[11px] sm:text-xs font-semibold text-[#080B11] hover:bg-[#FFE600] hover:border-[#080B11] active:scale-[0.97] disabled:opacity-35 disabled:cursor-not-allowed transition-all duration-150"
-              >
-                <span>ถัดไป</span>
-                <ArrowRight className="h-3.5 w-3.5 transition-transform duration-150 group-hover:translate-x-0.5" />
-              </button>
-            </div>
-          )}
-          </div>
         </div>
 
-        {/* Sharp Architectural Members Grid (2x2 Mobile, 1x4 Desktop) */}
-        {paginatedMembers.length === 0 ? (
-          <div className="mt-6 border border-dashed border-black/25 bg-white p-12 text-center">
+        {/* Full Showcase Grid (2 cols mobile, 3 cols tablet, 4 cols desktop) */}
+        {filteredMembers.length === 0 ? (
+          <div className="border border-dashed border-black/25 bg-white p-12 text-center space-y-3">
             <p className="text-slate-700">ยังไม่มีรายชื่อในกลุ่มหรือฝ่ายนี้</p>
+            <button
+              type="button"
+              onClick={() => handleSelectGroup("all")}
+              className="border border-[#080B11] bg-[#FFE600] px-4 py-2 font-mono text-xs font-bold text-[#080B11] hover:bg-[#080B11] hover:text-[#FFE600] transition-colors"
+            >
+              แสดงทำเนียบทั้งหมด
+            </button>
           </div>
         ) : (
           <div
-            key={`${activeGroup}-${activeDept}-${safePageIndex}`}
-            className={`mt-3 sm:mt-4 grid grid-cols-2 md:grid-cols-4 border-t border-l border-black/15 bg-white transition-opacity duration-500 ${
-              isActive ? "opacity-100" : "opacity-0"
-            }`}
+            key={`${activeGroup}-${activeDept}`}
+            className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 border-t border-l border-black/15 bg-white"
           >
-            {paginatedMembers.map((member, index) => {
+            {filteredMembers.map((member, index) => {
               const isSubcommittee = getMemberGroup(member) === "subcommittee";
               return (
                 <article
                   key={member.id}
-                  style={{ animationDelay: `${index * 45}ms` }}
-                  className={`group relative flex flex-col border-r border-b border-black/15 bg-white hover:bg-[#FAFAF7] hover:-translate-y-0.5 transition-[transform,background-color] duration-200 ${
-                    isActive ? cardAnimClass : ""
-                  }`}
+                  style={{ animationDelay: `${Math.min(index, 7) * 40}ms` }}
+                  className="group relative flex flex-col border-r border-b border-black/15 bg-white hover:bg-[#FAFAF7] hover:-translate-y-0.5 transition-[transform,background-color] duration-200 animate-card-swap"
                 >
                   <span
                     aria-hidden="true"
                     className="pointer-events-none absolute top-0 inset-x-0 z-10 h-[2px] bg-[#FFE600] origin-left scale-x-0 group-hover:scale-x-100 transition-transform duration-300 ease-out"
                   />
 
-                  {/* Clickable Portrait Button */}
+                  {/* Portrait Trigger */}
                   <button
                     type="button"
                     onClick={() => openModal(member)}
                     aria-label={`ดูรายละเอียดและช่องทางติดต่อของ ${member.name}`}
-                    className="relative w-full h-28 sm:h-36 md:h-44 lg:h-52 overflow-hidden bg-[#080B11] text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#FFE600] cursor-pointer"
+                    className="relative w-full h-44 sm:h-56 lg:h-64 overflow-hidden bg-[#080B11] text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#FFE600] cursor-pointer"
                   >
                     <img
                       src={member.imageUrl || FALLBACK_MEMBER_IMG}
@@ -360,49 +283,49 @@ export function MembersSection({
                       className="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.05]"
                     />
 
-                    <div className="absolute top-2 left-2 right-2 sm:top-3 sm:left-3 sm:right-3 flex items-center justify-between gap-1.5">
-                      <span className="bg-[#080B11]/90 border border-white/15 px-1.5 sm:px-2 py-0.5 font-mono text-[9px] sm:text-[11px] font-medium text-white truncate">
+                    <div className="absolute top-2.5 left-2.5 right-2.5 flex items-center justify-between gap-1.5">
+                      <span className="bg-[#080B11]/90 border border-white/15 px-2 py-0.5 font-mono text-[10px] sm:text-[11px] font-medium text-white truncate">
                         {member.department}
                       </span>
                       <span
-                        className={`shrink-0 px-1.5 py-0.5 font-mono text-[8px] sm:text-[10px] font-bold ${
+                        className={`shrink-0 px-2 py-0.5 font-mono text-[10px] font-bold ${
                           isSubcommittee
                             ? "bg-white text-[#080B11] border border-black/20"
                             : "bg-[#FFE600] text-[#080B11]"
                         }`}
                       >
-                        {isSubcommittee ? "อนุฯ" : "สโมสรฯ"}
+                        {isSubcommittee ? "อนุกรรมการ" : "กรรมการสโมสรฯ"}
                       </span>
                     </div>
 
-                    <span className="absolute bottom-0 right-0 flex h-7 w-7 sm:h-9 sm:w-9 items-center justify-center bg-[#FFE600] text-[#080B11] group-hover:bg-[#080B11] group-hover:text-[#FFE600] transition-colors">
-                      <ArrowUpRight className="h-3.5 w-3.5 sm:h-4 sm:w-4 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                    <span className="absolute bottom-0 right-0 flex h-8 w-8 sm:h-9 sm:w-9 items-center justify-center bg-[#FFE600] text-[#080B11] group-hover:bg-[#080B11] group-hover:text-[#FFE600] transition-colors">
+                      <ArrowUpRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
                     </span>
 
-                    <span className="absolute bottom-0 left-0 right-7 sm:right-9 bg-[#080B11]/90 px-2 sm:px-3 py-1.5 sm:py-2 text-[9px] sm:text-[11px] font-mono text-slate-200 border-t border-white/10 group-hover:text-[#FFE600] transition-colors truncate">
-                      กดที่รูปเพื่อดูรายละเอียดและติดต่อ
+                    <span className="absolute bottom-0 left-0 right-8 sm:right-9 bg-[#080B11]/90 px-2.5 sm:px-3 py-1.5 sm:py-2 text-[10px] sm:text-[11px] font-mono text-slate-200 border-t border-white/10 group-hover:text-[#FFE600] transition-colors truncate">
+                      ดูหน้าที่และช่องทางติดต่อ
                     </span>
                   </button>
 
                   {/* Card Footer */}
-                  <div className="p-2.5 sm:p-3.5 lg:p-4 flex-1 flex flex-col justify-between gap-1">
+                  <div className="p-3 sm:p-4 flex-1 flex flex-col justify-between gap-1.5 select-text">
                     <div>
-                      <p className="font-mono text-[10px] sm:text-xs font-semibold text-[#080B11]/70 truncate">
+                      <p className="font-mono text-[10px] sm:text-xs font-semibold text-[#080B11]/75 truncate">
                         {member.role}
                       </p>
-                      <h3 className="mt-0.5 sm:mt-1 text-xs sm:text-base font-bold text-[#080B11] leading-snug truncate">
+                      <h3 className="mt-1 text-sm sm:text-base font-bold text-[#080B11] leading-snug truncate">
                         {member.name}{" "}
                         {member.nickname && (
-                          <span className="text-[11px] sm:text-sm font-medium text-slate-600">
+                          <span className="text-xs sm:text-sm font-medium text-slate-600">
                             ({member.nickname})
                           </span>
                         )}
                       </h3>
-                      <p className="mt-0.5 sm:mt-1 text-[10px] sm:text-xs text-slate-600 truncate">
+                      <p className="mt-0.5 text-[11px] sm:text-xs text-slate-600 truncate">
                         {member.yearAndMajor}
                       </p>
                       {member.bio && (
-                        <p className="hidden sm:line-clamp-2 mt-1.5 text-[11px] text-slate-600 leading-relaxed">
+                        <p className="hidden sm:line-clamp-2 mt-2 text-xs text-slate-600 leading-relaxed">
                           {member.bio}
                         </p>
                       )}
@@ -609,7 +532,7 @@ export function MembersSection({
                     !selectedMember.contacts.facebook &&
                     !selectedMember.contacts.email && (
                       <p className="text-xs text-slate-400">
-                        ยังไม่ได้ระบุช่องทางติดต่อส่วนตัว สามารถติดต่อผ่านช่องทางกลางของสโมสรในสไลด์สุดท้ายได้
+                        ยังไม่ได้ระบุช่องทางติดต่อส่วนตัว สามารถติดต่อผ่านช่องทางกลางของสโมสรในส่วนท้ายได้
                       </p>
                     )}
                 </div>

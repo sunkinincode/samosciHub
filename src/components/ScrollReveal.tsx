@@ -29,6 +29,12 @@ export function ScrollReveal({
       return;
     }
 
+    const rect = node.getBoundingClientRect();
+    if (rect.top < window.innerHeight + 40 && rect.bottom > -40) {
+      setVisible(true);
+      return;
+    }
+
     const observer = new IntersectionObserver(
       (entries) => {
         for (const entry of entries) {
@@ -39,8 +45,8 @@ export function ScrollReveal({
         }
       },
       {
-        threshold: 0.1,
-        rootMargin: "0px 0px -24px 0px",
+        threshold: 0.01,
+        rootMargin: "0px 0px 40px 0px",
       }
     );
 
@@ -79,14 +85,13 @@ export function ScrollReveal({
 
   if (variant === "shutter") {
     return (
-      <div
-        ref={ref}
-        style={{ transitionDelay: `${delayMs}ms` }}
-        className={`${
-          visible ? "shutter-clip-visible" : "shutter-clip-hidden"
-        } ${className}`}
-      >
-        {children}
+      <div ref={ref} className={className}>
+        <div
+          style={{ transitionDelay: `${delayMs}ms` }}
+          className={visible ? "shutter-clip-visible" : "shutter-clip-hidden"}
+        >
+          {children}
+        </div>
       </div>
     );
   }

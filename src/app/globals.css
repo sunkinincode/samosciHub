@@ -269,40 +269,9 @@ p {
   animation: batchSwap 220ms cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  html {
-    scroll-behavior: auto;
-  }
-  .animate-logo-zoom,
-  .animate-intro-overlay,
-  .animate-intro-hairline,
-  .animate-card-swap,
-  .animate-modal-backdrop,
-  .animate-modal-backdrop-out,
-  .animate-modal-panel,
-  .animate-modal-panel-out,
-  .animate-modal-media,
-  .animate-modal-content,
-  .animate-copy-pop,
-  .animate-batch-swap,
-  .animate-marquee,
-  .animate-blueprint-scan,
-  .animate-hotspot-ping,
-  .animate-arrow-bob,
-  .animate-signal-pulse {
-    animation: none !important;
-    opacity: 1 !important;
-    transform: none !important;
-  }
-  .shutter-clip-hidden {
-    clip-path: none !important;
-    opacity: 1 !important;
-  }
-}
-
 .shutter-clip-hidden {
   clip-path: inset(0 0 100% 0);
-  opacity: 0.25;
+  opacity: 0;
 }
 
 .shutter-clip-visible {
@@ -349,6 +318,37 @@ p {
 
 .animate-signal-pulse {
   animation: signalPulse 2s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .animate-logo-zoom,
+  .animate-intro-overlay,
+  .animate-intro-hairline,
+  .animate-card-swap,
+  .animate-modal-backdrop,
+  .animate-modal-backdrop-out,
+  .animate-modal-panel,
+  .animate-modal-panel-out,
+  .animate-modal-media,
+  .animate-modal-content,
+  .animate-copy-pop,
+  .animate-batch-swap,
+  .animate-marquee,
+  .animate-blueprint-scan,
+  .animate-hotspot-ping,
+  .animate-arrow-bob,
+  .animate-signal-pulse {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+  .shutter-clip-hidden {
+    clip-path: none !important;
+    opacity: 1 !important;
+  }
 }
 
 @keyframes blueprintScan {

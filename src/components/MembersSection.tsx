@@ -289,124 +289,121 @@ export function MembersSection({
       className="w-full bg-[var(--bg-paper)] text-[var(--ink-primary)] py-20 sm:py-28 border-t border-[var(--border-light)]"
     >
       <div className="mx-auto max-w-[1280px] w-full px-5 sm:px-8 lg:px-12 space-y-8 sm:space-y-10">
-        <ScrollReveal className="max-w-2xl space-y-2.5 pb-2">
-          <ScrollReveal variant="clip-up">
-            <h2 className="font-display text-3xl sm:text-4xl lg:text-[2.75rem] font-bold tracking-[-0.025em] text-[var(--ink-primary)]">
-              ทำเนียบสโมสรนักศึกษา
-            </h2>
+        <div className="space-y-5">
+          <ScrollReveal className="max-w-2xl space-y-2.5">
+            <ScrollReveal variant="clip-up">
+              <h2 className="font-display text-3xl sm:text-4xl lg:text-[2.75rem] font-bold tracking-[-0.025em] text-[var(--ink-primary)]">
+                ทำเนียบสโมสรนักศึกษา
+              </h2>
+            </ScrollReveal>
+            <p className="text-sm sm:text-base text-[var(--ink-secondary)]">
+              รู้จัก{" "}
+              <strong className="font-semibold text-[var(--ink-primary)]">
+                กรรมการสโมสรฯ
+              </strong>{" "}
+              และ{" "}
+              <strong className="font-semibold text-[var(--ink-primary)]">
+                อนุกรรมการ
+              </strong>{" "}
+              แต่ละฝ่าย กดที่ภาพเพื่อดูหน้าที่และช่องทางติดต่อโดยตรง
+            </p>
           </ScrollReveal>
-          <p className="text-sm sm:text-base text-[var(--ink-secondary)]">
-            รู้จัก{" "}
-            <strong className="font-semibold text-[var(--ink-primary)]">
-              กรรมการสโมสรฯ
-            </strong>{" "}
-            และ{" "}
-            <strong className="font-semibold text-[var(--ink-primary)]">
-              อนุกรรมการ
-            </strong>{" "}
-            แต่ละฝ่าย กดที่ภาพเพื่อดูหน้าที่และช่องทางติดต่อโดยตรง
-          </p>
-        </ScrollReveal>
 
-        <ScrollReveal
-          variant="line-x"
-          className="h-[1px] w-full bg-[var(--border-light)]"
-        />
-
-        {/* Clean Single-Row Filter Bar */}
-        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-[var(--border-light)] pb-3">
-          <div
-            role="group"
-            aria-label="กรองตามกลุ่มในทำเนียบสโมสร"
-            className="flex items-center gap-5 sm:gap-7 overflow-x-auto no-scrollbar max-w-full"
-          >
-            {(
-              [
-                { id: "all", label: "ทั้งหมด", count: members.length },
-                {
-                  id: "committee",
-                  label: "กรรมการสโมสรฯ",
-                  count: committeeCount,
-                },
-                {
-                  id: "subcommittee",
-                  label: "อนุกรรมการ",
-                  count: subcommitteeCount,
-                },
-              ] as const
-            ).map((tab) => {
-              const active = activeGroup === tab.id;
-              return (
-                <button
-                  key={tab.id}
-                  type="button"
-                  aria-pressed={active}
-                  onClick={() => handleSelectGroup(tab.id)}
-                  className={`relative shrink-0 inline-flex items-baseline gap-1.5 py-2 font-display text-xs sm:text-sm transition-colors duration-150 ${
-                    active
-                      ? "font-semibold text-[var(--ink-primary)]"
-                      : "font-medium text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]"
-                  }`}
-                >
-                  <span>{tab.label}</span>
-                  <span
-                    className={`font-mono text-[11px] ${
+          {/* Clean Single-Row Filter Bar */}
+          <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 border-b border-[var(--border-light)]">
+            <div
+              role="group"
+              aria-label="กรองตามกลุ่มในทำเนียบสโมสร"
+              className="flex items-center gap-5 sm:gap-7 overflow-x-auto no-scrollbar max-w-full"
+            >
+              {(
+                [
+                  { id: "all", label: "ทั้งหมด", count: members.length },
+                  {
+                    id: "committee",
+                    label: "กรรมการสโมสรฯ",
+                    count: committeeCount,
+                  },
+                  {
+                    id: "subcommittee",
+                    label: "อนุกรรมการ",
+                    count: subcommitteeCount,
+                  },
+                ] as const
+              ).map((tab) => {
+                const active = activeGroup === tab.id;
+                return (
+                  <button
+                    key={tab.id}
+                    type="button"
+                    aria-pressed={active}
+                    onClick={() => handleSelectGroup(tab.id)}
+                    className={`relative shrink-0 inline-flex items-baseline gap-1.5 pb-3 pt-1.5 font-display text-xs sm:text-sm transition-colors duration-150 ${
                       active
-                        ? "text-[var(--ink-primary)]"
-                        : "text-[var(--ink-secondary)]/70"
+                        ? "font-semibold text-[var(--ink-primary)]"
+                        : "font-medium text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]"
                     }`}
                   >
-                    {tab.count}
-                  </span>
-                  {active && (
+                    <span>{tab.label}</span>
                     <span
-                      aria-hidden="true"
-                      className="absolute inset-x-0 -bottom-[1px] h-[2px] bg-[var(--ink-primary)]"
-                    />
-                  )}
-                </button>
-              );
-            })}
-          </div>
-
-          <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 w-full lg:w-auto shrink-0">
-            <div className="relative shrink-0">
-              <select
-                aria-label="กรองตามฝ่ายในสโมสร"
-                value={activeDept}
-                onChange={(e) => {
-                  setActiveDept(e.target.value);
-                  setShowAll(false);
-                }}
-                className="w-full sm:w-auto appearance-none border border-[var(--border-light)] bg-[var(--bg-card)] pl-3 pr-8 py-2 font-display text-xs sm:text-sm text-[var(--ink-primary)] focus:border-[var(--ink-primary)] focus:outline-none transition-colors duration-150 cursor-pointer"
-              >
-                {departmentOptions.map((dept) => (
-                  <option key={dept.name} value={dept.name}>
-                    {dept.name === "ทั้งหมด"
-                      ? `ทุกฝ่าย (${dept.count})`
-                      : `${dept.name} (${dept.count})`}
-                  </option>
-                ))}
-              </select>
-              <ChevronDown
-                aria-hidden="true"
-                className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 h-4 w-4 text-[var(--ink-secondary)]"
-              />
+                      className={`font-mono text-[11px] ${
+                        active
+                          ? "text-[var(--ink-primary)]"
+                          : "text-[var(--ink-secondary)]/70"
+                      }`}
+                    >
+                      {tab.count}
+                    </span>
+                    {active && (
+                      <span
+                        aria-hidden="true"
+                        className="absolute inset-x-0 bottom-0 h-[2px] bg-[var(--ink-primary)]"
+                      />
+                    )}
+                  </button>
+                );
+              })}
             </div>
 
-            <div className="relative w-full sm:w-64 shrink-0">
-              <Search className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-[var(--ink-secondary)]" />
-              <input
-                type="search"
-                aria-label="ค้นหาชื่อ ตำแหน่ง หรือฝ่าย"
-                value={searchQuery}
-                onChange={(e) => {
-                  setSearchQuery(e.target.value);
-                  setShowAll(false);
-                }}
-                placeholder="ค้นหาชื่อ ชื่อเล่น หรือตำแหน่ง..."
-                className="w-full border border-[var(--border-light)] bg-[var(--bg-card)] pl-9 pr-3 py-2 text-xs sm:text-sm text-[var(--ink-primary)] placeholder:text-slate-500 focus:border-[var(--ink-primary)] focus:outline-none transition-colors duration-150"
-              />
+            <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 pb-2.5 w-full lg:w-auto shrink-0">
+              <div className="relative shrink-0">
+                <select
+                  aria-label="กรองตามฝ่ายในสโมสร"
+                  value={activeDept}
+                  onChange={(e) => {
+                    setActiveDept(e.target.value);
+                    setShowAll(false);
+                  }}
+                  className="w-full sm:w-auto appearance-none border border-[var(--border-light)] bg-[var(--bg-card)] pl-3 pr-8 py-2 font-display text-xs sm:text-sm text-[var(--ink-primary)] focus:border-[var(--ink-primary)] focus:outline-none transition-colors duration-150 cursor-pointer"
+                >
+                  {departmentOptions.map((dept) => (
+                    <option key={dept.name} value={dept.name}>
+                      {dept.name === "ทั้งหมด"
+                        ? `ทุกฝ่าย (${dept.count})`
+                        : `${dept.name} (${dept.count})`}
+                    </option>
+                  ))}
+                </select>
+                <ChevronDown
+                  aria-hidden="true"
+                  className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 h-4 w-4 text-[var(--ink-secondary)]"
+                />
+              </div>
+
+              <div className="relative w-full sm:w-64 shrink-0">
+                <Search className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-[var(--ink-secondary)]" />
+                <input
+                  type="search"
+                  aria-label="ค้นหาชื่อ ตำแหน่ง หรือฝ่าย"
+                  value={searchQuery}
+                  onChange={(e) => {
+                    setSearchQuery(e.target.value);
+                    setShowAll(false);
+                  }}
+                  placeholder="ค้นหาชื่อ ชื่อเล่น หรือตำแหน่ง..."
+                  className="w-full border border-[var(--border-light)] bg-[var(--bg-card)] pl-9 pr-3 py-2 text-xs sm:text-sm text-[var(--ink-primary)] placeholder:text-slate-500 focus:border-[var(--ink-primary)] focus:outline-none transition-colors duration-150"
+                />
+              </div>
             </div>
           </div>
         </div>

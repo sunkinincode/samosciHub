@@ -27,6 +27,29 @@ export const metadata: Metadata = {
   icons: {
     icon: "/assets/logo-notext-white.svg",
   },
+  openGraph: {
+    title: "SAMO SCI 69 | สโมสรนักศึกษาคณะวิทยาศาสตร์ ม.อ.",
+    description:
+      "ศูนย์กลางสโมสรนักศึกษาคณะวิทยาศาสตร์ มหาวิทยาลัยสงขลานครินทร์ — รู้จักพวกเรา ทำเนียบสโมสรฯ เว็บไซต์บริการนักศึกษา และช่องทางติดต่ออย่างเป็นทางการ",
+    locale: "th_TH",
+    type: "website",
+    siteName: "SAMO SCI 69",
+    images: [
+      {
+        url: "/assets/bsc-blueprint.png",
+        width: 1200,
+        height: 630,
+        alt: "สโมสรนักศึกษาคณะวิทยาศาสตร์ มหาวิทยาลัยสงขลานครินทร์",
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "SAMO SCI 69 | สโมสรนักศึกษาคณะวิทยาศาสตร์ ม.อ.",
+    description:
+      "ศูนย์กลางสโมสรนักศึกษาคณะวิทยาศาสตร์ มหาวิทยาลัยสงขลานครินทร์ — รู้จักพวกเรา ทำเนียบสโมสรฯ เว็บไซต์บริการนักศึกษา และช่องทางติดต่ออย่างเป็นทางการ",
+    images: ["/assets/bsc-blueprint.png"],
+  },
 };
 
 export default function RootLayout({

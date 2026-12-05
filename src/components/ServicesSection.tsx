@@ -112,6 +112,8 @@ export function ServicesSection({ services }: ServicesSectionProps) {
         <img
           src="/assets/dome-blueprint.png"
           alt=""
+          loading="lazy"
+          decoding="async"
           className="w-full h-auto object-contain invert"
         />
       </div>

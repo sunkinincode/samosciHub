@@ -73,6 +73,7 @@ export function SiteConfigTab({
         onNotify("error", data.error || "บันทึกการตั้งค่าไม่สำเร็จ");
         return;
       }
+      setForm(data.siteConfig);
       onUpdated(data.siteConfig);
       onNotify("success", "บันทึกเนื้อหาเว็บไซต์และช่องทางติดต่อเรียบร้อยแล้ว");
     } catch {
@@ -81,6 +82,8 @@ export function SiteConfigTab({
       setSaving(false);
     }
   };
+
+  const hasUnsavedChanges = JSON.stringify(form) !== JSON.stringify(config);
 
   return (
     <form onSubmit={handleSave} className="space-y-8">
@@ -91,17 +94,6 @@ export function SiteConfigTab({
         </h2>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <div>
-            <label className="block text-xs font-medium text-slate-300 mb-1.5">
-              ข้อความป้ายด้านบน (Hero Badge)
-            </label>
-            <input
-              type="text"
-              value={form.heroBadge}
-              onChange={(e) => setForm({ ...form, heroBadge: e.target.value })}
-              className="w-full border border-white/20 bg-[#080B11] px-3.5 py-2.5 text-sm text-white focus:border-[#FFE600] focus:outline-none"
-            />
-          </div>
           <div>
             <label className="block text-xs font-medium text-slate-300 mb-1.5">
               หัวข้อหลัก (Hero Title)
@@ -126,7 +118,7 @@ export function SiteConfigTab({
               className="w-full border border-white/20 bg-[#080B11] px-3.5 py-2.5 text-sm text-white focus:border-[#FFE600] focus:outline-none"
             />
           </div>
-          <div>
+          <div className="md:col-span-2">
             <label className="block text-xs font-medium text-slate-300 mb-1.5">
               คำโปรยหน้าแรก (Hero Tagline)
             </label>
@@ -411,7 +403,7 @@ export function SiteConfigTab({
                 onChange={(e) =>
                   updateBatch(idx, { description: e.target.value })
                 }
-                placeholder="คำอธิบายสั้นๆ"
+                placeholder="คำอธิบายสั้น ๆ"
                 className="md:col-span-3 border border-white/20 bg-[#0D131F] px-2.5 py-2 text-xs text-slate-300 focus:border-[#FFE600] focus:outline-none"
               />
               <div className="md:col-span-1 flex justify-end">
@@ -429,7 +421,15 @@ export function SiteConfigTab({
         </div>
       </div>
 
-      <div className="sticky bottom-4 z-20 flex justify-end">
+      <div className="sticky bottom-4 z-20 flex flex-wrap items-center justify-end gap-3">
+        {hasUnsavedChanges && (
+          <span
+            role="status"
+            className="border border-[#FFE600]/60 bg-[#080B11]/95 px-3.5 py-2 font-mono text-xs text-[#FFE600] shadow-[0_8px_24px_rgba(0,0,0,0.45)]"
+          >
+            มีการแก้ไขที่ยังไม่บันทึก
+          </span>
+        )}
         <button
           type="submit"
           disabled={saving}

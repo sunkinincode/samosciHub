@@ -36,9 +36,7 @@ export function MembersSection({
   members,
   onModalOpenChange,
 }: MembersSectionProps) {
-  const [activeGroup, setActiveGroup] = useState<"all" | MemberGroup>(
-    "committee"
-  );
+  const [activeGroup, setActiveGroup] = useState<"all" | MemberGroup>("all");
   const [activeDept, setActiveDept] = useState<string>("ทั้งหมด");
   const [searchQuery, setSearchQuery] = useState("");
   const [showAll, setShowAll] = useState(false);
@@ -291,31 +289,23 @@ export function MembersSection({
       className="w-full bg-[var(--bg-paper)] text-[var(--ink-primary)] py-20 sm:py-28 border-t border-[var(--border-light)]"
     >
       <div className="mx-auto max-w-[1280px] w-full px-5 sm:px-8 lg:px-12 space-y-8 sm:space-y-10">
-        <ScrollReveal className="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-2">
-          <div className="max-w-2xl space-y-2.5">
-            <ScrollReveal variant="clip-up">
-              <h2 className="font-display text-3xl sm:text-4xl lg:text-[2.75rem] font-bold tracking-[-0.025em] text-[var(--ink-primary)]">
-                ทำเนียบสโมสรนักศึกษา
-              </h2>
-            </ScrollReveal>
-            <p className="text-sm sm:text-base text-[var(--ink-secondary)]">
-              รู้จัก{" "}
-              <strong className="font-semibold text-[var(--ink-primary)]">
-                กรรมการสโมสรฯ
-              </strong>{" "}
-              และ{" "}
-              <strong className="font-semibold text-[var(--ink-primary)]">
-                อนุกรรมการ
-              </strong>{" "}
-              แต่ละฝ่าย กดที่ภาพเพื่อดูหน้าที่และช่องทางติดต่อโดยตรง
-            </p>
-          </div>
-
-          <span className="font-display text-xs sm:text-sm font-medium text-[var(--ink-secondary)] shrink-0">
-            {hiddenCount > 0
-              ? `แสดง ${orderedVisibleMembers.length} จาก ${filteredMembers.length} คน`
-              : `ทั้งหมด ${filteredMembers.length} คน`}
-          </span>
+        <ScrollReveal className="max-w-2xl space-y-2.5 pb-2">
+          <ScrollReveal variant="clip-up">
+            <h2 className="font-display text-3xl sm:text-4xl lg:text-[2.75rem] font-bold tracking-[-0.025em] text-[var(--ink-primary)]">
+              ทำเนียบสโมสรนักศึกษา
+            </h2>
+          </ScrollReveal>
+          <p className="text-sm sm:text-base text-[var(--ink-secondary)]">
+            รู้จัก{" "}
+            <strong className="font-semibold text-[var(--ink-primary)]">
+              กรรมการสโมสรฯ
+            </strong>{" "}
+            และ{" "}
+            <strong className="font-semibold text-[var(--ink-primary)]">
+              อนุกรรมการ
+            </strong>{" "}
+            แต่ละฝ่าย กดที่ภาพเพื่อดูหน้าที่และช่องทางติดต่อโดยตรง
+          </p>
         </ScrollReveal>
 
         <ScrollReveal
@@ -332,6 +322,7 @@ export function MembersSection({
           >
             {(
               [
+                { id: "all", label: "ทั้งหมด", count: members.length },
                 {
                   id: "committee",
                   label: "กรรมการสโมสรฯ",
@@ -342,7 +333,6 @@ export function MembersSection({
                   label: "อนุกรรมการ",
                   count: subcommitteeCount,
                 },
-                { id: "all", label: "ทั้งหมด", count: members.length },
               ] as const
             ).map((tab) => {
               const active = activeGroup === tab.id;

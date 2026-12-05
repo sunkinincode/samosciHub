@@ -285,11 +285,51 @@ p {
   .animate-modal-content,
   .animate-copy-pop,
   .animate-batch-swap,
-  .animate-marquee {
+  .animate-marquee,
+  .animate-blueprint-scan,
+  .animate-hotspot-ping {
     animation: none !important;
     opacity: 1 !important;
     transform: none !important;
   }
+}
+
+@keyframes blueprintScan {
+  0% {
+    transform: translate3d(0, -100%, 0);
+    opacity: 0;
+  }
+  12% {
+    opacity: 0.75;
+  }
+  88% {
+    opacity: 0.75;
+  }
+  100% {
+    transform: translate3d(0, 100%, 0);
+    opacity: 0;
+  }
+}
+
+.animate-blueprint-scan {
+  animation: blueprintScan 5.5s linear infinite;
+  will-change: transform, opacity;
+}
+
+@keyframes hotspotPing {
+  0% {
+    transform: scale(1);
+    opacity: 0.78;
+  }
+  100% {
+    transform: scale(2.4);
+    opacity: 0;
+  }
+}
+
+.animate-hotspot-ping {
+  animation: hotspotPing 1.9s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+  will-change: transform, opacity;
 }
 
 @keyframes marqueeSlide {
@@ -318,6 +358,16 @@ p {
     ),
     linear-gradient(to bottom, rgba(8, 11, 17, 0.045) 1px, transparent 1px);
   background-size: 64px 64px;
+}
+
+.bg-architectural-grid-dark {
+  background-image: linear-gradient(
+      to right,
+      rgba(255, 255, 255, 0.04) 1px,
+      transparent 1px
+    ),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.04) 1px, transparent 1px);
+  background-size: 48px 48px;
 }
 
 .no-scrollbar {

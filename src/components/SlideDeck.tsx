@@ -139,7 +139,11 @@ export function SlideDeck({ config, members, services }: SlideDeckProps) {
           onReplayIntro={handleReplayIntro}
         />
 
-        <WhoWeAreSlide config={config} />
+        <WhoWeAreSlide
+          config={config}
+          memberCount={members.length}
+          serviceCount={services.length}
+        />
 
         <MembersSection members={members} />
 

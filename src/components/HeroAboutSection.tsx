@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect } from "react";
+import React, { useEffect, useState } from "react";
 import dynamic from "next/dynamic";
 import {
   ArrowDown,
@@ -13,6 +13,10 @@ import {
   Shield,
   Sparkles,
 } from "lucide-react";
+import {
+  PLAZA_LANDMARKS,
+  PlazaBlueprintMap,
+} from "@/components/PlazaBlueprintMap";
 import { ScrollReveal } from "@/components/ScrollReveal";
 import { SiteConfig } from "@/types/hub";
 
@@ -221,14 +225,24 @@ export function CoverSlide({
 
 interface WhoWeAreSlideProps {
   config: SiteConfig;
+  memberCount: number;
+  serviceCount: number;
 }
 
-export function WhoWeAreSlide({ config }: WhoWeAreSlideProps) {
+export function WhoWeAreSlide({
+  config,
+  memberCount,
+  serviceCount,
+}: WhoWeAreSlideProps) {
+  const [activeLandmarkId, setActiveLandmarkId] = useState<string>(
+    PLAZA_LANDMARKS[0].id
+  );
+
   return (
     <section
       id="about"
       aria-label="เราคือใครและพันธกิจสโมสรนักศึกษา"
-      className="w-full bg-[var(--bg-ink)] text-[var(--ink-on-dark)]"
+      className="w-full bg-[var(--bg-ink)] bg-architectural-grid-dark text-[var(--ink-on-dark)]"
     >
       {/* Architectural #FFE600 Marquee Strip */}
       <div
@@ -254,8 +268,15 @@ export function WhoWeAreSlide({ config }: WhoWeAreSlideProps) {
 
       {/* Dark Contrast Chapter: Who We Are + What We Do Bento */}
       <div className="mx-auto max-w-[1280px] w-full px-5 sm:px-8 lg:px-12 py-20 sm:py-28 space-y-16 sm:space-y-20">
-        <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] gap-10 lg:gap-16 items-center">
-          <div className="space-y-4 min-w-0">
+        <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,0.95fr)_minmax(0,1.05fr)] gap-10 lg:gap-14 items-center">
+          <div className="space-y-5 min-w-0">
+            <ScrollReveal>
+              <div className="inline-flex items-center gap-2 font-mono text-[11px] font-semibold tracking-wider text-slate-300">
+                <span className="h-2 w-2 bg-[var(--accent)]" />
+                <span>02 · SAMO SCI PSU · HAT YAI</span>
+              </div>
+            </ScrollReveal>
+
             <ScrollReveal variant="clip-up">
               <h2 className="font-display text-3xl sm:text-4xl lg:text-[2.75rem] font-bold tracking-[-0.025em] text-white leading-[1.15]">
                 {config.whoWeAreTitle}
@@ -273,16 +294,84 @@ export function WhoWeAreSlide({ config }: WhoWeAreSlideProps) {
                 {config.whoWeAreDescription}
               </p>
             </ScrollReveal>
+
+            {/* Key Identity Metrics Strip */}
+            <ScrollReveal delayMs={200}>
+              <div className="grid grid-cols-3 border border-[var(--border-dark)] bg-[var(--bg-surface)] divide-x divide-[var(--border-dark)]">
+                <div className="p-3.5 sm:p-4">
+                  <p className="font-mono text-2xl sm:text-3xl font-bold text-[var(--accent)]">
+                    69
+                  </p>
+                  <p className="mt-0.5 font-display text-[11px] sm:text-xs text-slate-300">
+                    วาระปีการศึกษา
+                  </p>
+                </div>
+                <div className="p-3.5 sm:p-4">
+                  <p className="font-mono text-2xl sm:text-3xl font-bold text-white">
+                    {memberCount}
+                  </p>
+                  <p className="mt-0.5 font-display text-[11px] sm:text-xs text-slate-300">
+                    สมาชิกทำเนียบฯ
+                  </p>
+                </div>
+                <div className="p-3.5 sm:p-4">
+                  <p className="font-mono text-2xl sm:text-3xl font-bold text-white">
+                    {serviceCount}
+                  </p>
+                  <p className="mt-0.5 font-display text-[11px] sm:text-xs text-slate-300">
+                    บริการออนไลน์
+                  </p>
+                </div>
+              </div>
+            </ScrollReveal>
+
+            {/* Synced Blueprint Landmark Quick-Selectors */}
+            <ScrollReveal delayMs={240}>
+              <div className="space-y-2 pt-1">
+                <p className="font-mono text-[11px] text-slate-400">
+                  สำรวจพื้นที่คณะวิทยาศาสตร์ (คลิกหรือชี้จุดบนแผนผัง):
+                </p>
+                <div
+                  role="group"
+                  aria-label="เลือกจุดสำคัญบนแบบแปลนคณะวิทยาศาสตร์"
+                  className="flex flex-wrap gap-2"
+                >
+                  {PLAZA_LANDMARKS.map((landmark) => {
+                    const active = landmark.id === activeLandmarkId;
+                    return (
+                      <button
+                        key={landmark.id}
+                        type="button"
+                        aria-pressed={active}
+                        onClick={() => setActiveLandmarkId(landmark.id)}
+                        className={`inline-flex min-h-[36px] items-center gap-1.5 border px-2.5 py-1 font-display text-xs active:scale-[0.97] transition-[transform,background-color,color,border-color] duration-150 ${
+                          active
+                            ? "border-[var(--accent)] bg-[var(--accent)] text-[var(--ink-primary)] font-semibold"
+                            : "border-[var(--border-dark)] bg-[var(--bg-surface)] text-slate-200 hover:border-white/45 hover:text-white"
+                        }`}
+                      >
+                        <span
+                          className={`font-mono text-[10px] ${
+                            active
+                              ? "text-[var(--ink-primary)]"
+                              : "text-[var(--accent)]"
+                          }`}
+                        >
+                          {landmark.code}
+                        </span>
+                        <span>{landmark.shortLabel}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            </ScrollReveal>
           </div>
 
-          <ScrollReveal
-            delayMs={120}
-            className="min-w-0 flex justify-center lg:justify-end"
-          >
-            <img
-              src="/assets/plaza-blueprint.png"
-              alt="แบบสถาปัตยกรรมลานคณะวิทยาศาสตร์ มหาวิทยาลัยสงขลานครินทร์"
-              className="w-full max-w-lg h-auto max-h-72 sm:max-h-80 object-contain invert opacity-80 select-none"
+          <ScrollReveal delayMs={120} className="min-w-0 w-full">
+            <PlazaBlueprintMap
+              activeId={activeLandmarkId}
+              onSelect={setActiveLandmarkId}
             />
           </ScrollReveal>
         </div>

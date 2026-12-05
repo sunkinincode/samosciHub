@@ -1,9 +1,13 @@
 import { NextResponse } from "next/server";
 import { isAdminAuthenticated } from "@/lib/auth";
 import { updateDb } from "@/lib/db";
-import { Member } from "@/types/hub";
+import { Member, MemberGroup } from "@/types/hub";
 
 export const dynamic = "force-dynamic";
+
+function normalizeGroup(value: unknown): MemberGroup {
+  return value === "subcommittee" ? "subcommittee" : "committee";
+}
 
 export async function POST(request: Request) {
   if (!(await isAdminAuthenticated())) {
@@ -31,6 +35,7 @@ export async function POST(request: Request) {
         name: body.name!.trim(),
         nickname: body.nickname?.trim() || "",
         role: body.role!.trim(),
+        group: normalizeGroup(body.group),
         department: body.department?.trim() || "ฝ่ายบริหาร",
         yearAndMajor: body.yearAndMajor?.trim() || "คณะวิทยาศาสตร์ ม.อ.",
         bio: body.bio?.trim() || "",
@@ -73,7 +78,10 @@ export async function PUT(request: Request) {
     if ("members" in body && Array.isArray(body.members)) {
       const updated = await updateDb((current) => ({
         ...current,
-        members: body.members!,
+        members: body.members!.map((m) => ({
+          ...m,
+          group: normalizeGroup(m.group),
+        })),
       }));
       return NextResponse.json({
         members: [...updated.members].sort((a, b) => a.order - b.order),
@@ -96,6 +104,10 @@ export async function PUT(request: Request) {
               nickname:
                 item.nickname !== undefined ? item.nickname.trim() : mem.nickname,
               role: item.role !== undefined ? item.role.trim() : mem.role,
+              group:
+                item.group !== undefined
+                  ? normalizeGroup(item.group)
+                  : normalizeGroup(mem.group),
               department:
                 item.department !== undefined ? item.department.trim() : mem.department,
               yearAndMajor:

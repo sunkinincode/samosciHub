@@ -13,11 +13,14 @@ export interface MemberContacts {
   email?: string;
 }
 
+export type MemberGroup = "committee" | "subcommittee";
+
 export interface Member {
   id: string;
   name: string;
   nickname: string;
   role: string;
+  group: MemberGroup;
   department: string;
   yearAndMajor: string;
   bio: string;

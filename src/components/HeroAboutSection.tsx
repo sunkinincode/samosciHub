@@ -17,7 +17,7 @@ import {
   PLAZA_LANDMARKS,
   PlazaBlueprintMap,
 } from "@/components/PlazaBlueprintMap";
-import { ScrollReveal } from "@/components/ScrollReveal";
+import { AnimatedCounter, ScrollReveal } from "@/components/ScrollReveal";
 import { SiteConfig } from "@/types/hub";
 
 const BscBuilding3D = dynamic(
@@ -178,7 +178,7 @@ export function CoverSlide({
               <button
                 type="button"
                 onClick={() => onSelectSection("#contact")}
-                className="inline-flex items-center gap-2 border border-[var(--ink-primary)]/25 bg-[var(--bg-card)] px-5 py-3 font-display text-sm font-medium text-[var(--ink-primary)] hover:border-[var(--ink-primary)] active:scale-[0.98] transition-[transform,border-color] duration-150"
+                className="inline-flex items-center gap-2 border border-[#080B11]/25 bg-[var(--bg-card)] px-5 py-3 font-display text-sm font-medium text-[var(--ink-primary)] hover:border-[var(--ink-primary)] active:scale-[0.98] transition-[transform,border-color] duration-150"
               >
                 <span>ติดต่อสโมสรฯ</span>
               </button>
@@ -205,19 +205,27 @@ export function CoverSlide({
       </div>
 
       {/* Bottom Editorial Footnote */}
-      <div className="mx-auto max-w-[1280px] w-full px-5 sm:px-8 lg:px-12 pt-5 border-t border-[var(--border-light)] flex flex-wrap items-center justify-between gap-4">
-        <p className="font-display text-xs sm:text-sm text-[var(--ink-secondary)]">
-          {config.heroSubtitle}
-        </p>
+      <div className="mx-auto max-w-[1280px] w-full px-5 sm:px-8 lg:px-12">
+        <span
+          aria-hidden="true"
+          className={`block h-[1px] w-full bg-[var(--border-light)] origin-left transition-transform duration-700 ease-out delay-300 ${
+            introDone ? "scale-x-100" : "scale-x-0"
+          }`}
+        />
+        <div className="pt-5 flex flex-wrap items-center justify-between gap-4">
+          <p className="font-display text-xs sm:text-sm text-[var(--ink-secondary)]">
+            {config.heroSubtitle}
+          </p>
 
-        <button
-          type="button"
-          onClick={() => onSelectSection("#about")}
-          className="group inline-flex items-center gap-2 font-display text-xs sm:text-sm font-medium text-[var(--ink-primary)] hover:underline underline-offset-4 active:scale-[0.98] transition-transform duration-150"
-        >
-          <span>เลื่อนลงเพื่อดูเพิ่มเติม</span>
-          <ArrowDown className="h-3.5 w-3.5 transition-transform duration-200 group-hover:translate-y-0.5" />
-        </button>
+          <button
+            type="button"
+            onClick={() => onSelectSection("#about")}
+            className="group inline-flex items-center gap-2 font-display text-xs sm:text-sm font-medium text-[var(--ink-primary)] hover:underline underline-offset-4 active:scale-[0.98] transition-transform duration-150"
+          >
+            <span>เลื่อนลงเพื่อดูเพิ่มเติม</span>
+            <ArrowDown className="h-3.5 w-3.5 animate-arrow-bob transition-transform duration-200 group-hover:translate-y-0.5" />
+          </button>
+        </div>
       </div>
     </section>
   );
@@ -300,7 +308,7 @@ export function WhoWeAreSlide({
               <div className="grid grid-cols-3 border border-[var(--border-dark)] bg-[var(--bg-surface)] divide-x divide-[var(--border-dark)]">
                 <div className="p-3.5 sm:p-4">
                   <p className="font-mono text-2xl sm:text-3xl font-bold text-[var(--accent)]">
-                    69
+                    <AnimatedCounter target={69} durationMs={900} />
                   </p>
                   <p className="mt-0.5 font-display text-[11px] sm:text-xs text-slate-300">
                     วาระปีการศึกษา
@@ -308,7 +316,7 @@ export function WhoWeAreSlide({
                 </div>
                 <div className="p-3.5 sm:p-4">
                   <p className="font-mono text-2xl sm:text-3xl font-bold text-white">
-                    {memberCount}
+                    <AnimatedCounter target={memberCount} durationMs={800} />
                   </p>
                   <p className="mt-0.5 font-display text-[11px] sm:text-xs text-slate-300">
                     สมาชิกทำเนียบฯ
@@ -316,7 +324,7 @@ export function WhoWeAreSlide({
                 </div>
                 <div className="p-3.5 sm:p-4">
                   <p className="font-mono text-2xl sm:text-3xl font-bold text-white">
-                    {serviceCount}
+                    <AnimatedCounter target={serviceCount} durationMs={700} />
                   </p>
                   <p className="mt-0.5 font-display text-[11px] sm:text-xs text-slate-300">
                     บริการออนไลน์
@@ -406,7 +414,7 @@ export function WhoWeAreSlide({
                   className="border-r border-b border-[var(--border-dark)]"
                 >
                   <div
-                    className={`group relative h-full flex flex-col justify-between p-5 sm:p-6 transition-[transform,background-color] duration-200 ease-out hover:-translate-y-1 ${
+                    className={`group relative h-full flex flex-col justify-between p-5 sm:p-6 transition-colors duration-200 ease-out ${
                       isPrimary
                         ? "bg-[var(--accent)] text-[var(--ink-primary)]"
                         : "bg-[var(--bg-surface)] text-white hover:bg-[#111A2B]"
@@ -453,7 +461,7 @@ export function WhoWeAreSlide({
                       <p
                         className={`mt-2.5 text-sm leading-relaxed ${
                           isPrimary
-                            ? "text-[var(--ink-primary)]/85"
+                            ? "text-[#080B11]/85"
                             : "text-[var(--ink-on-dark-muted)]"
                         }`}
                       >

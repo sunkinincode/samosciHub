@@ -44,7 +44,7 @@ function getStatusBadge(status: ServiceStatus) {
       return {
         label: "เปิดใช้งาน",
         className:
-          "border-[var(--accent)]/45 bg-[var(--bg-ink)] text-[var(--accent)]",
+          "border-[#FFE600]/45 bg-[var(--bg-ink)] text-[var(--accent)]",
       };
     case "coming_soon":
       return {
@@ -63,6 +63,12 @@ export function ServicesSection({ services }: ServicesSectionProps) {
   const [selectedCategory, setSelectedCategory] = useState<string>("ทั้งหมด");
   const [searchQuery, setSearchQuery] = useState("");
   const [failedImages, setFailedImages] = useState<Record<string, boolean>>({});
+
+  const handleTilePointerMove = (e: React.PointerEvent<HTMLElement>) => {
+    const rect = e.currentTarget.getBoundingClientRect();
+    e.currentTarget.style.setProperty("--mx", `${e.clientX - rect.left}px`);
+    e.currentTarget.style.setProperty("--my", `${e.clientY - rect.top}px`);
+  };
 
   const categoryOptions = useMemo(() => {
     const counts = new Map<string, number>();
@@ -193,7 +199,7 @@ export function ServicesSection({ services }: ServicesSectionProps) {
                 setSelectedCategory("ทั้งหมด");
                 setSearchQuery("");
               }}
-              className="border border-[var(--accent)]/50 bg-[var(--accent)]/10 px-4 py-2 font-display text-xs font-medium text-[var(--accent)] hover:bg-[var(--accent)] hover:text-[var(--ink-primary)] active:scale-[0.97] transition-[transform,background-color,color] duration-150"
+              className="border border-[#FFE600]/50 bg-[#FFE600]/10 px-4 py-2 font-display text-xs font-medium text-[var(--accent)] hover:bg-[var(--accent)] hover:text-[var(--ink-primary)] active:scale-[0.97] transition-[transform,background-color,color] duration-150"
             >
               ล้างตัวกรองทั้งหมด
             </button>
@@ -214,11 +220,16 @@ export function ServicesSection({ services }: ServicesSectionProps) {
               return (
                 <article
                   key={service.id}
+                  onPointerMove={handleTilePointerMove}
                   style={{ animationDelay: `${Math.min(index, 5) * 50}ms` }}
-                  className={`group relative min-w-0 flex flex-col border border-[var(--border-dark)] bg-[var(--bg-surface)] hover:border-white/30 hover:-translate-y-1 transition-[transform,border-color] duration-200 animate-card-swap ${
+                  className={`group relative min-w-0 flex flex-col border border-[var(--border-dark)] bg-[var(--bg-surface)] hover:border-white/30 transition-colors duration-200 animate-card-swap ${
                     service.featured ? "border-t-2 border-t-[var(--accent)]" : ""
                   }`}
                 >
+                  <span
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-0 opacity-0 group-hover:opacity-100 service-spotlight"
+                  />
                   <span
                     aria-hidden="true"
                     className="pointer-events-none absolute top-0 inset-x-0 z-10 h-[2px] bg-[var(--accent)] origin-left scale-x-0 group-hover:scale-x-100 transition-transform duration-300 ease-out"
@@ -246,7 +257,7 @@ export function ServicesSection({ services }: ServicesSectionProps) {
                       {/* Top Meta Row: Category Icon + Index | Status */}
                       <div className="flex items-center justify-between gap-3">
                         <div className="flex items-center gap-2.5 min-w-0">
-                          <div className="flex h-10 w-10 shrink-0 items-center justify-center border border-[var(--border-dark)] bg-[var(--bg-ink)] text-[var(--accent)]">
+                          <div className="flex h-10 w-10 shrink-0 items-center justify-center border border-[var(--border-dark)] bg-[var(--bg-ink)] text-[var(--accent)] transition-[transform,border-color] duration-200 group-hover:border-[var(--accent)] group-hover:scale-105">
                             {renderCategoryIcon(service.category)}
                           </div>
                           <span className="font-mono text-xs font-semibold text-slate-400">

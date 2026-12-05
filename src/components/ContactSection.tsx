@@ -116,7 +116,8 @@ export function ContactSection({ config }: ContactSectionProps) {
         </ScrollReveal>
 
         {/* Balanced 6:6 Light Editorial Grid */}
-        <div className="grid grid-cols-1 lg:grid-cols-2 border border-[var(--border-light)] bg-[var(--bg-card)] divide-y lg:divide-y-0 lg:divide-x divide-[var(--border-light)] select-text">
+        <ScrollReveal variant="shutter" delayMs={80}>
+          <div className="grid grid-cols-1 lg:grid-cols-2 border border-[var(--border-light)] bg-[var(--bg-card)] divide-y lg:divide-y-0 lg:divide-x divide-[var(--border-light)] select-text">
           {/* 1. LINE : SCI PSU XX */}
           <div className="relative flex flex-col justify-between p-6 sm:p-8 border-t-4 border-t-[var(--accent)]">
             <div className="space-y-5">
@@ -131,6 +132,13 @@ export function ContactSection({ config }: ContactSectionProps) {
                 </div>
 
                 <span className="inline-flex items-center gap-1.5 bg-[var(--accent)] px-3 py-1 font-display text-xs font-semibold text-[var(--ink-primary)]">
+                  <span
+                    aria-hidden="true"
+                    className="relative flex h-2 w-2 shrink-0 items-center justify-center"
+                  >
+                    <span className="animate-signal-pulse absolute inline-flex h-full w-full bg-[var(--bg-ink)]" />
+                    <span className="relative inline-flex h-1.5 w-1.5 bg-[var(--bg-ink)]" />
+                  </span>
                   <Zap className="h-3.5 w-3.5" />
                   <span>{config.lineResponseTime}</span>
                 </span>
@@ -262,7 +270,7 @@ export function ContactSection({ config }: ContactSectionProps) {
           {/* Right Column: Instagram & Facebook */}
           <div className="grid grid-cols-1 divide-y divide-[var(--border-light)]">
             {/* 2. Instagram : samosci.psu_official */}
-            <div className="group/tile relative flex flex-col justify-between p-6 sm:p-8 hover:bg-[var(--bg-paper)]/55 transition-colors duration-200">
+            <div className="group/tile relative flex flex-col justify-between p-6 sm:p-8 hover:bg-[#F4F4F0]/60 transition-colors duration-200">
               <span
                 aria-hidden="true"
                 className="pointer-events-none absolute top-0 inset-x-0 h-[2px] bg-[var(--accent)] origin-left scale-x-0 group-hover/tile:scale-x-100 transition-transform duration-300 ease-out"
@@ -328,7 +336,7 @@ export function ContactSection({ config }: ContactSectionProps) {
             </div>
 
             {/* 3. Facebook : SCIstudentPSU */}
-            <div className="group/tile relative flex flex-col justify-between p-6 sm:p-8 hover:bg-[var(--bg-paper)]/55 transition-colors duration-200">
+            <div className="group/tile relative flex flex-col justify-between p-6 sm:p-8 hover:bg-[#F4F4F0]/60 transition-colors duration-200">
               <span
                 aria-hidden="true"
                 className="pointer-events-none absolute top-0 inset-x-0 h-[2px] bg-[var(--accent)] origin-left scale-x-0 group-hover/tile:scale-x-100 transition-transform duration-300 ease-out"
@@ -393,7 +401,8 @@ export function ContactSection({ config }: ContactSectionProps) {
               </div>
             </div>
           </div>
-        </div>
+          </div>
+        </ScrollReveal>
 
         <span className="sr-only" role="status" aria-live="polite">
           {copiedId ? "คัดลอกข้อความเรียบร้อยแล้ว" : ""}
@@ -401,7 +410,8 @@ export function ContactSection({ config }: ContactSectionProps) {
       </div>
 
       {/* Full-Bleed Dark Mast Footer (ONLY place with Admin Backend link) */}
-      <div className="w-full bg-[var(--bg-ink)] text-[var(--ink-on-dark)] border-t border-[var(--border-dark)]">
+      <div className="w-full bg-[var(--bg-ink)] text-[var(--ink-on-dark)]">
+        <ScrollReveal variant="line-x" className="h-[1px] w-full bg-white/15" />
         <div className="mx-auto max-w-[1280px] w-full px-5 sm:px-8 lg:px-12 py-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
           <div className="flex items-center gap-3.5 min-w-0">
             <img

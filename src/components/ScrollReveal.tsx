@@ -7,7 +7,7 @@ interface ScrollRevealProps {
   className?: string;
   delayMs?: number;
   direction?: "up" | "down" | "left" | "right" | "none";
-  variant?: "fade-up" | "clip-up" | "line-x";
+  variant?: "fade-up" | "clip-up" | "line-x" | "shutter";
 }
 
 export function ScrollReveal({
@@ -77,6 +77,20 @@ export function ScrollReveal({
     );
   }
 
+  if (variant === "shutter") {
+    return (
+      <div
+        ref={ref}
+        style={{ transitionDelay: `${delayMs}ms` }}
+        className={`${
+          visible ? "shutter-clip-visible" : "shutter-clip-hidden"
+        } ${className}`}
+      >
+        {children}
+      </div>
+    );
+  }
+
   const hiddenTransform = {
     up: "translate-y-5",
     down: "-translate-y-5",
@@ -97,5 +111,77 @@ export function ScrollReveal({
     >
       {children}
     </div>
+  );
+}
+
+interface AnimatedCounterProps {
+  target: number;
+  durationMs?: number;
+  className?: string;
+}
+
+export function AnimatedCounter({
+  target,
+  durationMs = 800,
+  className = "",
+}: AnimatedCounterProps) {
+  const ref = useRef<HTMLSpanElement | null>(null);
+  const [displayValue, setDisplayValue] = useState<number>(0);
+
+  useEffect(() => {
+    const node = ref.current;
+    if (!node) return;
+
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      setDisplayValue(target);
+      return;
+    }
+
+    let rafId = 0;
+    let started = false;
+
+    const runAnimation = () => {
+      if (started) return;
+      started = true;
+      const startTime = performance.now();
+
+      const step = (now: number) => {
+        const elapsed = now - startTime;
+        const progress = durationMs > 0 ? Math.min(1, elapsed / durationMs) : 1;
+        const eased = 1 - Math.pow(1 - progress, 3);
+        setDisplayValue(Math.round(target * eased));
+        if (progress < 1) {
+          rafId = window.requestAnimationFrame(step);
+        } else {
+          setDisplayValue(target);
+        }
+      };
+
+      rafId = window.requestAnimationFrame(step);
+    };
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) {
+            runAnimation();
+            observer.unobserve(entry.target);
+          }
+        }
+      },
+      { threshold: 0.25 }
+    );
+
+    observer.observe(node);
+    return () => {
+      observer.disconnect();
+      if (rafId) window.cancelAnimationFrame(rafId);
+    };
+  }, [target, durationMs]);
+
+  return (
+    <span ref={ref} className={`tabular-nums ${className}`}>
+      {displayValue}
+    </span>
   );
 }

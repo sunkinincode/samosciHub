@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useCallback, useEffect, useState } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import { ArrowUp } from "lucide-react";
 import { ContactSection } from "@/components/ContactSection";
 import {
@@ -19,20 +19,37 @@ interface SlideDeckProps {
   services: ServiceWebsite[];
 }
 
+const INTRO_SEEN_KEY = "samosci_intro_seen";
+
 export function SlideDeck({ config, members, services }: SlideDeckProps) {
-  const [showIntro, setShowIntro] = useState(true);
+  const [showIntro, setShowIntro] = useState(false);
   const [introRunKey, setIntroRunKey] = useState(0);
   const [activeSectionId, setActiveSectionId] = useState<string>("top");
   const [scrollProgress, setScrollProgress] = useState(0);
+  const manualReplayRef = useRef(false);
 
-  // Opening full-screen SAMO SCI 69 Logo zoom & fade animation
+  // Opening full-screen SAMO SCI 69 Logo zoom & fade animation (once per session unless replayed)
   useEffect(() => {
+    const isManualReplay = manualReplayRef.current;
+    manualReplayRef.current = false;
+
     const prefersReduced = window.matchMedia(
       "(prefers-reduced-motion: reduce)"
     ).matches;
-    if (prefersReduced) {
+    if (prefersReduced && !isManualReplay) {
       setShowIntro(false);
       return;
+    }
+
+    if (!isManualReplay) {
+      try {
+        if (window.sessionStorage.getItem(INTRO_SEEN_KEY) === "1") {
+          return;
+        }
+        window.sessionStorage.setItem(INTRO_SEEN_KEY, "1");
+      } catch {
+        // ignore storage errors
+      }
     }
 
     setShowIntro(true);
@@ -109,11 +126,19 @@ export function SlideDeck({ config, members, services }: SlideDeckProps) {
 
   const handleReplayIntro = useCallback(() => {
     window.scrollTo({ top: 0, behavior: "auto" });
+    manualReplayRef.current = true;
     setIntroRunKey((prev) => prev + 1);
   }, []);
 
   return (
     <div className="min-h-screen w-full bg-[var(--bg-paper)] text-[var(--ink-primary)]">
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[60] focus:bg-[var(--accent)] focus:px-4 focus:py-2.5 focus:font-display focus:text-xs focus:font-bold focus:text-[var(--ink-primary)]"
+      >
+        ข้ามไปยังเนื้อหาหลัก
+      </a>
+
       {showIntro && (
         <IntroOverlay runKey={introRunKey} onSkip={() => setShowIntro(false)} />
       )}
@@ -124,7 +149,7 @@ export function SlideDeck({ config, members, services }: SlideDeckProps) {
         onNavigate={scrollToSection}
       />
 
-      <main>
+      <main id="main-content">
         <CoverSlide
           config={config}
           introDone={!showIntro}
@@ -146,7 +171,9 @@ export function SlideDeck({ config, members, services }: SlideDeckProps) {
         type="button"
         onClick={() => scrollToSection("#top")}
         aria-label="กลับขึ้นด้านบน"
-        className={`fixed bottom-6 right-5 z-30 flex h-10 w-10 items-center justify-center border border-[var(--ink-primary)] bg-[var(--accent)] text-[var(--ink-primary)] hover:bg-[var(--bg-ink)] hover:text-[var(--accent)] hover:border-[var(--accent)] active:scale-95 transition-[transform,opacity,background-color,color,border-color] duration-200 ${
+        aria-hidden={scrollProgress <= 18}
+        tabIndex={scrollProgress > 18 ? 0 : -1}
+        className={`fixed bottom-6 right-5 z-30 flex h-11 w-11 items-center justify-center border border-[var(--ink-primary)] bg-[var(--accent)] text-[var(--ink-primary)] hover:bg-[var(--bg-ink)] hover:text-[var(--accent)] hover:border-[var(--accent)] active:scale-95 transition-[transform,opacity,background-color,color,border-color] duration-200 ${
           scrollProgress > 18
             ? "opacity-100 translate-y-0 pointer-events-auto"
             : "opacity-0 translate-y-3 pointer-events-none"

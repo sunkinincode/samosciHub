@@ -152,13 +152,21 @@ export function MembersTab({
     }
   };
 
-  const handleMove = async (index: number, direction: -1 | 1) => {
-    const targetIdx = index + direction;
-    if (targetIdx < 0 || targetIdx >= members.length) return;
+  const handleMove = async (visibleIdx: number, direction: -1 | 1) => {
+    const targetVisibleIdx = visibleIdx + direction;
+    if (targetVisibleIdx < 0 || targetVisibleIdx >= visibleMembers.length) return;
 
+    const currentMember = visibleMembers[visibleIdx];
+    const swapMember = visibleMembers[targetVisibleIdx];
+    const currentFullIdx = members.findIndex((m) => m.id === currentMember.id);
+    const swapFullIdx = members.findIndex((m) => m.id === swapMember.id);
+    if (currentFullIdx === -1 || swapFullIdx === -1) return;
+
+    const previousMembers = members;
     const reordered = [...members];
-    const [moved] = reordered.splice(index, 1);
-    reordered.splice(targetIdx, 0, moved);
+    const temp = reordered[currentFullIdx];
+    reordered[currentFullIdx] = reordered[swapFullIdx];
+    reordered[swapFullIdx] = temp;
     const normalized = reordered.map((m, idx) => ({ ...m, order: idx + 1 }));
 
     onUpdated(normalized);
@@ -172,8 +180,12 @@ export function MembersTab({
       if (res.ok && data.members) {
         onUpdated(data.members);
         onNotify("success", "อัปเดตลำดับคณะกรรมการแล้ว");
+      } else {
+        onUpdated(previousMembers);
+        onNotify("error", "จัดเรียงลำดับไม่สำเร็จ");
       }
     } catch {
+      onUpdated(previousMembers);
       onNotify("error", "จัดเรียงลำดับไม่สำเร็จ");
     }
   };
@@ -467,8 +479,7 @@ export function MembersTab({
         </div>
 
         <div className="space-y-3">
-          {visibleMembers.map((mem) => {
-            const fullIdx = members.findIndex((m) => m.id === mem.id);
+          {visibleMembers.map((mem, visibleIdx) => {
             const isSub = mem.group === "subcommittee";
             return (
               <div
@@ -511,8 +522,8 @@ export function MembersTab({
                 <div className="flex items-center gap-1.5 self-end sm:self-center shrink-0">
                   <button
                     type="button"
-                    disabled={fullIdx <= 0}
-                    onClick={() => handleMove(fullIdx, -1)}
+                    disabled={visibleIdx <= 0}
+                    onClick={() => handleMove(visibleIdx, -1)}
                     aria-label="เลื่อนขึ้น"
                     className="border border-white/20 bg-[#080B11] p-2 text-slate-300 hover:border-[#FFE600] hover:text-[#FFE600] disabled:opacity-30"
                   >
@@ -520,8 +531,8 @@ export function MembersTab({
                   </button>
                   <button
                     type="button"
-                    disabled={fullIdx === -1 || fullIdx >= members.length - 1}
-                    onClick={() => handleMove(fullIdx, 1)}
+                    disabled={visibleIdx >= visibleMembers.length - 1}
+                    onClick={() => handleMove(visibleIdx, 1)}
                     aria-label="เลื่อนลง"
                     className="border border-white/20 bg-[#080B11] p-2 text-slate-300 hover:border-[#FFE600] hover:text-[#FFE600] disabled:opacity-30"
                   >

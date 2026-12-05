@@ -41,6 +41,11 @@ export function MembersSection({
   const [closingModal, setClosingModal] = useState(false);
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
   const closeTimerRef = useRef<number | null>(null);
+  const copyTimerRef = useRef<number | null>(null);
+  const modalPanelRef = useRef<HTMLDivElement | null>(null);
+  const closeBtnRef = useRef<HTMLButtonElement | null>(null);
+  const triggerRef = useRef<HTMLElement | null>(null);
+  const wasModalOpenRef = useRef(false);
 
   const committeeCount = useMemo(
     () => members.filter((m) => getMemberGroup(m) === "committee").length,
@@ -93,8 +98,17 @@ export function MembersSection({
       window.clearTimeout(closeTimerRef.current);
       closeTimerRef.current = null;
     }
+    triggerRef.current = document.activeElement as HTMLElement | null;
     setClosingModal(false);
     setSelectedMember(member);
+  }, []);
+
+  const restoreFocus = useCallback(() => {
+    const trigger = triggerRef.current;
+    triggerRef.current = null;
+    if (trigger && typeof trigger.focus === "function") {
+      window.requestAnimationFrame(() => trigger.focus());
+    }
   }, []);
 
   const closeModal = useCallback(() => {
@@ -102,6 +116,7 @@ export function MembersSection({
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
       setSelectedMember(null);
       setClosingModal(false);
+      restoreFocus();
       return;
     }
     setClosingModal(true);
@@ -109,8 +124,9 @@ export function MembersSection({
       setSelectedMember(null);
       setClosingModal(false);
       closeTimerRef.current = null;
+      restoreFocus();
     }, 180);
-  }, [selectedMember, closingModal]);
+  }, [selectedMember, closingModal, restoreFocus]);
 
   const goPrevMember = useCallback(() => {
     if (filteredMembers.length <= 1 || selectedIndex < 0) return;
@@ -132,6 +148,9 @@ export function MembersSection({
       if (closeTimerRef.current) {
         window.clearTimeout(closeTimerRef.current);
       }
+      if (copyTimerRef.current) {
+        window.clearTimeout(copyTimerRef.current);
+      }
     };
   }, []);
 
@@ -139,12 +158,57 @@ export function MembersSection({
     onModalOpenChange?.(Boolean(selectedMember));
   }, [selectedMember, onModalOpenChange]);
 
+  // Body scroll lock & initial focus when modal opens
+  useEffect(() => {
+    const isOpen = Boolean(selectedMember);
+    if (!isOpen) {
+      wasModalOpenRef.current = false;
+      return;
+    }
+
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+
+    if (!wasModalOpenRef.current) {
+      wasModalOpenRef.current = true;
+      window.requestAnimationFrame(() => {
+        closeBtnRef.current?.focus();
+      });
+    }
+
+    return () => {
+      document.body.style.overflow = prevOverflow;
+    };
+  }, [selectedMember]);
+
   useEffect(() => {
     if (!selectedMember) return;
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") closeModal();
-      else if (e.key === "ArrowLeft") goPrevMember();
-      else if (e.key === "ArrowRight") goNextMember();
+      if (e.key === "Escape") {
+        closeModal();
+      } else if (e.key === "ArrowLeft") {
+        goPrevMember();
+      } else if (e.key === "ArrowRight") {
+        goNextMember();
+      } else if (e.key === "Tab" && modalPanelRef.current) {
+        const focusable = Array.from(
+          modalPanelRef.current.querySelectorAll<HTMLElement>(
+            'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
+          )
+        ).filter((el) => el.offsetParent !== null);
+
+        if (focusable.length === 0) return;
+        const first = focusable[0];
+        const last = focusable[focusable.length - 1];
+
+        if (e.shiftKey && document.activeElement === first) {
+          e.preventDefault();
+          last.focus();
+        } else if (!e.shiftKey && document.activeElement === last) {
+          e.preventDefault();
+          first.focus();
+        }
+      }
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
@@ -153,8 +217,14 @@ export function MembersSection({
   const handleCopy = async (value: string, key: string) => {
     try {
       await navigator.clipboard.writeText(value);
+      if (copyTimerRef.current) {
+        window.clearTimeout(copyTimerRef.current);
+      }
       setCopiedKey(key);
-      setTimeout(() => setCopiedKey(null), 2000);
+      copyTimerRef.current = window.setTimeout(() => {
+        setCopiedKey(null);
+        copyTimerRef.current = null;
+      }, 2000);
     } catch {
       // ignore clipboard errors
     }
@@ -201,7 +271,7 @@ export function MembersSection({
         <div className="space-y-3">
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
             <div
-              role="tablist"
+              role="group"
               aria-label="กรองตามกลุ่มในทำเนียบสโมสร"
               className="inline-flex max-w-full overflow-x-auto no-scrollbar border border-[var(--ink-primary)]/25 bg-[var(--bg-card)] divide-x divide-black/15"
             >
@@ -223,8 +293,7 @@ export function MembersSection({
                   <button
                     key={tab.id}
                     type="button"
-                    role="tab"
-                    aria-selected={active}
+                    aria-pressed={active}
                     onClick={() => handleSelectGroup(tab.id)}
                     className={`shrink-0 px-4 py-2 font-display text-xs sm:text-sm active:scale-[0.98] transition-colors duration-150 ${
                       active
@@ -242,6 +311,7 @@ export function MembersSection({
               <Search className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-[var(--ink-secondary)]" />
               <input
                 type="search"
+                aria-label="ค้นหาชื่อ ตำแหน่ง หรือฝ่าย"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="ค้นหาชื่อ ชื่อเล่น หรือตำแหน่ง..."
@@ -251,7 +321,7 @@ export function MembersSection({
           </div>
 
           <div
-            role="tablist"
+            role="group"
             aria-label="กรองตามฝ่ายในสโมสร"
             className="flex overflow-x-auto no-scrollbar max-w-full sm:flex-wrap gap-2 pr-3 pb-1 sm:pr-0 sm:pb-0"
           >
@@ -261,8 +331,7 @@ export function MembersSection({
                 <button
                   key={dept}
                   type="button"
-                  role="tab"
-                  aria-selected={active}
+                  aria-pressed={active}
                   onClick={() => setActiveDept(dept)}
                   className={`shrink-0 px-3 py-1.5 font-display text-xs border active:scale-[0.97] transition-[transform,background-color,border-color] duration-150 ${
                     active
@@ -386,22 +455,24 @@ export function MembersSection({
           onClick={closeModal}
         >
           <div
-            data-modal-scroll="true"
-            className={`relative w-full max-w-3xl max-h-[90vh] overflow-y-auto border border-white/20 bg-[var(--bg-ink)] text-[var(--ink-on-dark)] shadow-[0_32px_90px_rgba(0,0,0,0.8)] select-text ${
+            ref={modalPanelRef}
+            className={`relative w-full max-w-3xl max-h-[90vh] flex flex-col border border-white/20 bg-[var(--bg-ink)] text-[var(--ink-on-dark)] shadow-[0_32px_90px_rgba(0,0,0,0.8)] select-text ${
               closingModal ? "animate-modal-panel-out" : "animate-modal-panel"
             }`}
             onClick={(e) => e.stopPropagation()}
           >
             <button
+              ref={closeBtnRef}
               type="button"
               onClick={closeModal}
               aria-label="ปิดหน้าต่าง"
-              className="group absolute top-0 right-0 z-10 flex h-11 w-11 items-center justify-center bg-[var(--accent)] text-[var(--ink-primary)] hover:bg-white active:scale-95 transition-[transform,background-color] duration-150"
+              className="group absolute top-0 right-0 z-20 flex h-11 w-11 items-center justify-center bg-[var(--accent)] text-[var(--ink-primary)] hover:bg-white active:scale-95 transition-[transform,background-color] duration-150"
             >
               <X className="h-5 w-5 transition-transform duration-200 group-hover:rotate-90" />
             </button>
 
-            <div className="grid grid-cols-1 md:grid-cols-12">
+            <div data-modal-scroll="true" className="overflow-y-auto flex-1">
+              <div className="grid grid-cols-1 md:grid-cols-12">
               <div className="md:col-span-5 bg-[var(--bg-surface)] border-b md:border-b-0 md:border-r border-[var(--border-dark)] overflow-hidden">
                 <div className="aspect-[4/5] w-full h-full">
                   <img
@@ -571,6 +642,9 @@ export function MembersSection({
                         ยังไม่ได้ระบุช่องทางติดต่อส่วนตัว สามารถติดต่อผ่านช่องทางกลางของสโมสรในส่วนท้ายได้
                       </p>
                     )}
+                  <span className="sr-only" role="status" aria-live="polite">
+                    {copiedKey ? "คัดลอกข้อมูลติดต่อเรียบร้อยแล้ว" : ""}
+                  </span>
                 </div>
 
                 {filteredMembers.length > 1 && selectedIndex >= 0 && (
@@ -599,6 +673,7 @@ export function MembersSection({
                   </div>
                 )}
               </div>
+            </div>
             </div>
           </div>
         </div>

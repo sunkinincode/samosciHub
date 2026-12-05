@@ -45,6 +45,11 @@ export function SiteConfigTab({
   };
 
   const removeBatch = (idx: number) => {
+    const batch = form.lineBatches[idx];
+    if (!batch) return;
+    if (!window.confirm(`ต้องการลบรุ่น LINE "${batch.title}" ใช่หรือไม่?`)) {
+      return;
+    }
     setForm({
       ...form,
       lineBatches: form.lineBatches.filter((_, i) => i !== idx),

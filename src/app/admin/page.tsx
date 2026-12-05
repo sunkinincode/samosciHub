@@ -1,6 +1,6 @@
 "use client";
 
-import React, { Suspense, useCallback, useEffect, useState } from "react";
+import React, { Suspense, useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import {
@@ -40,24 +40,45 @@ function AdminConsoleInner() {
       : "services"
   );
   const [hubData, setHubData] = useState<PublicHubData | null>(null);
+  const [loadError, setLoadError] = useState<string | null>(null);
   const [toast, setToast] = useState<{
     type: "success" | "error";
     text: string;
   } | null>(null);
+  const toastTimerRef = useRef<number | null>(null);
 
   const notify = useCallback((type: "success" | "error", text: string) => {
+    if (toastTimerRef.current) {
+      window.clearTimeout(toastTimerRef.current);
+    }
     setToast({ type, text });
-    setTimeout(() => setToast(null), 4000);
+    toastTimerRef.current = window.setTimeout(() => {
+      setToast(null);
+      toastTimerRef.current = null;
+    }, 4000);
+  }, []);
+
+  useEffect(() => {
+    return () => {
+      if (toastTimerRef.current) {
+        window.clearTimeout(toastTimerRef.current);
+      }
+    };
   }, []);
 
   const loadHubData = useCallback(async () => {
+    setLoadError(null);
     try {
       const res = await fetch("/api/hub", { cache: "no-store" });
-      if (res.ok) {
-        const data = (await res.json()) as PublicHubData;
-        setHubData(data);
+      if (!res.ok) {
+        setLoadError("โหลดข้อมูลเว็บไซต์ไม่สำเร็จ กรุณาลองใหม่อีกครั้ง");
+        notify("error", "โหลดข้อมูลเว็บไซต์ไม่สำเร็จ");
+        return;
       }
+      const data = (await res.json()) as PublicHubData;
+      setHubData(data);
     } catch {
+      setLoadError("ไม่สามารถเชื่อมต่อเซิร์ฟเวอร์เพื่อโหลดข้อมูลได้");
       notify("error", "โหลดข้อมูลเว็บไซต์ไม่สำเร็จ");
     }
   }, [notify]);
@@ -108,13 +129,22 @@ function AdminConsoleInner() {
   };
 
   const handleLogout = async () => {
-    await fetch("/api/auth", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ action: "logout" }),
-    });
-    setAuthenticated(false);
-    setHubData(null);
+    try {
+      const res = await fetch("/api/auth", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "logout" }),
+      });
+      if (!res.ok) {
+        notify("error", "ออกจากระบบไม่สำเร็จ กรุณาลองใหม่อีกครั้ง");
+        return;
+      }
+      setAuthenticated(false);
+      setHubData(null);
+      setLoadError(null);
+    } catch {
+      notify("error", "ไม่สามารถเชื่อมต่อเซิร์ฟเวอร์ได้");
+    }
   };
 
   if (checkingAuth) {
@@ -191,12 +221,6 @@ function AdminConsoleInner() {
               <span>{loggingIn ? "กำลังเข้าสู่ระบบ..." : "เข้าสู่ระบบหลังบ้าน"}</span>
             </button>
           </form>
-
-          <p className="border border-white/15 bg-[#080B11] px-3.5 py-2.5 text-xs text-slate-400">
-            รหัสผ่านเริ่มต้นสำหรับติดตั้งครั้งแรก:{" "}
-            <code className="font-mono text-[#FFE600]">samosci2026</code>{" "}
-            (สามารถเปลี่ยนได้ในแท็บตั้งค่ารหัสผ่าน)
-          </p>
         </div>
       </div>
     );
@@ -209,9 +233,9 @@ function AdminConsoleInner() {
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
           <div className="flex items-center gap-3">
             <LayoutDashboard className="h-5 w-5 text-[#FFE600]" />
-            <span className="font-display font-bold text-white text-sm sm:text-base">
+            <h1 className="font-display font-bold text-white text-sm sm:text-base">
               SAMO SCI PSU · ระบบจัดการหลังบ้าน
-            </span>
+            </h1>
           </div>
 
           <div className="flex items-center gap-2.5">
@@ -237,7 +261,11 @@ function AdminConsoleInner() {
 
       {/* Toast Notification */}
       {toast && (
-        <div className="fixed top-20 right-4 z-50 max-w-sm">
+        <div
+          role="status"
+          aria-live="polite"
+          className="fixed top-20 right-4 z-50 max-w-sm"
+        >
           <div
             className={`flex items-center gap-2.5 border px-4 py-3 text-sm shadow-2xl backdrop-blur-md ${
               toast.type === "success"
@@ -314,10 +342,23 @@ function AdminConsoleInner() {
 
         {/* Active Tab Content */}
         {!hubData ? (
-          <div className="py-16 flex items-center justify-center text-[#FFE600] gap-2">
-            <Loader2 className="h-5 w-5 animate-spin" />
-            <span className="font-mono text-sm">กำลังโหลดข้อมูล...</span>
-          </div>
+          loadError ? (
+            <div className="border border-rose-400/35 bg-[#0D131F] p-8 text-center space-y-4">
+              <p className="text-sm text-rose-200">{loadError}</p>
+              <button
+                type="button"
+                onClick={() => void loadHubData()}
+                className="inline-flex items-center gap-2 bg-[#FFE600] px-5 py-2.5 text-xs font-bold text-[#080B11] hover:bg-white transition-colors"
+              >
+                <span>ลองโหลดใหม่</span>
+              </button>
+            </div>
+          ) : (
+            <div className="py-16 flex items-center justify-center text-[#FFE600] gap-2">
+              <Loader2 className="h-5 w-5 animate-spin" />
+              <span className="font-mono text-sm">กำลังโหลดข้อมูล...</span>
+            </div>
+          )
         ) : (
           <>
             {activeTab === "services" && (

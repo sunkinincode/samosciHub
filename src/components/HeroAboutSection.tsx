@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useCallback, useRef } from "react";
+import React, { useCallback, useEffect, useRef } from "react";
 import {
   ArrowDown,
   ArrowRight,
@@ -47,16 +47,29 @@ interface IntroOverlayProps {
 }
 
 export function IntroOverlay({ runKey, onSkip }: IntroOverlayProps) {
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onSkip();
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [onSkip]);
+
   return (
     <div
       key={runKey}
-      aria-hidden="true"
+      role="dialog"
+      aria-modal="true"
+      aria-label="อินโทรเปิดตัว SAMO SCI 69"
       className="fixed inset-0 z-50 bg-[var(--bg-ink)] flex items-center justify-center overflow-hidden animate-intro-overlay"
     >
-      <div className="relative flex flex-col items-center justify-center px-6">
+      <div
+        aria-hidden="true"
+        className="relative flex flex-col items-center justify-center px-6"
+      >
         <img
           src="/assets/logo-notext-white.svg"
-          alt="SAMO SCI 69"
+          alt=""
           className="w-60 sm:w-80 md:w-[420px] h-auto object-contain animate-logo-zoom select-none"
         />
         <span className="mt-6 h-[1px] w-40 sm:w-56 bg-[var(--accent)] origin-center animate-intro-hairline" />
@@ -65,7 +78,7 @@ export function IntroOverlay({ runKey, onSkip }: IntroOverlayProps) {
       <button
         type="button"
         onClick={onSkip}
-        className="group absolute bottom-6 right-6 inline-flex items-center gap-2 border border-white/20 bg-[var(--bg-surface)] px-3.5 py-2 font-display text-xs text-[var(--ink-on-dark-muted)] hover:border-[var(--accent)] hover:text-[var(--accent)] active:scale-[0.98] transition-[transform,color,border-color] duration-200"
+        className="group absolute bottom-6 right-6 inline-flex min-h-[44px] items-center gap-2 border border-white/20 bg-[var(--bg-surface)] px-4 py-2.5 font-display text-xs text-[var(--ink-on-dark-muted)] hover:border-[var(--accent)] hover:text-[var(--accent)] active:scale-[0.98] transition-[transform,color,border-color] duration-200"
       >
         <span>ข้ามอินโทร</span>
         <ArrowRight className="h-3.5 w-3.5 transition-transform duration-200 group-hover:translate-x-1" />
@@ -325,22 +338,16 @@ export function WhoWeAreSlide({ config }: WhoWeAreSlideProps) {
                   className="border-r border-b border-[var(--border-dark)]"
                 >
                   <div
-                    className={`group relative h-full flex flex-col justify-between p-5 sm:p-6 transition-[transform,background-color] duration-200 ease-out hover:-translate-y-1 ${
+                    className={`relative h-full flex flex-col justify-between p-5 sm:p-6 ${
                       isPrimary
                         ? "bg-[var(--accent)] text-[var(--ink-primary)]"
-                        : "bg-[var(--bg-surface)] text-white hover:bg-[#111A2B]"
+                        : "bg-[var(--bg-surface)] text-white"
                     }`}
                   >
-                    <span
-                      aria-hidden="true"
-                      className={`pointer-events-none absolute top-0 inset-x-0 h-[2px] origin-left scale-x-0 group-hover:scale-x-100 transition-transform duration-300 ease-out ${
-                        isPrimary ? "bg-[var(--bg-ink)]" : "bg-[var(--accent)]"
-                      }`}
-                    />
                     <div>
                       <div className="flex items-start justify-between gap-2">
                         <div
-                          className={`flex h-10 w-10 items-center justify-center border transition-transform duration-200 group-hover:scale-105 ${
+                          className={`flex h-10 w-10 items-center justify-center border ${
                             isPrimary
                               ? "border-black/25 bg-black/10"
                               : "border-[var(--border-dark)] bg-[var(--bg-ink)]"
@@ -349,15 +356,15 @@ export function WhoWeAreSlide({ config }: WhoWeAreSlideProps) {
                           {renderMissionIcon(item.icon, isPrimary)}
                         </div>
 
-                        <div
-                          className={`flex h-8 w-8 items-center justify-center ${
+                        <span
+                          className={`font-mono text-xs font-semibold tracking-wider px-2 py-1 border ${
                             isPrimary
-                              ? "bg-[var(--bg-ink)] text-[var(--accent)]"
-                              : "bg-[var(--accent)] text-[var(--ink-primary)]"
+                              ? "border-black/25 text-[var(--ink-primary)]"
+                              : "border-[var(--border-dark)] text-[var(--accent)]"
                           }`}
                         >
-                          <ArrowUpRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-                        </div>
+                          {String(idx + 1).padStart(2, "0")}
+                        </span>
                       </div>
 
                       <h4

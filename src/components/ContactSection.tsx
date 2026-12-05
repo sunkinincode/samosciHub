@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import {
   ArrowUpRight,
@@ -26,6 +26,15 @@ export function ContactSection({ config }: ContactSectionProps) {
   );
   const [customBatchXX, setCustomBatchXX] = useState<string>("");
   const [copiedId, setCopiedId] = useState<string | null>(null);
+  const copyTimerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (copyTimerRef.current) {
+        window.clearTimeout(copyTimerRef.current);
+      }
+    };
+  }, []);
 
   const selectedBatch = useMemo(() => {
     return (
@@ -35,21 +44,50 @@ export function ContactSection({ config }: ContactSectionProps) {
     );
   }, [config.lineBatches, selectedBatchId]);
 
-  const effectiveLineLabel = customBatchXX.trim()
-    ? `SCI PSU ${customBatchXX.trim()}`
+  const trimmedCustomBatch = customBatchXX.trim();
+
+  const matchedCustomBatch = useMemo(() => {
+    if (!trimmedCustomBatch) return null;
+    const normalized = trimmedCustomBatch.toLowerCase();
+    return (
+      config.lineBatches.find(
+        (b) =>
+          b.batchNumber.trim().toLowerCase() === normalized ||
+          b.lineId.trim().toLowerCase() === normalized ||
+          b.lineId.trim().toLowerCase() === `sci psu ${normalized}`
+      ) || null
+    );
+  }, [config.lineBatches, trimmedCustomBatch]);
+
+  const isUnlistedCustomBatch = Boolean(trimmedCustomBatch && !matchedCustomBatch);
+
+  const effectiveLineLabel = matchedCustomBatch
+    ? matchedCustomBatch.lineId
+    : trimmedCustomBatch
+    ? `SCI PSU ${trimmedCustomBatch}`
     : selectedBatch?.lineId || config.lineTitle;
 
-  const effectiveLineDescription = customBatchXX.trim()
-    ? `ช่องทางติดต่อทางไลน์สำหรับนักศึกษาวิทยาศาสตร์ รุ่น ${customBatchXX.trim()} (ค้นหาชื่อ: SCI PSU ${customBatchXX.trim()})`
+  const effectiveLineDescription = matchedCustomBatch
+    ? matchedCustomBatch.description
+    : trimmedCustomBatch
+    ? `ช่องทางติดต่อทางไลน์สำหรับนักศึกษาวิทยาศาสตร์ รุ่น ${trimmedCustomBatch} (รุ่นนี้ยังไม่มีลิงก์ตรง — คัดลอกชื่อไลน์แล้วค้นหาในแอป LINE ได้เลย)`
     : selectedBatch?.description || config.lineSubtitle;
 
-  const effectiveLineUrl = selectedBatch?.lineUrl || "https://line.me";
+  const effectiveLineUrl = isUnlistedCustomBatch
+    ? null
+    : matchedCustomBatch?.lineUrl || selectedBatch?.lineUrl || "https://line.me";
 
   const copyText = async (text: string, id: string) => {
     try {
       await navigator.clipboard.writeText(text);
+      if (copyTimerRef.current) {
+        window.clearTimeout(copyTimerRef.current);
+      }
       setCopiedId(id);
-      setTimeout(() => setCopiedId(null), 2000);
+      copyTimerRef.current = window.setTimeout(() => {
+        setCopiedId(null);
+        copyTimerRef.current = null;
+      }, 2000);
     } catch {
       // ignore clipboard errors
     }
@@ -132,12 +170,14 @@ export function ContactSection({ config }: ContactSectionProps) {
 
                 <div className="flex flex-wrap gap-1.5">
                   {config.lineBatches.map((batch) => {
-                    const active =
-                      !customBatchXX.trim() && batch.id === selectedBatch?.id;
+                    const active = matchedCustomBatch
+                      ? matchedCustomBatch.id === batch.id
+                      : !trimmedCustomBatch && batch.id === selectedBatch?.id;
                     return (
                       <button
                         key={batch.id}
                         type="button"
+                        aria-pressed={active}
                         onClick={() => {
                           setCustomBatchXX("");
                           setSelectedBatchId(batch.id);
@@ -172,33 +212,55 @@ export function ContactSection({ config }: ContactSectionProps) {
             </div>
 
             <div className="mt-6 pt-5 border-t border-[var(--border-dark)] flex flex-wrap items-center justify-end gap-2.5">
-              <button
-                type="button"
-                onClick={() => copyText(effectiveLineLabel, "line-batch")}
-                className="inline-flex h-10 items-center gap-1.5 border border-[var(--border-dark)] bg-[var(--bg-ink)] px-3.5 font-display text-xs font-medium text-slate-200 hover:border-[var(--accent)] hover:text-[var(--accent)] active:scale-[0.97] transition-[transform,border-color,color] duration-150"
-              >
-                {copiedId === "line-batch" ? (
-                  <>
-                    <Check className="h-3.5 w-3.5 text-[var(--accent)] animate-copy-pop" />
-                    <span>คัดลอกแล้ว</span>
-                  </>
-                ) : (
-                  <>
-                    <Copy className="h-3.5 w-3.5" />
-                    <span>คัดลอกชื่อไลน์</span>
-                  </>
-                )}
-              </button>
+              {effectiveLineUrl ? (
+                <>
+                  <button
+                    type="button"
+                    onClick={() => copyText(effectiveLineLabel, "line-batch")}
+                    className="inline-flex h-10 items-center gap-1.5 border border-[var(--border-dark)] bg-[var(--bg-ink)] px-3.5 font-display text-xs font-medium text-slate-200 hover:border-[var(--accent)] hover:text-[var(--accent)] active:scale-[0.97] transition-[transform,border-color,color] duration-150"
+                  >
+                    {copiedId === "line-batch" ? (
+                      <>
+                        <Check className="h-3.5 w-3.5 text-[var(--accent)] animate-copy-pop" />
+                        <span>คัดลอกแล้ว</span>
+                      </>
+                    ) : (
+                      <>
+                        <Copy className="h-3.5 w-3.5" />
+                        <span>คัดลอกชื่อไลน์</span>
+                      </>
+                    )}
+                  </button>
 
-              <a
-                href={effectiveLineUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="group inline-flex h-10 flex-1 sm:flex-none items-center justify-center gap-2 bg-[var(--accent)] px-5 font-display text-xs sm:text-sm font-semibold text-[var(--ink-primary)] hover:bg-white active:scale-[0.98] transition-[transform,background-color] duration-150"
-              >
-                <span>ติดต่อทาง LINE</span>
-                <ArrowUpRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-              </a>
+                  <a
+                    href={effectiveLineUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="group inline-flex h-10 flex-1 sm:flex-none items-center justify-center gap-2 bg-[var(--accent)] px-5 font-display text-xs sm:text-sm font-semibold text-[var(--ink-primary)] hover:bg-white active:scale-[0.98] transition-[transform,background-color] duration-150"
+                  >
+                    <span>ติดต่อทาง LINE</span>
+                    <ArrowUpRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                  </a>
+                </>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => copyText(effectiveLineLabel, "line-batch")}
+                  className="group inline-flex h-10 flex-1 sm:flex-none items-center justify-center gap-2 bg-[var(--accent)] px-5 font-display text-xs sm:text-sm font-semibold text-[var(--ink-primary)] hover:bg-white active:scale-[0.98] transition-[transform,background-color] duration-150"
+                >
+                  {copiedId === "line-batch" ? (
+                    <>
+                      <Check className="h-4 w-4 animate-copy-pop" />
+                      <span>คัดลอกแล้ว — ค้นหาใน LINE</span>
+                    </>
+                  ) : (
+                    <>
+                      <Copy className="h-4 w-4" />
+                      <span>คัดลอกชื่อไลน์เพื่อค้นหา</span>
+                    </>
+                  )}
+                </button>
+              )}
             </div>
           </div>
 
@@ -243,6 +305,7 @@ export function ContactSection({ config }: ContactSectionProps) {
                   type="button"
                   onClick={() => copyText(config.igHandle, "ig-handle")}
                   aria-label="คัดลอกชื่อ Instagram"
+                  title={copiedId === "ig-handle" ? "คัดลอกแล้ว" : "คัดลอกชื่อ Instagram"}
                   className="inline-flex h-10 w-10 shrink-0 items-center justify-center border border-[var(--border-dark)] bg-[var(--bg-ink)] text-slate-300 hover:border-[var(--accent)] hover:text-[var(--accent)] active:scale-[0.95] transition-[transform,border-color,color] duration-150"
                 >
                   {copiedId === "ig-handle" ? (
@@ -303,6 +366,7 @@ export function ContactSection({ config }: ContactSectionProps) {
                   type="button"
                   onClick={() => copyText(config.fbName, "fb-name")}
                   aria-label="คัดลอกชื่อ Facebook"
+                  title={copiedId === "fb-name" ? "คัดลอกแล้ว" : "คัดลอกชื่อ Facebook"}
                   className="inline-flex h-10 w-10 shrink-0 items-center justify-center border border-[var(--border-dark)] bg-[var(--bg-ink)] text-slate-300 hover:border-[var(--accent)] hover:text-[var(--accent)] active:scale-[0.95] transition-[transform,border-color,color] duration-150"
                 >
                   {copiedId === "fb-name" ? (
@@ -325,6 +389,10 @@ export function ContactSection({ config }: ContactSectionProps) {
             </div>
           </div>
         </div>
+
+        <span className="sr-only" role="status" aria-live="polite">
+          {copiedId ? "คัดลอกข้อความเรียบร้อยแล้ว" : ""}
+        </span>
 
         {/* Footer Bar (ONLY place with Admin Backend link) */}
         <div className="pt-6 border-t border-[var(--border-dark)] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">

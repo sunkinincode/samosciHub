@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { Menu, X } from "lucide-react";
 
 export interface EditorialNavItem {
@@ -29,6 +29,16 @@ export function Navbar({
   onNavigate,
 }: NavbarProps) {
   const [mobileOpen, setMobileOpen] = useState(false);
+
+  useEffect(() => {
+    if (!mobileOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setMobileOpen(false);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [mobileOpen]);
+
   const clampedProgress = Math.max(0, Math.min(100, scrollProgress));
   const isDarkSection =
     activeSectionId === "about" ||
@@ -112,7 +122,9 @@ export function Navbar({
             type="button"
             onClick={() => setMobileOpen((prev) => !prev)}
             aria-label={mobileOpen ? "ปิดเมนู" : "เปิดเมนู"}
-            className={`md:hidden inline-flex items-center justify-center border p-2 active:scale-95 transition-[transform,border-color,background-color] duration-150 ${
+            aria-expanded={mobileOpen}
+            aria-controls="mobile-nav-drawer"
+            className={`md:hidden inline-flex h-11 w-11 items-center justify-center border active:scale-95 transition-[transform,border-color,background-color] duration-150 ${
               isDarkSection
                 ? "border-[var(--border-dark)] bg-[var(--bg-surface)] text-white hover:border-[var(--accent)]"
                 : "border-[var(--border-light)] bg-[var(--bg-card)] text-[var(--ink-primary)] hover:border-[var(--ink-primary)]"
@@ -143,6 +155,7 @@ export function Navbar({
 
       {mobileOpen && (
         <div
+          id="mobile-nav-drawer"
           className={`md:hidden border-t ${
             isDarkSection
               ? "border-[var(--border-dark)] bg-[var(--bg-ink)]"
@@ -156,6 +169,7 @@ export function Navbar({
                 <a
                   key={item.href}
                   href={item.href}
+                  aria-current={isActive ? "location" : undefined}
                   onClick={(e) => handleNavClick(e, item.href)}
                   className={`flex items-center justify-between px-3 py-2.5 font-display text-sm transition-colors duration-150 ${
                     isActive

@@ -107,6 +107,7 @@ export function ServicesSection({ services }: ServicesSectionProps) {
                 <button
                   key={cat}
                   type="button"
+                  aria-pressed={active}
                   onClick={() => setSelectedCategory(cat)}
                   className={`shrink-0 px-3 py-1.5 font-display text-xs border active:scale-[0.97] transition-[transform,background-color,color,border-color] duration-150 ${
                     active
@@ -124,6 +125,7 @@ export function ServicesSection({ services }: ServicesSectionProps) {
             <Search className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
             <input
               type="search"
+              aria-label="ค้นหาบริการหรือเว็บไซต์"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="ค้นหาเว็บไซต์บริการ..."
@@ -158,6 +160,7 @@ export function ServicesSection({ services }: ServicesSectionProps) {
             {filteredServices.map((service, index) => {
               const statusBadge = getStatusBadge(service.status);
               const isMaintenance = service.status === "maintenance";
+              const isComingSoon = service.status === "coming_soon";
               return (
                 <article
                   key={service.id}
@@ -223,6 +226,10 @@ export function ServicesSection({ services }: ServicesSectionProps) {
                       {isMaintenance ? (
                         <span className="shrink-0 border border-[var(--border-dark)] bg-[var(--bg-ink)] px-3 py-2 font-display text-xs text-slate-400 cursor-not-allowed">
                           ปิดปรับปรุง
+                        </span>
+                      ) : isComingSoon ? (
+                        <span className="shrink-0 border border-[var(--border-dark)] bg-[var(--bg-ink)] px-3 py-2 font-display text-xs text-slate-300 cursor-not-allowed">
+                          เร็วๆ นี้
                         </span>
                       ) : (
                         <a

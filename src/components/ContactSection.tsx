@@ -94,7 +94,7 @@ export function ContactSection({
         </div>
 
         {/* Contrast Split Grid: Solid Signal Yellow LINE Block vs Dark IG/FB Tiles */}
-        <div className="mt-2.5 sm:mt-4 grid grid-cols-1 md:grid-cols-12 border border-white/15">
+        <div className="mt-2.5 sm:mt-4 grid grid-cols-1 md:grid-cols-12 border border-white/15 select-text">
           {/* 1. LINE : SCI PSU XX (Solid #FFE600 Yellow Block) */}
           <div
             className={`group/tile relative md:col-span-6 h-full flex flex-col justify-between bg-[#FFE600] text-[#080B11] p-3 sm:p-5 lg:p-6 border-b md:border-b-0 md:border-r border-black/15 transition-all duration-700 delay-100 ${

@@ -9,6 +9,8 @@ interface ServicesSectionProps {
   isActive?: boolean;
 }
 
+const FALLBACK_SERVICE_IMG = "/assets/services/service-1.svg";
+
 function getStatusBadge(status: ServiceStatus) {
   switch (status) {
     case "active":
@@ -145,7 +147,7 @@ export function ServicesSection({
         >
           <div
             data-horizontal-scroll="true"
-            className="flex overflow-x-auto max-w-full sm:flex-wrap gap-1.5 pr-3 pb-1 sm:pr-0 sm:pb-0"
+            className="flex overflow-x-auto no-scrollbar max-w-full sm:flex-wrap gap-1.5 pr-3 pb-1 sm:pr-0 sm:pb-0"
           >
             {categories.map((cat) => {
               const active = cat === selectedCategory;
@@ -261,8 +263,13 @@ export function ServicesSection({
                   {/* Preview Cover */}
                   <div className="relative h-36 md:h-40 lg:h-48 w-full overflow-hidden bg-[#080B11] border-b border-white/15">
                     <img
-                      src={service.imageUrl}
+                      src={service.imageUrl || FALLBACK_SERVICE_IMG}
                       alt={service.title}
+                      onError={(e) => {
+                        if (!e.currentTarget.src.endsWith(FALLBACK_SERVICE_IMG)) {
+                          e.currentTarget.src = FALLBACK_SERVICE_IMG;
+                        }
+                      }}
                       className="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.04]"
                     />
 
@@ -288,7 +295,7 @@ export function ServicesSection({
                   </div>
 
                   {/* Content */}
-                  <div className="p-4 lg:p-5 flex-1 flex flex-col justify-between gap-4">
+                  <div className="p-3.5 sm:p-4 lg:p-5 flex-1 flex flex-col justify-between gap-4">
                     <div>
                       <h3 className="text-base sm:text-lg font-bold text-white leading-snug">
                         {service.title}

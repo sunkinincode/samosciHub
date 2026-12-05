@@ -19,6 +19,7 @@ import {
 import { Member, MemberGroup } from "@/types/hub";
 
 const MEMBERS_PER_PAGE = 4;
+const FALLBACK_MEMBER_IMG = "/assets/members/member-1.svg";
 
 function getMemberGroup(member: Member): MemberGroup {
   return member.group === "subcommittee" ? "subcommittee" : "committee";
@@ -210,7 +211,7 @@ export function MembersSection({
             role="tablist"
             aria-label="กรองตามกลุ่มในทำเนียบสโมสร"
             data-horizontal-scroll="true"
-            className="flex overflow-x-auto max-w-full sm:flex-wrap gap-1.5 pr-3 pb-1 sm:pr-0 sm:pb-0"
+            className="inline-flex max-w-full overflow-x-auto no-scrollbar border border-[#080B11]/25 bg-white divide-x divide-black/15"
           >
             {(
               [
@@ -236,10 +237,10 @@ export function MembersSection({
                   role="tab"
                   aria-selected={active}
                   onClick={() => handleSelectGroup(tab.id)}
-                  className={`shrink-0 px-3 sm:px-3.5 py-1 sm:py-1.5 font-mono text-[11px] sm:text-xs border active:scale-[0.97] transition-all duration-150 ${
+                  className={`shrink-0 px-3 sm:px-4 py-1.5 font-mono text-[11px] sm:text-xs active:scale-[0.98] transition-colors duration-150 ${
                     active
-                      ? "border-[#080B11] bg-[#080B11] text-[#FFE600] font-bold"
-                      : "border-black/20 bg-white text-[#080B11] font-medium hover:border-[#080B11]"
+                      ? "bg-[#080B11] text-[#FFE600] font-bold"
+                      : "bg-white text-[#080B11] font-medium hover:bg-[#F4F4F0]"
                   }`}
                 >
                   {tab.label}
@@ -253,7 +254,7 @@ export function MembersSection({
             role="tablist"
             aria-label="กรองตามฝ่ายในสโมสร"
             data-horizontal-scroll="true"
-            className="flex overflow-x-auto max-w-full sm:flex-wrap gap-1.5 pr-3 pb-1 sm:pr-0 sm:pb-0"
+            className="flex overflow-x-auto no-scrollbar max-w-full sm:flex-wrap gap-1.5 pr-3 pb-1 sm:pr-0 sm:pb-0"
           >
             {departments.map((dept) => {
               const active = dept === activeDept;
@@ -349,8 +350,13 @@ export function MembersSection({
                     className="relative w-full h-28 sm:h-36 md:h-44 lg:h-52 overflow-hidden bg-[#080B11] text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#FFE600] cursor-pointer"
                   >
                     <img
-                      src={member.imageUrl}
+                      src={member.imageUrl || FALLBACK_MEMBER_IMG}
                       alt={`${member.name} (${member.nickname}) - ${member.role}`}
+                      onError={(e) => {
+                        if (!e.currentTarget.src.endsWith(FALLBACK_MEMBER_IMG)) {
+                          e.currentTarget.src = FALLBACK_MEMBER_IMG;
+                        }
+                      }}
                       className="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.05]"
                     />
 
@@ -395,6 +401,11 @@ export function MembersSection({
                       <p className="mt-0.5 sm:mt-1 text-[10px] sm:text-xs text-slate-600 truncate">
                         {member.yearAndMajor}
                       </p>
+                      {member.bio && (
+                        <p className="hidden sm:line-clamp-2 mt-1.5 text-[11px] text-slate-600 leading-relaxed">
+                          {member.bio}
+                        </p>
+                      )}
                     </div>
                   </div>
                 </article>
@@ -417,7 +428,7 @@ export function MembersSection({
         >
           <div
             data-modal-scroll="true"
-            className={`relative w-full max-w-3xl max-h-[90vh] overflow-y-auto border border-white/20 bg-[#080B11] text-white shadow-[0_32px_90px_rgba(0,0,0,0.8)] ${
+            className={`relative w-full max-w-3xl max-h-[90vh] overflow-y-auto border border-white/20 bg-[#080B11] text-white shadow-[0_32px_90px_rgba(0,0,0,0.8)] select-text ${
               closingModal ? "animate-modal-panel-out" : "animate-modal-panel"
             }`}
             onClick={(e) => e.stopPropagation()}
@@ -435,8 +446,13 @@ export function MembersSection({
               <div className="md:col-span-5 bg-[#0D131F] border-b md:border-b-0 md:border-r border-white/15 overflow-hidden">
                 <div className="aspect-[4/5] w-full h-full">
                   <img
-                    src={selectedMember.imageUrl}
+                    src={selectedMember.imageUrl || FALLBACK_MEMBER_IMG}
                     alt={selectedMember.name}
+                    onError={(e) => {
+                      if (!e.currentTarget.src.endsWith(FALLBACK_MEMBER_IMG)) {
+                        e.currentTarget.src = FALLBACK_MEMBER_IMG;
+                      }
+                    }}
                     className="h-full w-full object-cover animate-modal-media"
                   />
                 </div>

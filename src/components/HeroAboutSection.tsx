@@ -270,9 +270,23 @@ export function WhoWeAreSlide({ config, isActive }: WhoWeAreSlideProps) {
     <section
       id="about"
       aria-label="เราคือใคร"
-      className="h-full w-full bg-[#080B11] text-white flex items-center justify-center pl-6 pr-12 sm:pl-10 sm:pr-14 lg:pl-14 lg:pr-20 py-6 lg:py-10 overflow-y-auto overflow-x-hidden"
+      className="relative h-full w-full bg-[#080B11] text-white flex items-center justify-center pl-6 pr-12 sm:pl-10 sm:pr-14 lg:pl-14 lg:pr-20 py-6 lg:py-10 overflow-y-auto overflow-x-hidden"
     >
-      <div className="mx-auto my-auto max-w-4xl w-full text-center space-y-4 sm:space-y-6">
+      {/* Subtle Architectural Plaza Blueprint Wireframe */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none select-none absolute inset-0 flex items-center justify-center overflow-hidden"
+      >
+        <img
+          src="/assets/plaza-blueprint.png"
+          alt=""
+          className={`w-full max-w-5xl h-auto object-contain invert opacity-[0.09] transition-transform duration-1000 ease-out ${
+            isActive ? "scale-100" : "scale-105"
+          }`}
+        />
+      </div>
+
+      <div className="relative z-10 mx-auto my-auto max-w-4xl w-full text-center space-y-4 sm:space-y-6">
         <div className="overflow-hidden">
           <h2
             className={`font-display text-3xl sm:text-5xl lg:text-6xl font-bold tracking-[-0.03em] text-white leading-[1.1] transition-[transform,opacity] duration-700 ease-out delay-75 ${

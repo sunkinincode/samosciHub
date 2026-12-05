@@ -21,6 +21,7 @@ import { ScrollReveal } from "@/components/ScrollReveal";
 import { Member, MemberGroup } from "@/types/hub";
 
 const FALLBACK_MEMBER_IMG = "/assets/members/member-1.svg";
+const INITIAL_VISIBLE_COUNT = 4;
 
 function getMemberGroup(member: Member): MemberGroup {
   return member.group === "subcommittee" ? "subcommittee" : "committee";
@@ -35,9 +36,12 @@ export function MembersSection({
   members,
   onModalOpenChange,
 }: MembersSectionProps) {
-  const [activeGroup, setActiveGroup] = useState<"all" | MemberGroup>("all");
+  const [activeGroup, setActiveGroup] = useState<"all" | MemberGroup>(
+    "committee"
+  );
   const [activeDept, setActiveDept] = useState<string>("ทั้งหมด");
   const [searchQuery, setSearchQuery] = useState("");
+  const [showAll, setShowAll] = useState(false);
   const [selectedMember, setSelectedMember] = useState<Member | null>(null);
   const [closingModal, setClosingModal] = useState(false);
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
@@ -101,9 +105,34 @@ export function MembersSection({
     [filteredMembers]
   );
 
+  const isFiltering = Boolean(
+    searchQuery.trim() || activeDept !== "ทั้งหมด"
+  );
+
+  const visibleCommittee = useMemo(
+    () =>
+      isFiltering || showAll
+        ? committeeList
+        : committeeList.slice(0, INITIAL_VISIBLE_COUNT),
+    [committeeList, isFiltering, showAll]
+  );
+
+  const visibleSubcommittee = useMemo(
+    () =>
+      isFiltering || showAll
+        ? subcommitteeList
+        : subcommitteeList.slice(0, INITIAL_VISIBLE_COUNT),
+    [subcommitteeList, isFiltering, showAll]
+  );
+
   const orderedVisibleMembers = useMemo(
-    () => [...committeeList, ...subcommitteeList],
-    [committeeList, subcommitteeList]
+    () => [...visibleCommittee, ...visibleSubcommittee],
+    [visibleCommittee, visibleSubcommittee]
+  );
+
+  const hiddenCount = Math.max(
+    0,
+    filteredMembers.length - orderedVisibleMembers.length
   );
 
   const selectedIndex = useMemo(() => {
@@ -114,6 +143,7 @@ export function MembersSection({
   const handleSelectGroup = (group: "all" | MemberGroup) => {
     setActiveGroup(group);
     setActiveDept("ทั้งหมด");
+    setShowAll(false);
   };
 
   const openModal = useCallback((member: Member) => {
@@ -282,7 +312,9 @@ export function MembersSection({
           </div>
 
           <span className="font-display text-xs sm:text-sm font-medium text-[var(--ink-secondary)] shrink-0">
-            ทั้งหมด {orderedVisibleMembers.length} คน
+            {hiddenCount > 0
+              ? `แสดง ${orderedVisibleMembers.length} จาก ${filteredMembers.length} คน`
+              : `ทั้งหมด ${filteredMembers.length} คน`}
           </span>
         </ScrollReveal>
 
@@ -300,7 +332,6 @@ export function MembersSection({
           >
             {(
               [
-                { id: "all", label: "ทั้งหมด", count: members.length },
                 {
                   id: "committee",
                   label: "กรรมการสโมสรฯ",
@@ -311,6 +342,7 @@ export function MembersSection({
                   label: "อนุกรรมการ",
                   count: subcommitteeCount,
                 },
+                { id: "all", label: "ทั้งหมด", count: members.length },
               ] as const
             ).map((tab) => {
               const active = activeGroup === tab.id;
@@ -352,7 +384,10 @@ export function MembersSection({
               <select
                 aria-label="กรองตามฝ่ายในสโมสร"
                 value={activeDept}
-                onChange={(e) => setActiveDept(e.target.value)}
+                onChange={(e) => {
+                  setActiveDept(e.target.value);
+                  setShowAll(false);
+                }}
                 className="w-full sm:w-auto appearance-none border border-[var(--border-light)] bg-[var(--bg-card)] pl-3 pr-8 py-2 font-display text-xs sm:text-sm text-[var(--ink-primary)] focus:border-[var(--ink-primary)] focus:outline-none transition-colors duration-150 cursor-pointer"
               >
                 {departmentOptions.map((dept) => (
@@ -375,7 +410,10 @@ export function MembersSection({
                 type="search"
                 aria-label="ค้นหาชื่อ ตำแหน่ง หรือฝ่าย"
                 value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
+                onChange={(e) => {
+                  setSearchQuery(e.target.value);
+                  setShowAll(false);
+                }}
                 placeholder="ค้นหาชื่อ ชื่อเล่น หรือตำแหน่ง..."
                 className="w-full border border-[var(--border-light)] bg-[var(--bg-card)] pl-9 pr-3 py-2 text-xs sm:text-sm text-[var(--ink-primary)] placeholder:text-slate-500 focus:border-[var(--ink-primary)] focus:outline-none transition-colors duration-150"
               />
@@ -403,21 +441,23 @@ export function MembersSection({
         ) : (
           <div
             key={`${activeGroup}-${activeDept}`}
-            className="space-y-12 sm:space-y-14"
+            className="space-y-10 sm:space-y-12"
           >
             {[
               {
                 id: "committee" as const,
                 code: "01",
                 title: "กรรมการสโมสรฯ",
-                list: committeeList,
+                list: visibleCommittee,
+                total: committeeList.length,
                 isSub: false,
               },
               {
                 id: "subcommittee" as const,
                 code: "02",
                 title: "อนุกรรมการ",
-                list: subcommitteeList,
+                list: visibleSubcommittee,
+                total: subcommitteeList.length,
                 isSub: true,
               },
             ]
@@ -443,7 +483,7 @@ export function MembersSection({
                       className="h-[1px] flex-1 bg-[var(--border-light)]"
                     />
                     <span className="font-mono text-xs text-[var(--ink-secondary)] shrink-0">
-                      {group.list.length} คน
+                      {group.total} คน
                     </span>
                   </div>
 
@@ -495,24 +535,19 @@ export function MembersSection({
                           </span>
                         </button>
 
-                        {/* Clean Uncluttered Editorial Metadata below Portrait */}
-                        <div className="pt-3.5 space-y-1.5 select-text min-w-0">
-                          <div className="flex flex-wrap items-center gap-1.5">
-                            <span
-                              className={`px-2 py-0.5 font-display text-[11px] font-semibold ${
-                                group.isSub
-                                  ? "border border-[var(--border-light)] bg-[var(--bg-card)] text-[var(--ink-primary)]"
-                                  : "bg-[var(--accent)] text-[var(--ink-primary)]"
-                              }`}
-                            >
-                              {group.isSub ? "อนุกรรมการ" : "กรรมการสโมสรฯ"}
-                            </span>
-                            <span className="text-xs text-[var(--ink-secondary)] truncate">
-                              {member.department}
-                            </span>
-                          </div>
+                        {/* Clean Metadata below Portrait (no redundant group badge) */}
+                        <div className="pt-3.5 space-y-1 select-text min-w-0">
+                          <p
+                            className={`border-l-2 pl-2 font-display text-xs font-semibold text-[var(--ink-primary)] ${
+                              group.isSub
+                                ? "border-[var(--bg-ink)]"
+                                : "border-[var(--accent)]"
+                            }`}
+                          >
+                            {member.role}
+                          </p>
 
-                          <h4 className="font-display text-base sm:text-lg font-bold text-[var(--ink-primary)] leading-snug">
+                          <h4 className="pt-0.5 font-display text-base sm:text-lg font-bold text-[var(--ink-primary)] leading-snug">
                             {member.name}
                             {member.nickname && (
                               <span className="ml-1.5 text-sm font-medium text-[var(--ink-secondary)]">
@@ -521,10 +556,10 @@ export function MembersSection({
                             )}
                           </h4>
 
-                          <p className="text-xs sm:text-sm font-medium text-[var(--ink-primary)]/85">
-                            {member.role}
+                          <p className="text-xs text-[var(--ink-secondary)] truncate">
+                            {member.department}
                           </p>
-                          <p className="text-xs text-[var(--ink-secondary)]">
+                          <p className="text-xs text-[var(--ink-secondary)]/80">
                             {member.yearAndMajor}
                           </p>
                         </div>
@@ -533,6 +568,22 @@ export function MembersSection({
                   </div>
                 </div>
               ))}
+
+            {!isFiltering &&
+              (hiddenCount > 0 ||
+                (showAll && filteredMembers.length > INITIAL_VISIBLE_COUNT)) && (
+                <div className="pt-2 flex justify-center">
+                  <button
+                    type="button"
+                    onClick={() => setShowAll((prev) => !prev)}
+                    className="border border-[var(--ink-primary)] bg-[var(--bg-card)] px-6 py-2.5 font-display text-xs sm:text-sm font-semibold text-[var(--ink-primary)] hover:bg-[var(--accent)] active:scale-[0.98] transition-[transform,background-color] duration-150"
+                  >
+                    {hiddenCount > 0
+                      ? `แสดงรายชื่อทั้งหมด (+${hiddenCount} คน)`
+                      : "ย่อรายชื่อ"}
+                  </button>
+                </div>
+              )}
           </div>
         )}
       </div>

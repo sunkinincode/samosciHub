@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
-import { KeyRound, Loader2, ShieldCheck } from "lucide-react";
+import { Eye, EyeOff, KeyRound, Loader2, ShieldCheck } from "lucide-react";
 
 interface SecurityTabProps {
   onNotify: (type: "success" | "error", text: string) => void;
@@ -11,6 +11,7 @@ export function SecurityTab({ onNotify }: SecurityTabProps) {
   const [currentPassword, setCurrentPassword] = useState("");
   const [newPassword, setNewPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
+  const [showPasswords, setShowPasswords] = useState(false);
   const [saving, setSaving] = useState(false);
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -51,26 +52,50 @@ export function SecurityTab({ onNotify }: SecurityTabProps) {
   };
 
   return (
-    <div className="max-w-xl border border-white/15 bg-[#0D131F] p-6 sm:p-8 space-y-6">
-      <div className="flex items-start gap-3">
-        <div className="flex h-10 w-10 shrink-0 items-center justify-center border border-[#FFE600] bg-[#FFE600] text-[#080B11]">
-          <KeyRound className="h-5 w-5" />
+    <div className="max-w-xl border border-white/15 border-t-2 border-t-[#FFE600] bg-[#0D131F] p-6 sm:p-8 space-y-6">
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div className="flex items-start gap-3">
+          <div className="flex h-10 w-10 shrink-0 items-center justify-center border border-[#FFE600] bg-[#FFE600] text-[#080B11]">
+            <KeyRound className="h-5 w-5" />
+          </div>
+          <div>
+            <h2 className="text-lg font-bold text-white">เปลี่ยนรหัสผ่านแอดมิน</h2>
+            <p className="mt-1 text-xs sm:text-sm text-slate-400">
+              ใช้สำหรับส่งต่อสิทธิ์การดูแลระบบหลังบ้านให้คณะกรรมการสโมสรรุ่นถัดไป
+            </p>
+          </div>
         </div>
-        <div>
-          <h2 className="text-lg font-bold text-white">เปลี่ยนรหัสผ่านแอดมิน</h2>
-          <p className="mt-1 text-xs sm:text-sm text-slate-400">
-            ใช้สำหรับส่งต่อสิทธิ์การดูแลระบบหลังบ้านให้คณะกรรมการสโมสรรุ่นถัดไป
-          </p>
-        </div>
+
+        <button
+          type="button"
+          onClick={() => setShowPasswords((prev) => !prev)}
+          className="inline-flex items-center gap-1.5 border border-white/20 bg-[#080B11] px-3 py-1.5 font-mono text-xs text-slate-300 hover:border-[#FFE600] hover:text-[#FFE600] transition-colors"
+        >
+          {showPasswords ? (
+            <>
+              <EyeOff className="h-3.5 w-3.5" />
+              <span>ซ่อนรหัสผ่าน</span>
+            </>
+          ) : (
+            <>
+              <Eye className="h-3.5 w-3.5" />
+              <span>แสดงรหัสผ่าน</span>
+            </>
+          )}
+        </button>
       </div>
 
       <form onSubmit={handleSubmit} className="space-y-4">
         <div>
-          <label className="block text-xs font-medium text-slate-300 mb-1.5">
+          <label
+            htmlFor="sec-current-password"
+            className="block text-xs font-medium text-slate-300 mb-1.5"
+          >
             รหัสผ่านปัจจุบัน
           </label>
           <input
-            type="password"
+            id="sec-current-password"
+            type={showPasswords ? "text" : "password"}
             required
             value={currentPassword}
             onChange={(e) => setCurrentPassword(e.target.value)}
@@ -79,11 +104,15 @@ export function SecurityTab({ onNotify }: SecurityTabProps) {
         </div>
 
         <div>
-          <label className="block text-xs font-medium text-slate-300 mb-1.5">
+          <label
+            htmlFor="sec-new-password"
+            className="block text-xs font-medium text-slate-300 mb-1.5"
+          >
             รหัสผ่านใหม่ (อย่างน้อย 6 ตัวอักษร)
           </label>
           <input
-            type="password"
+            id="sec-new-password"
+            type={showPasswords ? "text" : "password"}
             required
             value={newPassword}
             onChange={(e) => setNewPassword(e.target.value)}
@@ -92,11 +121,15 @@ export function SecurityTab({ onNotify }: SecurityTabProps) {
         </div>
 
         <div>
-          <label className="block text-xs font-medium text-slate-300 mb-1.5">
+          <label
+            htmlFor="sec-confirm-password"
+            className="block text-xs font-medium text-slate-300 mb-1.5"
+          >
             ยืนยันรหัสผ่านใหม่
           </label>
           <input
-            type="password"
+            id="sec-confirm-password"
+            type={showPasswords ? "text" : "password"}
             required
             value={confirmPassword}
             onChange={(e) => setConfirmPassword(e.target.value)}

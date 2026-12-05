@@ -352,7 +352,7 @@ export function MembersSection({
                       className={`font-mono text-[11px] ${
                         active
                           ? "text-[var(--ink-primary)]"
-                          : "text-[var(--ink-secondary)]/70"
+                          : "text-[#475569]/70"
                       }`}
                     >
                       {tab.count}
@@ -568,7 +568,7 @@ export function MembersSection({
                           <p className="text-xs text-[var(--ink-secondary)] truncate">
                             {member.department}
                           </p>
-                          <p className="text-xs text-[var(--ink-secondary)]/80">
+                          <p className="text-xs text-[#475569]/80">
                             {member.yearAndMajor}
                           </p>
                         </div>
@@ -740,7 +740,7 @@ export function MembersSection({
                         onClick={() =>
                           handleCopy(selectedMember.contacts.line!, "line")
                         }
-                        className="group sm:col-span-2 flex items-center justify-between gap-3 border border-[var(--accent)]/50 bg-[var(--accent)]/10 px-3.5 py-2.5 text-left text-xs sm:text-sm text-[var(--accent)] hover:bg-[var(--accent)] hover:text-[var(--ink-primary)] active:scale-[0.98] transition-[transform,background-color,color] duration-150"
+                        className="group sm:col-span-2 flex items-center justify-between gap-3 border border-[#FFE600]/50 bg-[#FFE600]/10 px-3.5 py-2.5 text-left text-xs sm:text-sm text-[var(--accent)] hover:bg-[var(--accent)] hover:text-[var(--ink-primary)] active:scale-[0.98] transition-[transform,background-color,color] duration-150"
                       >
                         <span className="flex items-center gap-2 min-w-0">
                           <MessageCircle className="h-4 w-4 shrink-0" />

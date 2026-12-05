@@ -295,7 +295,7 @@ export function ServicesTab({
 
       {/* List Column */}
       <div className="lg:col-span-7 space-y-4">
-        <div className="flex items-center justify-between">
+        <div className="flex flex-wrap items-center justify-between gap-2">
           <h2 className="text-lg font-bold text-white">
             รายการเว็บไซต์บริการทั้งหมด ({services.length})
           </h2>
@@ -313,7 +313,11 @@ export function ServicesTab({
             {services.map((srv, idx) => (
               <div
                 key={srv.id}
-                className="flex flex-col sm:flex-row gap-4 border border-white/15 bg-[#0D131F] p-4 items-start sm:items-center justify-between"
+                className={`flex flex-col sm:flex-row gap-4 border p-4 items-start sm:items-center justify-between transition-colors ${
+                  editingId === srv.id
+                    ? "border-[#FFE600] bg-[#111A2B]"
+                    : "border-white/15 bg-[#0D131F]"
+                }`}
               >
                 <div className="flex items-start gap-3.5 min-w-0">
                   <img
@@ -352,7 +356,9 @@ export function ServicesTab({
                       rel="noopener noreferrer"
                       className="inline-flex items-center gap-1 font-mono text-[11px] text-[#FFE600] hover:underline"
                     >
-                      <span className="truncate max-w-[260px]">{srv.url}</span>
+                      <span className="truncate max-w-[200px] sm:max-w-[260px]">
+                        {srv.url}
+                      </span>
                       <ExternalLink className="h-3 w-3 shrink-0" />
                     </a>
                   </div>
@@ -364,7 +370,7 @@ export function ServicesTab({
                     disabled={idx === 0}
                     onClick={() => handleMove(idx, -1)}
                     aria-label="เลื่อนขึ้น"
-                    className="border border-white/20 bg-[#080B11] p-2 text-slate-300 hover:border-[#FFE600] hover:text-[#FFE600] disabled:opacity-30"
+                    className="flex h-9 w-9 items-center justify-center border border-white/20 bg-[#080B11] text-slate-300 hover:border-[#FFE600] hover:text-[#FFE600] disabled:opacity-30"
                   >
                     <ArrowUp className="h-3.5 w-3.5" />
                   </button>
@@ -373,7 +379,7 @@ export function ServicesTab({
                     disabled={idx === services.length - 1}
                     onClick={() => handleMove(idx, 1)}
                     aria-label="เลื่อนลง"
-                    className="border border-white/20 bg-[#080B11] p-2 text-slate-300 hover:border-[#FFE600] hover:text-[#FFE600] disabled:opacity-30"
+                    className="flex h-9 w-9 items-center justify-center border border-white/20 bg-[#080B11] text-slate-300 hover:border-[#FFE600] hover:text-[#FFE600] disabled:opacity-30"
                   >
                     <ArrowDown className="h-3.5 w-3.5" />
                   </button>
@@ -381,7 +387,7 @@ export function ServicesTab({
                     type="button"
                     onClick={() => startEdit(srv)}
                     aria-label="แก้ไข"
-                    className="border border-[#FFE600]/40 bg-[#FFE600]/10 p-2 text-[#FFE600] hover:bg-[#FFE600] hover:text-[#080B11]"
+                    className="flex h-9 w-9 items-center justify-center border border-[#FFE600]/40 bg-[#FFE600]/10 text-[#FFE600] hover:bg-[#FFE600] hover:text-[#080B11]"
                   >
                     <Pencil className="h-3.5 w-3.5" />
                   </button>
@@ -389,7 +395,7 @@ export function ServicesTab({
                     type="button"
                     onClick={() => handleDelete(srv.id, srv.title)}
                     aria-label="ลบ"
-                    className="border border-rose-400/35 bg-rose-500/10 p-2 text-rose-200 hover:bg-rose-500/20"
+                    className="flex h-9 w-9 items-center justify-center border border-rose-400/35 bg-rose-500/10 text-rose-200 hover:bg-rose-500/20"
                   >
                     <Trash2 className="h-3.5 w-3.5" />
                   </button>

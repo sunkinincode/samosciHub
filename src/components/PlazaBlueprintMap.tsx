@@ -137,6 +137,8 @@ export function PlazaBlueprintMap({
         <img
           src="/assets/plaza-blueprint.png"
           alt="แบบสถาปัตยกรรมลานคณะวิทยาศาสตร์ มหาวิทยาลัยสงขลานครินทร์"
+          loading="lazy"
+          decoding="async"
           className="h-full w-full object-contain mix-blend-screen opacity-90 select-none pointer-events-none"
         />
 
@@ -146,7 +148,7 @@ export function PlazaBlueprintMap({
           className="pointer-events-none absolute inset-0 overflow-hidden"
         >
           <div className="h-full w-full animate-blueprint-scan">
-            <div className="h-12 w-full border-t border-[var(--accent)]/70 bg-gradient-to-b from-[var(--accent)]/15 to-transparent" />
+            <div className="h-12 w-full border-t border-[#FFE600]/70 bg-gradient-to-b from-[#FFE600]/15 to-transparent" />
           </div>
         </div>
 
@@ -154,12 +156,12 @@ export function PlazaBlueprintMap({
         <span
           aria-hidden="true"
           style={{ top: `${activeLandmark.y}%` }}
-          className="pointer-events-none absolute inset-x-0 h-[1px] bg-[var(--accent)]/30 transition-all duration-300"
+          className="pointer-events-none absolute inset-x-0 h-[1px] bg-[#FFE600]/30 transition-[top] duration-300"
         />
         <span
           aria-hidden="true"
           style={{ left: `${activeLandmark.x}%` }}
-          className="pointer-events-none absolute inset-y-0 w-[1px] bg-[var(--accent)]/30 transition-all duration-300"
+          className="pointer-events-none absolute inset-y-0 w-[1px] bg-[#FFE600]/30 transition-[left] duration-300"
         />
 
         {/* Interactive Hotspot Pins */}

@@ -6,6 +6,8 @@ import { useSearchParams } from "next/navigation";
 import {
   ArrowLeft,
   CheckCircle2,
+  Eye,
+  EyeOff,
   Globe,
   KeyRound,
   LayoutDashboard,
@@ -31,6 +33,7 @@ function AdminConsoleInner() {
   const [checkingAuth, setCheckingAuth] = useState(true);
   const [authenticated, setAuthenticated] = useState(false);
   const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
   const [loginError, setLoginError] = useState<string | null>(null);
   const [loggingIn, setLoggingIn] = useState(false);
 
@@ -120,6 +123,7 @@ function AdminConsoleInner() {
       }
       setAuthenticated(true);
       setPassword("");
+      setShowPassword(false);
       await loadHubData();
     } catch {
       setLoginError("ไม่สามารถเชื่อมต่อเซิร์ฟเวอร์ได้");
@@ -160,8 +164,8 @@ function AdminConsoleInner() {
 
   if (!authenticated) {
     return (
-      <div className="min-h-screen bg-[#080B11] flex items-center justify-center p-4">
-        <div className="w-full max-w-md border border-white/15 bg-[#0D131F] p-7 sm:p-8 shadow-[0_24px_80px_rgba(0,0,0,0.75)] space-y-6">
+      <div className="min-h-screen bg-[#080B11] bg-architectural-grid-dark flex items-center justify-center p-4">
+        <div className="w-full max-w-md border border-white/15 border-t-2 border-t-[#FFE600] bg-[#0D131F] p-7 sm:p-8 shadow-[0_24px_80px_rgba(0,0,0,0.75)] space-y-6">
           <div className="flex items-center justify-between border-b border-white/10 pb-4">
             <img
               src="/assets/logo-text-white.svg"
@@ -195,15 +199,29 @@ function AdminConsoleInner() {
               >
                 รหัสผ่านผู้ดูแลระบบ
               </label>
-              <input
-                id="admin-password"
-                type="password"
-                required
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                placeholder="กรอกรหัสผ่านแอดมิน..."
-                className="w-full border border-white/20 bg-[#080B11] px-4 py-3 text-sm text-white placeholder:text-slate-500 focus:border-[#FFE600] focus:outline-none"
-              />
+              <div className="relative">
+                <input
+                  id="admin-password"
+                  type={showPassword ? "text" : "password"}
+                  required
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  placeholder="กรอกรหัสผ่านแอดมิน..."
+                  className="w-full border border-white/20 bg-[#080B11] pl-4 pr-11 py-3 text-sm text-white placeholder:text-slate-500 focus:border-[#FFE600] focus:outline-none"
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword((prev) => !prev)}
+                  aria-label={showPassword ? "ซ่อนรหัสผ่าน" : "แสดงรหัสผ่าน"}
+                  className="absolute right-2 top-1/2 -translate-y-1/2 flex h-8 w-8 items-center justify-center text-slate-400 hover:text-[#FFE600] transition-colors"
+                >
+                  {showPassword ? (
+                    <EyeOff className="h-4 w-4" />
+                  ) : (
+                    <Eye className="h-4 w-4" />
+                  )}
+                </button>
+              </div>
             </div>
 
             {loginError && (
@@ -226,34 +244,43 @@ function AdminConsoleInner() {
     );
   }
 
+  const activeServicesCount =
+    hubData?.services.filter((s) => s.status === "active").length ?? 0;
+  const committeeCount =
+    hubData?.members.filter((m) => m.group !== "subcommittee").length ?? 0;
+  const subcommitteeCount =
+    hubData?.members.filter((m) => m.group === "subcommittee").length ?? 0;
+
   return (
-    <div className="min-h-screen bg-[#080B11] text-slate-50 flex flex-col">
+    <div className="min-h-screen bg-[#080B11] bg-architectural-grid-dark text-slate-50 flex flex-col">
       {/* Admin Topbar */}
-      <header className="sticky top-0 z-40 border-b border-white/15 bg-[#080B11]/95 backdrop-blur-md">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
-          <div className="flex items-center gap-3">
-            <LayoutDashboard className="h-5 w-5 text-[#FFE600]" />
-            <h1 className="font-display font-bold text-white text-sm sm:text-base">
+      <header className="sticky top-0 z-40 border-b border-white/15 bg-[#080B11]/[0.97] backdrop-blur-md">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
+          <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
+            <LayoutDashboard className="h-5 w-5 shrink-0 text-[#FFE600]" />
+            <h1 className="font-display font-bold text-white text-sm sm:text-base truncate">
               SAMO SCI PSU · ระบบจัดการหลังบ้าน
             </h1>
           </div>
 
-          <div className="flex items-center gap-2.5">
+          <div className="flex items-center gap-2 shrink-0">
             <Link
               href="/"
-              className="inline-flex items-center gap-1.5 border border-white/20 bg-[#0D131F] px-3.5 py-2 font-mono text-xs font-medium text-slate-200 hover:border-[#FFE600] hover:text-[#FFE600] transition-colors"
+              className="inline-flex min-h-[40px] items-center gap-1.5 border border-white/20 bg-[#0D131F] px-3 sm:px-3.5 py-2 font-mono text-xs font-medium text-slate-200 hover:border-[#FFE600] hover:text-[#FFE600] transition-colors"
             >
-              <ArrowLeft className="h-3.5 w-3.5" />
-              <span>ดูหน้าเว็บไซต์จริง</span>
+              <ArrowLeft className="h-3.5 w-3.5 shrink-0" />
+              <span className="hidden sm:inline">ดูหน้าเว็บไซต์จริง</span>
+              <span className="sm:hidden">หน้าเว็บ</span>
             </Link>
 
             <button
               type="button"
               onClick={handleLogout}
-              className="inline-flex items-center gap-1.5 border border-rose-400/35 bg-rose-500/10 px-3.5 py-2 font-mono text-xs font-medium text-rose-200 hover:bg-rose-500/20 transition-colors"
+              className="inline-flex min-h-[40px] items-center gap-1.5 border border-rose-400/35 bg-rose-500/10 px-3 sm:px-3.5 py-2 font-mono text-xs font-medium text-rose-200 hover:bg-rose-500/20 transition-colors"
             >
-              <LogOut className="h-3.5 w-3.5" />
-              <span>ออกจากระบบ</span>
+              <LogOut className="h-3.5 w-3.5 shrink-0" />
+              <span className="hidden sm:inline">ออกจากระบบ</span>
+              <span className="sm:hidden">ออก</span>
             </button>
           </div>
         </div>
@@ -284,59 +311,150 @@ function AdminConsoleInner() {
       )}
 
       {/* Main Container */}
-      <main className="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8 py-8 flex-1 space-y-8">
-        {/* Tabs */}
-        <div className="flex flex-wrap gap-2 border-b border-white/15 pb-4">
+      <main className="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8 py-6 sm:py-8 flex-1 space-y-6 sm:space-y-8">
+        {/* Overview KPI Telemetry Strip */}
+        {hubData && (
+          <section
+            aria-label="ภาพรวมข้อมูลระบบ"
+            className="grid grid-cols-2 lg:grid-cols-4 border border-white/15 bg-[#0D131F] divide-x divide-y lg:divide-y-0 divide-white/15"
+          >
+            <div className="p-4 sm:p-5">
+              <p className="font-display text-xs text-slate-400">
+                บริการที่เปิดใช้งาน
+              </p>
+              <p className="mt-1.5 font-mono text-xl sm:text-2xl font-bold text-[#FFE600] tabular-nums">
+                {activeServicesCount} / {hubData.services.length}
+              </p>
+            </div>
+            <div className="p-4 sm:p-5">
+              <p className="font-display text-xs text-slate-400">
+                กรรมการสโมสรฯ
+              </p>
+              <p className="mt-1.5 font-mono text-xl sm:text-2xl font-bold text-white tabular-nums">
+                {committeeCount}
+              </p>
+            </div>
+            <div className="p-4 sm:p-5">
+              <p className="font-display text-xs text-slate-400">
+                อนุกรรมการ
+              </p>
+              <p className="mt-1.5 font-mono text-xl sm:text-2xl font-bold text-white tabular-nums">
+                {subcommitteeCount}
+              </p>
+            </div>
+            <div className="p-4 sm:p-5">
+              <p className="font-display text-xs text-slate-400">
+                รุ่น LINE ที่ตั้งค่า
+              </p>
+              <p className="mt-1.5 font-mono text-xl sm:text-2xl font-bold text-white tabular-nums">
+                {hubData.siteConfig.lineBatches.length}
+              </p>
+            </div>
+          </section>
+        )}
+
+        {/* Architectural Underline Tab Bar */}
+        <div
+          role="tablist"
+          aria-label="หมวดหมู่การจัดการระบบหลังบ้าน"
+          className="flex items-center gap-6 overflow-x-auto no-scrollbar border-b border-white/15"
+        >
           <button
             type="button"
+            role="tab"
+            aria-selected={activeTab === "services"}
             onClick={() => setActiveTab("services")}
-            className={`inline-flex items-center gap-2 px-4 py-2.5 text-sm font-medium border transition-colors ${
+            className={`relative shrink-0 inline-flex items-center gap-2 pb-3 pt-1 font-display text-sm whitespace-nowrap transition-colors ${
               activeTab === "services"
-                ? "border-[#FFE600] bg-[#FFE600] text-[#080B11] font-bold"
-                : "border-white/15 bg-[#0D131F] text-slate-300 hover:border-white/40 hover:text-white"
+                ? "font-semibold text-white"
+                : "font-medium text-slate-400 hover:text-slate-200"
             }`}
           >
             <Globe className="h-4 w-4" />
-            <span>เว็บไซต์บริการ ({hubData?.services.length ?? 0})</span>
+            <span>เว็บไซต์บริการ</span>
+            <span
+              className={`font-mono text-xs tabular-nums ${
+                activeTab === "services" ? "text-[#FFE600]" : "text-slate-500"
+              }`}
+            >
+              {hubData?.services.length ?? 0}
+            </span>
+            {activeTab === "services" && (
+              <span
+                aria-hidden="true"
+                className="absolute inset-x-0 bottom-0 h-[2px] bg-[#FFE600]"
+              />
+            )}
           </button>
 
           <button
             type="button"
+            role="tab"
+            aria-selected={activeTab === "members"}
             onClick={() => setActiveTab("members")}
-            className={`inline-flex items-center gap-2 px-4 py-2.5 text-sm font-medium border transition-colors ${
+            className={`relative shrink-0 inline-flex items-center gap-2 pb-3 pt-1 font-display text-sm whitespace-nowrap transition-colors ${
               activeTab === "members"
-                ? "border-[#FFE600] bg-[#FFE600] text-[#080B11] font-bold"
-                : "border-white/15 bg-[#0D131F] text-slate-300 hover:border-white/40 hover:text-white"
+                ? "font-semibold text-white"
+                : "font-medium text-slate-400 hover:text-slate-200"
             }`}
           >
             <Users className="h-4 w-4" />
-            <span>ทำเนียบสโมสรฯ ({hubData?.members.length ?? 0})</span>
+            <span>ทำเนียบสโมสรฯ</span>
+            <span
+              className={`font-mono text-xs tabular-nums ${
+                activeTab === "members" ? "text-[#FFE600]" : "text-slate-500"
+              }`}
+            >
+              {hubData?.members.length ?? 0}
+            </span>
+            {activeTab === "members" && (
+              <span
+                aria-hidden="true"
+                className="absolute inset-x-0 bottom-0 h-[2px] bg-[#FFE600]"
+              />
+            )}
           </button>
 
           <button
             type="button"
+            role="tab"
+            aria-selected={activeTab === "config"}
             onClick={() => setActiveTab("config")}
-            className={`inline-flex items-center gap-2 px-4 py-2.5 text-sm font-medium border transition-colors ${
+            className={`relative shrink-0 inline-flex items-center gap-2 pb-3 pt-1 font-display text-sm whitespace-nowrap transition-colors ${
               activeTab === "config"
-                ? "border-[#FFE600] bg-[#FFE600] text-[#080B11] font-bold"
-                : "border-white/15 bg-[#0D131F] text-slate-300 hover:border-white/40 hover:text-white"
+                ? "font-semibold text-white"
+                : "font-medium text-slate-400 hover:text-slate-200"
             }`}
           >
             <Settings className="h-4 w-4" />
             <span>เนื้อหา &amp; ช่องทางติดต่อ</span>
+            {activeTab === "config" && (
+              <span
+                aria-hidden="true"
+                className="absolute inset-x-0 bottom-0 h-[2px] bg-[#FFE600]"
+              />
+            )}
           </button>
 
           <button
             type="button"
+            role="tab"
+            aria-selected={activeTab === "security"}
             onClick={() => setActiveTab("security")}
-            className={`inline-flex items-center gap-2 px-4 py-2.5 text-sm font-medium border transition-colors ${
+            className={`relative shrink-0 inline-flex items-center gap-2 pb-3 pt-1 font-display text-sm whitespace-nowrap transition-colors ${
               activeTab === "security"
-                ? "border-[#FFE600] bg-[#FFE600] text-[#080B11] font-bold"
-                : "border-white/15 bg-[#0D131F] text-slate-300 hover:border-white/40 hover:text-white"
+                ? "font-semibold text-white"
+                : "font-medium text-slate-400 hover:text-slate-200"
             }`}
           >
             <KeyRound className="h-4 w-4" />
             <span>รหัสผ่านแอดมิน</span>
+            {activeTab === "security" && (
+              <span
+                aria-hidden="true"
+                className="absolute inset-x-0 bottom-0 h-[2px] bg-[#FFE600]"
+              />
+            )}
           </button>
         </div>
 

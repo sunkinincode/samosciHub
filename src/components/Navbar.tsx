@@ -41,9 +41,7 @@ export function Navbar({
 
   const clampedProgress = Math.max(0, Math.min(100, scrollProgress));
   const isDarkSection =
-    activeSectionId === "about" ||
-    activeSectionId === "services" ||
-    activeSectionId === "contact";
+    activeSectionId === "about" || activeSectionId === "services";
 
   const handleNavClick = (
     e: React.MouseEvent<HTMLAnchorElement>,

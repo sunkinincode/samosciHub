@@ -62,40 +62,46 @@ export function ContactSection({ config }: ContactSectionProps) {
       className="w-full bg-[var(--bg-ink)] text-[var(--ink-on-dark)] pt-20 sm:pt-24 pb-10 sm:pb-12 border-t border-[var(--border-dark)]"
     >
       <div className="mx-auto max-w-[1280px] w-full px-5 sm:px-8 lg:px-12 space-y-10">
-        <ScrollReveal className="max-w-2xl space-y-2.5 border-b border-[var(--border-dark)] pb-6">
-          <h2 className="font-display text-3xl sm:text-4xl lg:text-[2.75rem] font-bold tracking-[-0.025em] text-white">
-            ช่องทางติดต่อสโมสรนักศึกษา
-          </h2>
-          <p className="text-sm sm:text-base text-[var(--ink-on-dark-muted)]">
-            เลือกติดต่อผ่านช่องทางที่สะดวก เรียงลำดับตามความเร็วในการตอบกลับ
-            เพื่อการประสานงานและช่วยเหลือที่รวดเร็วที่สุด
-          </p>
+        {/* Full-Width Header Divider */}
+        <ScrollReveal className="w-full border-b border-[var(--border-dark)] pb-6">
+          <div className="max-w-2xl space-y-2.5">
+            <h2 className="font-display text-3xl sm:text-4xl lg:text-[2.75rem] font-bold tracking-[-0.025em] text-white">
+              ช่องทางติดต่อสโมสรนักศึกษา
+            </h2>
+            <p className="text-sm sm:text-base text-[var(--ink-on-dark-muted)]">
+              เลือกติดต่อผ่านช่องทางที่สะดวก เรียงลำดับตามความเร็วในการตอบกลับ
+              เพื่อการประสานงานและช่วยเหลือที่รวดเร็วที่สุด
+            </p>
+          </div>
         </ScrollReveal>
 
-        {/* Contrast Split Grid: Solid Signal Yellow LINE Block vs Dark IG/FB Tiles */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 border border-[var(--border-dark)] select-text">
-          {/* 1. LINE : SCI PSU XX (Solid #FFE600 Yellow Block) */}
-          <div className="lg:col-span-7 flex flex-col justify-between bg-[var(--accent)] text-[var(--ink-primary)] p-6 sm:p-8 border-b lg:border-b-0 lg:border-r border-black/15">
+        {/* Balanced 6:6 Unified Dark Editorial Grid */}
+        <div className="grid grid-cols-1 lg:grid-cols-2 border border-[var(--border-dark)] bg-[var(--bg-surface)] divide-y lg:divide-y-0 lg:divide-x divide-[var(--border-dark)] select-text">
+          {/* 1. LINE : SCI PSU XX */}
+          <div className="relative flex flex-col justify-between p-6 sm:p-8 border-t-2 border-t-[var(--accent)]">
             <div className="space-y-5">
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div className="flex items-center gap-3">
-                  <div className="flex h-10 w-10 items-center justify-center bg-[var(--bg-ink)] text-[var(--accent)]">
+                  <div className="flex h-10 w-10 shrink-0 items-center justify-center bg-[var(--accent)] text-[var(--ink-primary)]">
                     <MessageCircle className="h-5 w-5" />
                   </div>
-                  <h3 className="font-display text-xl sm:text-2xl font-bold text-[var(--ink-primary)]">
+                  <h3 className="font-display text-xl sm:text-2xl font-bold text-white">
                     LINE : {config.lineTitle}
                   </h3>
                 </div>
 
-                <span className="inline-flex items-center gap-1.5 bg-[var(--bg-ink)] px-3 py-1 font-display text-xs font-semibold text-[var(--accent)]">
+                <span className="inline-flex items-center gap-1.5 bg-[var(--accent)] px-3 py-1 font-display text-xs font-semibold text-[var(--ink-primary)]">
                   <Zap className="h-3.5 w-3.5" />
                   <span>{config.lineResponseTime}</span>
                 </span>
               </div>
 
-              <p className="text-xs sm:text-sm font-medium text-[var(--ink-primary)]/85 border-l-2 border-[var(--ink-primary)] pl-3">
+              <p className="text-xs sm:text-sm text-slate-300 border-l-2 border-[var(--accent)] pl-3">
                 {config.lineSubtitle} (เช่น รุ่น 59 ให้ใช้{" "}
-                <code className="font-mono font-bold underline">SCI PSU 59</code>)
+                <code className="font-mono font-semibold text-[var(--accent)]">
+                  SCI PSU 59
+                </code>
+                )
               </p>
 
               {/* Batch Selector */}
@@ -103,7 +109,7 @@ export function ContactSection({ config }: ContactSectionProps) {
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <label
                     htmlFor="custom-batch-xx"
-                    className="font-display text-xs sm:text-sm font-semibold text-[var(--ink-primary)]"
+                    className="font-display text-xs sm:text-sm font-medium text-slate-200"
                   >
                     เลือกรุ่นวิทยาศาสตร์ที่เข้าเรียน (XX)
                   </label>
@@ -113,7 +119,7 @@ export function ContactSection({ config }: ContactSectionProps) {
                     value={customBatchXX}
                     onChange={(e) => setCustomBatchXX(e.target.value)}
                     placeholder="พิมพ์เลขรุ่น XX..."
-                    className="w-36 border border-black/30 bg-[var(--bg-card)] px-2.5 py-1.5 text-xs font-medium text-[var(--ink-primary)] placeholder:text-slate-500 focus:border-[var(--ink-primary)] focus:outline-none"
+                    className="w-36 border border-[var(--border-dark)] bg-[var(--bg-ink)] px-3 py-1.5 text-xs font-medium text-white placeholder:text-slate-500 focus:border-[var(--accent)] focus:outline-none transition-colors duration-150"
                   />
                 </div>
 
@@ -129,10 +135,10 @@ export function ContactSection({ config }: ContactSectionProps) {
                           setCustomBatchXX("");
                           setSelectedBatchId(batch.id);
                         }}
-                        className={`px-3 py-1.5 font-mono text-xs font-semibold border active:scale-[0.97] transition-[transform,background-color,color] duration-150 ${
+                        className={`px-3 py-1.5 font-mono text-xs font-semibold border active:scale-[0.97] transition-[transform,background-color,color,border-color] duration-150 ${
                           active
-                            ? "border-[var(--ink-primary)] bg-[var(--bg-ink)] text-[var(--accent)]"
-                            : "border-black/25 bg-black/[0.06] text-[var(--ink-primary)] hover:bg-black/15"
+                            ? "border-[var(--accent)] bg-[var(--accent)] text-[var(--ink-primary)]"
+                            : "border-[var(--border-dark)] bg-[var(--bg-ink)] text-slate-200 hover:border-white/40 hover:text-white"
                         }`}
                       >
                         {batch.title}
@@ -142,52 +148,46 @@ export function ContactSection({ config }: ContactSectionProps) {
                 </div>
               </div>
 
-              {/* Flat Hairline-Separated Selected LINE ID (No nested card) */}
-              <div className="border-t border-b border-black/20 py-3.5">
+              {/* Selected LINE ID Summary */}
+              <div className="border-t border-[var(--border-dark)] pt-4">
                 <div
                   key={effectiveLineLabel}
                   className="space-y-1 animate-batch-swap"
                 >
-                  <div className="flex items-center justify-between gap-3">
-                    <span className="font-mono text-base font-bold text-[var(--ink-primary)]">
-                      {effectiveLineLabel}
-                    </span>
-                    <button
-                      type="button"
-                      onClick={() => copyText(effectiveLineLabel, "line-batch")}
-                      className="inline-flex items-center gap-1.5 border border-black/25 bg-black/[0.07] px-3 py-1 font-display text-xs font-semibold text-[var(--ink-primary)] hover:bg-[var(--bg-ink)] hover:text-[var(--accent)] active:scale-[0.97] transition-[transform,background-color,color] duration-150"
-                    >
-                      {copiedId === "line-batch" ? (
-                        <>
-                          <Check className="h-3.5 w-3.5 animate-copy-pop" />
-                          <span>คัดลอกแล้ว</span>
-                        </>
-                      ) : (
-                        <>
-                          <Copy className="h-3.5 w-3.5" />
-                          <span>คัดลอกชื่อไลน์</span>
-                        </>
-                      )}
-                    </button>
-                  </div>
-                  <p className="text-xs sm:text-sm text-[var(--ink-primary)]/80">
+                  <p className="font-mono text-base font-bold text-[var(--accent)]">
+                    {effectiveLineLabel}
+                  </p>
+                  <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">
                     {effectiveLineDescription}
                   </p>
                 </div>
               </div>
             </div>
 
-            <div className="mt-6 flex flex-wrap items-center justify-between gap-3">
-              <div className="flex items-center gap-1.5 font-display text-xs font-semibold text-[var(--ink-primary)]">
-                <Clock className="h-4 w-4 shrink-0" />
-                <span>{config.lineResponseTime}</span>
-              </div>
+            <div className="mt-6 pt-5 border-t border-[var(--border-dark)] flex flex-wrap items-center justify-end gap-2.5">
+              <button
+                type="button"
+                onClick={() => copyText(effectiveLineLabel, "line-batch")}
+                className="inline-flex h-10 items-center gap-1.5 border border-[var(--border-dark)] bg-[var(--bg-ink)] px-3.5 font-display text-xs font-medium text-slate-200 hover:border-[var(--accent)] hover:text-[var(--accent)] active:scale-[0.97] transition-[transform,border-color,color] duration-150"
+              >
+                {copiedId === "line-batch" ? (
+                  <>
+                    <Check className="h-3.5 w-3.5 text-[var(--accent)] animate-copy-pop" />
+                    <span>คัดลอกแล้ว</span>
+                  </>
+                ) : (
+                  <>
+                    <Copy className="h-3.5 w-3.5" />
+                    <span>คัดลอกชื่อไลน์</span>
+                  </>
+                )}
+              </button>
 
               <a
                 href={effectiveLineUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="group inline-flex w-full sm:w-auto shrink-0 items-center justify-center gap-2 bg-[var(--bg-ink)] px-5 py-2.5 font-display text-sm font-semibold text-[var(--accent)] hover:bg-black active:scale-[0.98] transition-[transform,background-color] duration-150"
+                className="group inline-flex h-10 flex-1 sm:flex-none items-center justify-center gap-2 bg-[var(--accent)] px-5 font-display text-xs sm:text-sm font-semibold text-[var(--ink-primary)] hover:bg-white active:scale-[0.98] transition-[transform,background-color] duration-150"
               >
                 <span>ติดต่อทาง LINE</span>
                 <ArrowUpRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
@@ -196,9 +196,9 @@ export function ContactSection({ config }: ContactSectionProps) {
           </div>
 
           {/* Right Column: Instagram & Facebook */}
-          <div className="lg:col-span-5 grid grid-cols-1 divide-y divide-[var(--border-dark)] bg-[var(--bg-surface)]">
+          <div className="grid grid-cols-1 divide-y divide-[var(--border-dark)]">
             {/* 2. Instagram : samosci.psu_official */}
-            <div className="flex flex-col justify-between p-6 sm:p-7 hover:bg-[#111A2B] transition-colors duration-200">
+            <div className="flex flex-col justify-between p-6 sm:p-8 hover:bg-[#111A2B] transition-colors duration-200">
               <div className="space-y-3">
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   <div className="flex items-center gap-3 min-w-0">
@@ -221,49 +221,40 @@ export function ContactSection({ config }: ContactSectionProps) {
                   </span>
                 </div>
 
-                <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">
+                <p className="text-sm text-slate-300 leading-relaxed">
                   ติดตามข่าวสาร ภาพบรรยากาศกิจกรรม รีแคปโครงการ และทักข้อความ DM
                   สอบถามข้อมูลทั่วไปได้ตลอดเวลา
                 </p>
               </div>
 
-              <div className="mt-5 pt-4 border-t border-[var(--border-dark)] flex flex-wrap items-center justify-between gap-3">
-                <span className="text-xs text-slate-400">
-                  ระยะเวลาตอบกลับ{" "}
-                  <strong className="font-medium text-white">
-                    {config.igResponseTime}
-                  </strong>
-                </span>
+              <div className="mt-6 pt-5 border-t border-[var(--border-dark)] flex items-center justify-end gap-2.5">
+                <button
+                  type="button"
+                  onClick={() => copyText(config.igHandle, "ig-handle")}
+                  aria-label="คัดลอกชื่อ Instagram"
+                  className="inline-flex h-10 w-10 shrink-0 items-center justify-center border border-[var(--border-dark)] bg-[var(--bg-ink)] text-slate-300 hover:border-[var(--accent)] hover:text-[var(--accent)] active:scale-[0.95] transition-[transform,border-color,color] duration-150"
+                >
+                  {copiedId === "ig-handle" ? (
+                    <Check className="h-4 w-4 text-[var(--accent)] animate-copy-pop" />
+                  ) : (
+                    <Copy className="h-4 w-4" />
+                  )}
+                </button>
 
-                <div className="flex items-center gap-2 ml-auto">
-                  <button
-                    type="button"
-                    onClick={() => copyText(config.igHandle, "ig-handle")}
-                    aria-label="คัดลอกชื่อ Instagram"
-                    className="inline-flex h-9 w-9 shrink-0 items-center justify-center border border-[var(--border-dark)] bg-[var(--bg-ink)] text-slate-300 hover:border-[var(--accent)] hover:text-[var(--accent)] active:scale-[0.95] transition-[transform,border-color,color] duration-150"
-                  >
-                    {copiedId === "ig-handle" ? (
-                      <Check className="h-4 w-4 text-[var(--accent)] animate-copy-pop" />
-                    ) : (
-                      <Copy className="h-4 w-4" />
-                    )}
-                  </button>
-
-                  <a
-                    href={config.igUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="group inline-flex items-center justify-center gap-2 bg-[var(--accent)] px-3.5 py-2 font-display text-xs font-semibold text-[var(--ink-primary)] hover:bg-white active:scale-[0.98] transition-[transform,background-color] duration-150"
-                  >
-                    <span>เปิด Instagram</span>
-                    <ArrowUpRight className="h-3.5 w-3.5 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-                  </a>
-                </div>
+                <a
+                  href={config.igUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="group inline-flex h-10 items-center justify-center gap-2 bg-[var(--accent)] px-4 font-display text-xs font-semibold text-[var(--ink-primary)] hover:bg-white active:scale-[0.98] transition-[transform,background-color] duration-150"
+                >
+                  <span>เปิด Instagram</span>
+                  <ArrowUpRight className="h-3.5 w-3.5 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                </a>
               </div>
             </div>
 
             {/* 3. Facebook : SCIstudentPSU */}
-            <div className="flex flex-col justify-between p-6 sm:p-7 hover:bg-[#111A2B] transition-colors duration-200">
+            <div className="flex flex-col justify-between p-6 sm:p-8 hover:bg-[#111A2B] transition-colors duration-200">
               <div className="space-y-3">
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   <div className="flex items-center gap-3 min-w-0">
@@ -286,44 +277,35 @@ export function ContactSection({ config }: ContactSectionProps) {
                   </span>
                 </div>
 
-                <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">
+                <p className="text-sm text-slate-300 leading-relaxed">
                   ประกาศอย่างเป็นทางการ กำหนดการโครงการ เอกสารประชาสัมพันธ์
                   และติดต่อประสานงานผ่าน Inbox เพจ
                 </p>
               </div>
 
-              <div className="mt-5 pt-4 border-t border-[var(--border-dark)] flex flex-wrap items-center justify-between gap-3">
-                <span className="text-xs text-slate-400">
-                  ระยะเวลาตอบกลับ{" "}
-                  <strong className="font-medium text-white">
-                    {config.fbResponseTime}
-                  </strong>
-                </span>
+              <div className="mt-6 pt-5 border-t border-[var(--border-dark)] flex items-center justify-end gap-2.5">
+                <button
+                  type="button"
+                  onClick={() => copyText(config.fbName, "fb-name")}
+                  aria-label="คัดลอกชื่อ Facebook"
+                  className="inline-flex h-10 w-10 shrink-0 items-center justify-center border border-[var(--border-dark)] bg-[var(--bg-ink)] text-slate-300 hover:border-[var(--accent)] hover:text-[var(--accent)] active:scale-[0.95] transition-[transform,border-color,color] duration-150"
+                >
+                  {copiedId === "fb-name" ? (
+                    <Check className="h-4 w-4 text-[var(--accent)] animate-copy-pop" />
+                  ) : (
+                    <Copy className="h-4 w-4" />
+                  )}
+                </button>
 
-                <div className="flex items-center gap-2 ml-auto">
-                  <button
-                    type="button"
-                    onClick={() => copyText(config.fbName, "fb-name")}
-                    aria-label="คัดลอกชื่อ Facebook"
-                    className="inline-flex h-9 w-9 shrink-0 items-center justify-center border border-[var(--border-dark)] bg-[var(--bg-ink)] text-slate-300 hover:border-[var(--accent)] hover:text-[var(--accent)] active:scale-[0.95] transition-[transform,border-color,color] duration-150"
-                  >
-                    {copiedId === "fb-name" ? (
-                      <Check className="h-4 w-4 text-[var(--accent)] animate-copy-pop" />
-                    ) : (
-                      <Copy className="h-4 w-4" />
-                    )}
-                  </button>
-
-                  <a
-                    href={config.fbUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="group inline-flex items-center justify-center gap-2 bg-[var(--accent)] px-3.5 py-2 font-display text-xs font-semibold text-[var(--ink-primary)] hover:bg-white active:scale-[0.98] transition-[transform,background-color] duration-150"
-                  >
-                    <span>เปิด Facebook</span>
-                    <ArrowUpRight className="h-3.5 w-3.5 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-                  </a>
-                </div>
+                <a
+                  href={config.fbUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="group inline-flex h-10 items-center justify-center gap-2 bg-[var(--accent)] px-4 font-display text-xs font-semibold text-[var(--ink-primary)] hover:bg-white active:scale-[0.98] transition-[transform,background-color] duration-150"
+                >
+                  <span>เปิด Facebook</span>
+                  <ArrowUpRight className="h-3.5 w-3.5 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                </a>
               </div>
             </div>
           </div>

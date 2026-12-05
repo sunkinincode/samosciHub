@@ -120,8 +120,6 @@ export function Navbar({
 
   const clampedProgress = Math.max(0, Math.min(100, scrollProgress));
   const isScrolled = clampedProgress > 1;
-  const isDarkSection =
-    activeSectionId === "about" || activeSectionId === "services";
 
   const getChapterAtPct = useCallback(
     (pct: number): ChapterTick => {
@@ -231,14 +229,8 @@ export function Navbar({
 
   return (
     <header
-      className={`fixed top-0 inset-x-0 z-40 border-b backdrop-blur-md transition-[background-color,border-color,color,box-shadow] duration-300 ${
-        isDarkSection
-          ? `border-white/15 bg-[#080B11]/[0.96] text-[var(--ink-on-dark)] ${
-              isScrolled ? "shadow-[0_8px_28px_rgba(0,0,0,0.4)]" : ""
-            }`
-          : `border-[#080B11]/12 bg-[#F4F4F0]/[0.96] text-[var(--ink-primary)] ${
-              isScrolled ? "shadow-[0_4px_20px_rgba(8,11,17,0.06)]" : ""
-            }`
+      className={`fixed top-0 inset-x-0 z-40 border-b border-white/15 bg-[#080B11]/[0.97] text-[var(--ink-on-dark)] backdrop-blur-md transition-shadow duration-200 ${
+        isScrolled ? "shadow-[0_8px_28px_rgba(0,0,0,0.4)]" : ""
       }`}
     >
       <div className="mx-auto max-w-[1280px] px-5 sm:px-8 lg:px-12">
@@ -250,11 +242,7 @@ export function Navbar({
             className="flex items-center shrink-0 hover:opacity-80 transition-opacity duration-150"
           >
             <img
-              src={
-                isDarkSection
-                  ? "/assets/logo-text-white.svg"
-                  : "/assets/logo-text.svg"
-              }
+              src="/assets/logo-text-white.svg"
               alt="สโมสรนักศึกษาคณะวิทยาศาสตร์ ม.อ."
               className="h-9 sm:h-10 w-auto object-contain"
             />
@@ -275,23 +263,15 @@ export function Navbar({
                     aria-current={isActive ? "page" : undefined}
                     onClick={(e) => handleNavClick(e, item.href)}
                     className={`group relative py-2 font-display text-sm transition-colors duration-150 ${
-                      isDarkSection
-                        ? isActive
-                          ? "font-semibold text-[var(--accent)]"
-                          : "font-medium text-slate-300 hover:text-white"
-                        : isActive
-                          ? "font-semibold text-[var(--ink-primary)]"
-                          : "font-medium text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]"
+                      isActive
+                        ? "font-semibold text-[var(--accent)]"
+                        : "font-medium text-slate-300 hover:text-white"
                     }`}
                   >
                     <span>{item.label}</span>
                     <span
                       aria-hidden="true"
-                      className={`pointer-events-none absolute inset-x-0 bottom-0 h-[2px] origin-left transition-transform duration-200 ease-out ${
-                        isDarkSection
-                          ? "bg-[var(--accent)]"
-                          : "bg-[var(--ink-primary)]"
-                      } ${
+                      className={`pointer-events-none absolute inset-x-0 bottom-0 h-[2px] origin-left bg-[var(--accent)] transition-transform duration-200 ease-out ${
                         isActive
                           ? "scale-x-100"
                           : "scale-x-0 group-hover:scale-x-100"
@@ -308,11 +288,7 @@ export function Navbar({
               aria-label={mobileOpen ? "ปิดเมนู" : "เปิดเมนู"}
               aria-expanded={mobileOpen}
               aria-controls="mobile-nav-drawer"
-              className={`md:hidden inline-flex h-11 w-11 items-center justify-center border active:scale-95 transition-[transform,border-color,background-color] duration-150 ${
-                isDarkSection
-                  ? "border-[var(--border-dark)] bg-[var(--bg-surface)] text-white hover:border-[var(--accent)]"
-                  : "border-[var(--border-light)] bg-[var(--bg-card)] text-[var(--ink-primary)] hover:border-[var(--ink-primary)]"
-              }`}
+              className="md:hidden inline-flex h-11 w-11 items-center justify-center border border-[var(--border-dark)] bg-[var(--bg-surface)] text-white hover:border-[var(--accent)] active:scale-95 transition-[transform,border-color,background-color] duration-150"
             >
               {mobileOpen ? (
                 <X className="h-5 w-5" />
@@ -350,9 +326,9 @@ export function Navbar({
 
         {/* Visual Track */}
         <div
-          className={`relative w-full transition-[height,background-color] duration-150 ${
+          className={`relative w-full bg-white/15 transition-[height] duration-150 ${
             isRailActive ? "h-[5px]" : "h-[3px]"
-          } ${isDarkSection ? "bg-white/15" : "bg-[#080B11]/15"}`}
+          }`}
         >
           {/* Active GPU Fill Bar */}
           <div
@@ -360,10 +336,6 @@ export function Navbar({
               isDragging
                 ? "transition-none"
                 : "transition-transform duration-75"
-            } ${
-              isDarkSection
-                ? ""
-                : "shadow-[inset_0_-1px_0_rgba(8,11,17,0.35)]"
             }`}
             style={{
               transform: `scaleX(${(displayPct / 100).toFixed(4)})`,
@@ -381,13 +353,7 @@ export function Navbar({
                   aria-hidden="true"
                   style={{ left: `${tick.pct}%` }}
                   className={`pointer-events-none absolute -top-[2px] h-[7px] w-[1px] transition-colors duration-150 ${
-                    isPassed
-                      ? isDarkSection
-                        ? "bg-[var(--accent)]"
-                        : "bg-[var(--bg-ink)]"
-                      : isDarkSection
-                        ? "bg-white/35"
-                        : "bg-black/25"
+                    isPassed ? "bg-[var(--accent)]" : "bg-white/35"
                   }`}
                 />
               );
@@ -398,9 +364,7 @@ export function Navbar({
             <span
               aria-hidden="true"
               style={{ left: `${hoverPct}%` }}
-              className={`pointer-events-none absolute -top-[3px] h-[9px] w-[1px] ${
-                isDarkSection ? "bg-white/80" : "bg-[#080B11]/70"
-              }`}
+              className="pointer-events-none absolute -top-[3px] h-[9px] w-[1px] bg-white/80"
             />
           )}
 
@@ -410,10 +374,8 @@ export function Navbar({
             style={{
               left: `clamp(4px, ${displayPct}%, calc(100% - 4px))`,
             }}
-            className={`pointer-events-none absolute top-1/2 -translate-x-1/2 -translate-y-1/2 rounded-none bg-[var(--accent)] border border-[var(--ink-primary)] transition-[width,height] duration-150 ${
+            className={`pointer-events-none absolute top-1/2 -translate-x-1/2 -translate-y-1/2 rounded-none bg-[var(--accent)] border border-[var(--ink-primary)] shadow-[0_0_8px_rgba(255,230,0,0.6)] transition-[width,height] duration-150 ${
               isRailActive ? "h-[9px] w-[9px]" : "h-[7px] w-[7px]"
-            } ${
-              isDarkSection ? "shadow-[0_0_8px_rgba(255,230,0,0.6)]" : ""
             }`}
           />
         </div>
@@ -447,11 +409,7 @@ export function Navbar({
       {mobileOpen && (
         <div
           id="mobile-nav-drawer"
-          className={`md:hidden border-t ${
-            isDarkSection
-              ? "border-[var(--border-dark)] bg-[var(--bg-ink)]"
-              : "border-[var(--border-light)] bg-[var(--bg-card)]"
-          }`}
+          className="md:hidden border-t border-[var(--border-dark)] bg-[var(--bg-ink)]"
         >
           <div className="px-5 py-4 space-y-1.5">
             {navLinks.map((item) => {
@@ -465,9 +423,7 @@ export function Navbar({
                   className={`flex items-center justify-between px-3 py-2.5 font-display text-sm transition-colors duration-150 ${
                     isActive
                       ? "bg-[var(--accent)] text-[var(--ink-primary)] font-semibold"
-                      : isDarkSection
-                        ? "text-slate-200 hover:bg-[var(--bg-surface)]"
-                        : "text-[var(--ink-primary)] hover:bg-[var(--bg-paper)]"
+                      : "text-slate-200 hover:bg-[var(--bg-surface)]"
                   }`}
                 >
                   <span>{item.label}</span>

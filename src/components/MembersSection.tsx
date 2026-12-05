@@ -549,11 +549,25 @@ export function MembersSection({
         >
           <div
             ref={modalPanelRef}
-            className={`relative w-full max-w-3xl max-h-[90vh] flex flex-col border border-white/20 bg-[var(--bg-ink)] text-[var(--ink-on-dark)] shadow-[0_32px_90px_rgba(0,0,0,0.8)] select-text ${
+            className={`relative w-full max-w-4xl max-h-[90vh] flex flex-col border border-white/20 bg-[var(--bg-ink)] text-[var(--ink-on-dark)] shadow-[0_32px_90px_rgba(0,0,0,0.8)] select-text ${
               closingModal ? "animate-modal-panel-out" : "animate-modal-panel"
             }`}
             onClick={(e) => e.stopPropagation()}
           >
+            {/* Architectural #FFE600 Corner Ticks */}
+            <span
+              aria-hidden="true"
+              className="pointer-events-none absolute -top-[1px] -left-[1px] z-20 h-3 w-3 border-t-2 border-l-2 border-[var(--accent)]"
+            />
+            <span
+              aria-hidden="true"
+              className="pointer-events-none absolute -bottom-[1px] -left-[1px] z-20 h-3 w-3 border-b-2 border-l-2 border-[var(--accent)]"
+            />
+            <span
+              aria-hidden="true"
+              className="pointer-events-none absolute -bottom-[1px] -right-[1px] z-20 h-3 w-3 border-b-2 border-r-2 border-[var(--accent)]"
+            />
+
             <button
               ref={closeBtnRef}
               type="button"
@@ -566,8 +580,8 @@ export function MembersSection({
 
             <div data-modal-scroll="true" className="overflow-y-auto flex-1">
               <div className="grid grid-cols-1 md:grid-cols-12">
-              <div className="md:col-span-5 bg-[var(--bg-surface)] border-b md:border-b-0 md:border-r border-[var(--border-dark)] overflow-hidden">
-                <div className="aspect-[4/5] w-full h-full">
+              <div className="md:col-span-5 bg-[#06080D] border-b md:border-b-0 md:border-r border-[var(--border-dark)] flex items-center justify-center p-4 sm:p-5 md:p-6">
+                <div className="aspect-[4/5] w-full max-w-[290px] md:max-w-none overflow-hidden border border-[var(--border-dark)] bg-[var(--bg-surface)]">
                   <img
                     src={selectedMember.imageUrl || FALLBACK_MEMBER_IMG}
                     alt={selectedMember.name}
@@ -576,7 +590,13 @@ export function MembersSection({
                         e.currentTarget.src = FALLBACK_MEMBER_IMG;
                       }
                     }}
-                    className="h-full w-full object-cover animate-modal-media"
+                    className={`h-full w-full animate-modal-media ${
+                      (selectedMember.imageUrl || FALLBACK_MEMBER_IMG)
+                        .toLowerCase()
+                        .endsWith(".svg")
+                        ? "object-contain"
+                        : "object-cover object-top"
+                    }`}
                   />
                 </div>
               </div>
@@ -654,19 +674,27 @@ export function MembersSection({
                         onClick={() =>
                           handleCopy(selectedMember.contacts.line!, "line")
                         }
-                        className="group flex items-center justify-between gap-2 border border-[var(--accent)]/50 bg-[var(--accent)]/10 px-3.5 py-2.5 text-left text-xs sm:text-sm text-[var(--accent)] hover:bg-[var(--accent)] hover:text-[var(--ink-primary)] active:scale-[0.98] transition-[transform,background-color,color] duration-150"
+                        className="group sm:col-span-2 flex items-center justify-between gap-3 border border-[var(--accent)]/50 bg-[var(--accent)]/10 px-3.5 py-2.5 text-left text-xs sm:text-sm text-[var(--accent)] hover:bg-[var(--accent)] hover:text-[var(--ink-primary)] active:scale-[0.98] transition-[transform,background-color,color] duration-150"
                       >
-                        <span className="flex items-center gap-2 truncate">
+                        <span className="flex items-center gap-2 min-w-0">
                           <MessageCircle className="h-4 w-4 shrink-0" />
-                          <span className="font-mono truncate">
+                          <span className="font-mono break-all">
                             LINE: {selectedMember.contacts.line}
                           </span>
                         </span>
-                        {copiedKey === "line" ? (
-                          <Check className="h-4 w-4 shrink-0 animate-copy-pop" />
-                        ) : (
-                          <Copy className="h-3.5 w-3.5 shrink-0 opacity-75" />
-                        )}
+                        <span className="inline-flex items-center gap-1.5 shrink-0 font-display text-xs font-semibold">
+                          {copiedKey === "line" ? (
+                            <>
+                              <Check className="h-4 w-4 animate-copy-pop" />
+                              <span>คัดลอกแล้ว</span>
+                            </>
+                          ) : (
+                            <>
+                              <Copy className="h-3.5 w-3.5 opacity-80" />
+                              <span>คัดลอก</span>
+                            </>
+                          )}
+                        </span>
                       </button>
                     )}
 
@@ -714,11 +742,11 @@ export function MembersSection({
                     {selectedMember.contacts.email && (
                       <a
                         href={`mailto:${selectedMember.contacts.email}`}
-                        className="group flex items-center justify-between gap-2 border border-[var(--border-dark)] bg-[var(--bg-surface)] px-3.5 py-2.5 text-xs sm:text-sm text-white hover:border-[var(--accent)] hover:text-[var(--accent)] active:scale-[0.98] transition-[transform,border-color,color] duration-150"
+                        className="group sm:col-span-2 flex items-center justify-between gap-2 border border-[var(--border-dark)] bg-[var(--bg-surface)] px-3.5 py-2.5 text-xs sm:text-sm text-white hover:border-[var(--accent)] hover:text-[var(--accent)] active:scale-[0.98] transition-[transform,border-color,color] duration-150"
                       >
-                        <span className="flex items-center gap-2 truncate">
+                        <span className="flex items-center gap-2 min-w-0">
                           <Mail className="h-4 w-4 shrink-0" />
-                          <span className="truncate">
+                          <span className="font-mono text-xs sm:text-sm break-all">
                             {selectedMember.contacts.email}
                           </span>
                         </span>
@@ -741,33 +769,34 @@ export function MembersSection({
                 </div>
 
                 {orderedVisibleMembers.length > 1 && selectedIndex >= 0 && (
-                  <div className="pt-4 border-t border-[var(--border-dark)] flex flex-wrap items-center justify-between gap-3">
-                    <button
-                      type="button"
-                      onClick={goPrevMember}
-                      className="group inline-flex items-center gap-1.5 border border-[var(--border-dark)] bg-[var(--bg-surface)] px-3 py-1.5 font-display text-xs font-medium text-slate-200 hover:border-[var(--accent)] hover:text-[var(--accent)] active:scale-[0.97] transition-[transform,border-color,color] duration-150"
-                    >
-                      <ArrowLeft className="h-3.5 w-3.5 transition-transform duration-150 group-hover:-translate-x-0.5" />
-                      <span>คนก่อนหน้า</span>
-                    </button>
+                  <div className="pt-4 border-t border-[var(--border-dark)] space-y-2">
+                    <div className="flex items-center justify-between gap-2">
+                      <button
+                        type="button"
+                        onClick={goPrevMember}
+                        className="group inline-flex shrink-0 whitespace-nowrap items-center gap-1.5 border border-[var(--border-dark)] bg-[var(--bg-surface)] px-3 py-2 font-display text-xs font-medium text-slate-200 hover:border-[var(--accent)] hover:text-[var(--accent)] active:scale-[0.97] transition-[transform,border-color,color] duration-150"
+                      >
+                        <ArrowLeft className="h-3.5 w-3.5 transition-transform duration-150 group-hover:-translate-x-0.5" />
+                        <span>คนก่อนหน้า</span>
+                      </button>
 
-                    <div className="flex items-center gap-2.5 font-mono text-xs text-slate-400">
-                      <span>
+                      <span className="font-mono text-xs font-medium text-slate-300 shrink-0">
                         {selectedIndex + 1} / {orderedVisibleMembers.length}
                       </span>
-                      <span className="hidden sm:inline text-slate-500">
-                        · ←/→ เปลี่ยนคน · ESC ปิด
-                      </span>
+
+                      <button
+                        type="button"
+                        onClick={goNextMember}
+                        className="group inline-flex shrink-0 whitespace-nowrap items-center gap-1.5 border border-[var(--border-dark)] bg-[var(--bg-surface)] px-3 py-2 font-display text-xs font-medium text-slate-200 hover:border-[var(--accent)] hover:text-[var(--accent)] active:scale-[0.97] transition-[transform,border-color,color] duration-150"
+                      >
+                        <span>คนถัดไป</span>
+                        <ArrowRight className="h-3.5 w-3.5 transition-transform duration-150 group-hover:translate-x-0.5" />
+                      </button>
                     </div>
 
-                    <button
-                      type="button"
-                      onClick={goNextMember}
-                      className="group inline-flex items-center gap-1.5 border border-[var(--border-dark)] bg-[var(--bg-surface)] px-3 py-1.5 font-display text-xs font-medium text-slate-200 hover:border-[var(--accent)] hover:text-[var(--accent)] active:scale-[0.97] transition-[transform,border-color,color] duration-150"
-                    >
-                      <span>คนถัดไป</span>
-                      <ArrowRight className="h-3.5 w-3.5 transition-transform duration-150 group-hover:translate-x-0.5" />
-                    </button>
+                    <p className="hidden sm:block text-center font-mono text-[11px] text-slate-500">
+                      ใช้ปุ่ม ← / → เพื่อเปลี่ยนคน · กด ESC เพื่อปิด
+                    </p>
                   </div>
                 )}
               </div>

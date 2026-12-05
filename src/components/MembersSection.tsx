@@ -105,15 +105,6 @@ export function MembersSection({
     [committeeList, subcommitteeList]
   );
 
-  const showLeadFeature =
-    !searchQuery.trim() &&
-    activeDept === "ทั้งหมด" &&
-    committeeList.length > 0;
-  const leadMember = showLeadFeature ? committeeList[0] : null;
-  const gridCommitteeMembers = showLeadFeature
-    ? committeeList.slice(1)
-    : committeeList;
-
   const selectedIndex = useMemo(() => {
     if (!selectedMember) return -1;
     return orderedVisibleMembers.findIndex((m) => m.id === selectedMember.id);
@@ -391,9 +382,9 @@ export function MembersSection({
           </div>
         </div>
 
-        {/* Museum Monograph Gallery */}
+        {/* Clean 2-Group Portrait Gallery */}
         {orderedVisibleMembers.length === 0 ? (
-          <div className="border border-dashed border-[var(--border-light)] bg-[var(--bg-card)] p-12 text-center space-y-3">
+          <div className="border border-dashed border-black/25 bg-[var(--bg-card)] p-12 text-center space-y-3">
             <p className="text-[var(--ink-secondary)]">
               ไม่พบรายชื่อที่ตรงกับเงื่อนไขการค้นหา
             </p>
@@ -411,107 +402,53 @@ export function MembersSection({
         ) : (
           <div
             key={`${activeGroup}-${activeDept}`}
-            className="space-y-14 sm:space-y-16"
+            className="space-y-12 sm:space-y-14"
           >
-            {/* Zone 1: Committee (Lead Monograph + Clean 4-Column Portrait Grid) */}
-            {committeeList.length > 0 && (
-              <div className="space-y-8 sm:space-y-10">
-                <div className="flex items-center gap-4">
-                  <h3 className="font-display text-xl sm:text-2xl font-bold tracking-[-0.02em] text-[var(--ink-primary)] shrink-0">
-                    กรรมการสโมสรฯ
-                  </h3>
-                  <span
-                    aria-hidden="true"
-                    className="h-[1px] flex-1 bg-[var(--border-light)]"
-                  />
-                  <span className="font-display text-xs sm:text-sm text-[var(--ink-secondary)] shrink-0">
-                    {committeeList.length} คน
-                  </span>
-                </div>
-
-                {/* Lead Executive Monograph Strip */}
-                {leadMember && (
-                  <article className="grid grid-cols-1 md:grid-cols-12 gap-6 lg:gap-10 items-center pb-10 border-b border-[var(--border-light)]">
-                    <button
-                      type="button"
-                      onClick={() => openModal(leadMember)}
-                      aria-label={`ดูรายละเอียดและช่องทางติดต่อของ ${leadMember.name}`}
-                      className="group md:col-span-4 relative aspect-[4/5] w-full overflow-hidden bg-[var(--bg-ink)] border border-[var(--border-light)] text-left cursor-pointer transition-transform duration-200 ease-out hover:-translate-y-1"
+            {[
+              {
+                id: "committee" as const,
+                code: "01",
+                title: "กรรมการสโมสรฯ",
+                list: committeeList,
+                isSub: false,
+              },
+              {
+                id: "subcommittee" as const,
+                code: "02",
+                title: "อนุกรรมการ",
+                list: subcommitteeList,
+                isSub: true,
+              },
+            ]
+              .filter((group) => group.list.length > 0)
+              .map((group) => (
+                <div key={group.id} className="space-y-6">
+                  {/* Minimal Editorial Divider */}
+                  <div className="flex items-center gap-3">
+                    <span
+                      className={`inline-flex h-7 w-7 shrink-0 items-center justify-center font-mono text-xs font-bold ${
+                        group.isSub
+                          ? "bg-[var(--bg-ink)] text-[var(--accent)]"
+                          : "bg-[var(--accent)] text-[var(--ink-primary)] border border-[var(--ink-primary)]"
+                      }`}
                     >
-                      <span
-                        aria-hidden="true"
-                        className="pointer-events-none absolute top-0 inset-x-0 z-10 h-[2px] bg-[var(--accent)] origin-left scale-x-0 group-hover:scale-x-100 transition-transform duration-300 ease-out"
-                      />
-                      <img
-                        src={leadMember.imageUrl || FALLBACK_MEMBER_IMG}
-                        alt={`${leadMember.name} (${leadMember.nickname}) - ${leadMember.role}`}
-                        onError={(e) => {
-                          if (
-                            !e.currentTarget.src.endsWith(FALLBACK_MEMBER_IMG)
-                          ) {
-                            e.currentTarget.src = FALLBACK_MEMBER_IMG;
-                          }
-                        }}
-                        className="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.04]"
-                      />
-                      <span className="absolute bottom-0 right-0 z-10 flex h-10 w-10 items-center justify-center bg-[var(--accent)] text-[var(--ink-primary)] group-hover:bg-[var(--bg-ink)] group-hover:text-[var(--accent)] transition-colors duration-150">
-                        <ArrowUpRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-                      </span>
-                    </button>
+                      {group.code}
+                    </span>
+                    <h3 className="font-display text-lg sm:text-xl font-bold text-[var(--ink-primary)] shrink-0">
+                      {group.title}
+                    </h3>
+                    <span
+                      aria-hidden="true"
+                      className="h-[1px] flex-1 bg-[var(--border-light)]"
+                    />
+                    <span className="font-mono text-xs text-[var(--ink-secondary)] shrink-0">
+                      {group.list.length} คน
+                    </span>
+                  </div>
 
-                    <div className="md:col-span-8 space-y-4 min-w-0 select-text">
-                      <div className="flex flex-wrap items-center gap-2.5">
-                        <span className="bg-[var(--accent)] px-2.5 py-1 font-display text-xs font-semibold text-[var(--ink-primary)]">
-                          {leadMember.role}
-                        </span>
-                        <span className="font-display text-xs sm:text-sm text-[var(--ink-secondary)]">
-                          {leadMember.department}
-                        </span>
-                      </div>
-
-                      <h4 className="font-display text-2xl sm:text-3xl lg:text-4xl font-bold tracking-[-0.02em] text-[var(--ink-primary)] leading-tight">
-                        {leadMember.name}
-                        {leadMember.nickname && (
-                          <span className="ml-2 text-lg sm:text-xl font-medium text-[var(--ink-secondary)]">
-                            ({leadMember.nickname})
-                          </span>
-                        )}
-                      </h4>
-
-                      <p className="text-xs sm:text-sm text-[var(--ink-secondary)]">
-                        {leadMember.yearAndMajor}
-                      </p>
-
-                      {leadMember.bio && (
-                        <p className="max-w-[56ch] text-sm sm:text-base text-[var(--ink-primary)]/85 leading-relaxed">
-                          {leadMember.bio}
-                        </p>
-                      )}
-
-                      {leadMember.quote && (
-                        <blockquote className="border-l-2 border-[var(--accent)] pl-3.5 text-sm italic text-[var(--ink-secondary)]">
-                          “{leadMember.quote}”
-                        </blockquote>
-                      )}
-
-                      <div className="pt-1">
-                        <button
-                          type="button"
-                          onClick={() => openModal(leadMember)}
-                          className="group inline-flex items-center gap-2 bg-[var(--bg-ink)] px-4 py-2.5 font-display text-xs sm:text-sm font-semibold text-[var(--accent)] hover:bg-[var(--accent)] hover:text-[var(--ink-primary)] active:scale-[0.98] transition-[transform,background-color,color] duration-150"
-                        >
-                          <span>ดูหน้าที่และช่องทางติดต่อ</span>
-                          <ArrowUpRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-                        </button>
-                      </div>
-                    </div>
-                  </article>
-                )}
-
-                {/* Committee Uncluttered 4-Column Portrait Grid */}
-                {gridCommitteeMembers.length > 0 && (
-                  <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-[repeat(4,minmax(0,1fr))] gap-x-5 gap-y-8 sm:gap-x-6 sm:gap-y-10">
-                    {gridCommitteeMembers.map((member, index) => (
+                  {/* Clean 4-Column Portrait Grid */}
+                  <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-x-5 gap-y-8 sm:gap-x-6 sm:gap-y-10">
+                    {group.list.map((member, index) => (
                       <article
                         key={member.id}
                         style={{ animationDelay: `${Math.min(index, 7) * 40}ms` }}
@@ -521,7 +458,7 @@ export function MembersSection({
                           type="button"
                           onClick={() => openModal(member)}
                           aria-label={`ดูรายละเอียดและช่องทางติดต่อของ ${member.name}`}
-                          className="relative aspect-[4/5] w-full overflow-hidden bg-[var(--bg-ink)] border border-[var(--border-light)] text-left cursor-pointer transition-transform duration-200 ease-out group-hover:-translate-y-1.5"
+                          className="relative aspect-[4/5] w-full overflow-hidden bg-[var(--bg-ink)] border border-[var(--border-light)] text-left cursor-pointer transition-transform duration-250 ease-out group-hover:-translate-y-1.5"
                         >
                           <span
                             aria-hidden="true"
@@ -542,12 +479,12 @@ export function MembersSection({
 
                           <span
                             aria-hidden="true"
-                            className="pointer-events-none absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-[var(--bg-ink)]/75 via-[var(--bg-ink)]/25 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300"
+                            className="pointer-events-none absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-[#080B11]/75 via-[#080B11]/25 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300"
                           />
 
                           <span
                             aria-hidden="true"
-                            className="pointer-events-none absolute bottom-2.5 left-3 z-10 font-display text-xs font-medium text-[var(--ink-on-dark)] opacity-0 translate-y-1.5 group-hover:opacity-100 group-hover:translate-y-0 transition-[transform,opacity] duration-200 ease-out"
+                            className="pointer-events-none absolute bottom-2.5 left-3 z-10 font-mono text-[11px] font-semibold tracking-wide text-white opacity-0 translate-y-1.5 group-hover:opacity-100 group-hover:translate-y-0 transition-[transform,opacity] duration-250 ease-out"
                           >
                             ดูโปรไฟล์
                           </span>
@@ -557,12 +494,24 @@ export function MembersSection({
                           </span>
                         </button>
 
-                        <div className="pt-3.5 space-y-1 select-text min-w-0">
-                          <p className="border-l-2 border-[var(--accent)] pl-2 font-display text-xs font-semibold text-[var(--ink-primary)]">
-                            {member.role}
-                          </p>
+                        {/* Clean Uncluttered Editorial Metadata below Portrait */}
+                        <div className="pt-3.5 space-y-1.5 select-text min-w-0">
+                          <div className="flex flex-wrap items-center gap-1.5">
+                            <span
+                              className={`px-2 py-0.5 font-display text-[11px] font-semibold ${
+                                group.isSub
+                                  ? "border border-[var(--border-light)] bg-[var(--bg-card)] text-[var(--ink-primary)]"
+                                  : "bg-[var(--accent)] text-[var(--ink-primary)]"
+                              }`}
+                            >
+                              {group.isSub ? "อนุกรรมการ" : "กรรมการสโมสรฯ"}
+                            </span>
+                            <span className="text-xs text-[var(--ink-secondary)] truncate">
+                              {member.department}
+                            </span>
+                          </div>
 
-                          <h4 className="pt-0.5 font-display text-base sm:text-lg font-bold text-[var(--ink-primary)] leading-snug">
+                          <h4 className="font-display text-base sm:text-lg font-bold text-[var(--ink-primary)] leading-snug">
                             {member.name}
                             {member.nickname && (
                               <span className="ml-1.5 text-sm font-medium text-[var(--ink-secondary)]">
@@ -571,96 +520,18 @@ export function MembersSection({
                             )}
                           </h4>
 
-                          <p className="text-xs text-[var(--ink-secondary)] truncate">
-                            {member.department}
+                          <p className="text-xs sm:text-sm font-medium text-[var(--ink-primary)]/85">
+                            {member.role}
                           </p>
-                          <p className="text-xs text-[var(--ink-secondary)]/80">
+                          <p className="text-xs text-[var(--ink-secondary)]">
                             {member.yearAndMajor}
                           </p>
                         </div>
                       </article>
                     ))}
                   </div>
-                )}
-              </div>
-            )}
-
-            {/* Zone 2: Subcommittee Hairline Architectural Ledger */}
-            {subcommitteeList.length > 0 && (
-              <div className="space-y-6">
-                <div className="flex items-center gap-4">
-                  <h3 className="font-display text-xl sm:text-2xl font-bold tracking-[-0.02em] text-[var(--ink-primary)] shrink-0">
-                    อนุกรรมการ
-                  </h3>
-                  <span
-                    aria-hidden="true"
-                    className="h-[1px] flex-1 bg-[var(--border-light)]"
-                  />
-                  <span className="font-display text-xs sm:text-sm text-[var(--ink-secondary)] shrink-0">
-                    {subcommitteeList.length} คน
-                  </span>
                 </div>
-
-                <div className="border-y border-[var(--border-light)] divide-y divide-[var(--border-light)]">
-                  {subcommitteeList.map((member, index) => (
-                    <button
-                      key={member.id}
-                      type="button"
-                      onClick={() => openModal(member)}
-                      aria-label={`ดูรายละเอียดและช่องทางติดต่อของ ${member.name}`}
-                      style={{ animationDelay: `${Math.min(index, 7) * 30}ms` }}
-                      className="group w-full grid grid-cols-[auto_minmax(0,1fr)_auto] md:grid-cols-[auto_minmax(0,1.25fr)_minmax(0,0.9fr)_minmax(0,0.9fr)_auto] items-center gap-4 sm:gap-6 py-4 px-2 sm:px-3 text-left hover:bg-[var(--bg-card)]/80 transition-colors duration-150 animate-card-swap"
-                    >
-                      <img
-                        src={member.imageUrl || FALLBACK_MEMBER_IMG}
-                        alt={`${member.name} (${member.nickname})`}
-                        onError={(e) => {
-                          if (
-                            !e.currentTarget.src.endsWith(FALLBACK_MEMBER_IMG)
-                          ) {
-                            e.currentTarget.src = FALLBACK_MEMBER_IMG;
-                          }
-                        }}
-                        className="h-14 w-12 shrink-0 border border-[var(--border-light)] bg-[var(--bg-ink)] object-cover"
-                      />
-
-                      <div className="min-w-0">
-                        <p className="font-display text-sm sm:text-base font-bold text-[var(--ink-primary)] leading-snug truncate">
-                          {member.name}
-                          {member.nickname && (
-                            <span className="ml-1.5 text-xs sm:text-sm font-medium text-[var(--ink-secondary)]">
-                              ({member.nickname})
-                            </span>
-                          )}
-                        </p>
-                        <p className="mt-0.5 text-xs text-[var(--ink-secondary)] truncate">
-                          {member.yearAndMajor}
-                        </p>
-                        <p className="mt-1 md:hidden font-display text-xs font-medium text-[var(--ink-primary)] truncate">
-                          {member.role} — {member.department}
-                        </p>
-                      </div>
-
-                      <div className="hidden md:block min-w-0">
-                        <p className="font-display text-sm font-semibold text-[var(--ink-primary)] truncate">
-                          {member.role}
-                        </p>
-                      </div>
-
-                      <div className="hidden md:block min-w-0">
-                        <p className="font-display text-xs sm:text-sm text-[var(--ink-secondary)] truncate">
-                          {member.department}
-                        </p>
-                      </div>
-
-                      <span className="flex h-9 w-9 shrink-0 items-center justify-center bg-[var(--accent)] text-[var(--ink-primary)] group-hover:bg-[var(--bg-ink)] group-hover:text-[var(--accent)] transition-colors duration-150">
-                        <ArrowUpRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-                      </span>
-                    </button>
-                  ))}
-                </div>
-              </div>
-            )}
+              ))}
           </div>
         )}
       </div>

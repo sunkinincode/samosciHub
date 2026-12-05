@@ -21,14 +21,14 @@ const CAMERA_PRESETS: Record<
   CameraPresetId,
   { label: string; rotY: number; rotX: number; zoom: number }
 > = {
-  front: { label: "หน้าตึก", rotY: -0.52, rotX: 0.19, zoom: 1.0 },
-  aerial: { label: "มุมสูง", rotY: -0.78, rotX: 0.62, zoom: 0.9 },
-  closeup: { label: "โคลสอัป", rotY: -0.34, rotX: 0.15, zoom: 1.32 },
+  front: { label: "หน้าตึก", rotY: -0.52, rotX: 0.21, zoom: 1.0 },
+  aerial: { label: "มุมสูง", rotY: -0.78, rotX: 0.6, zoom: 0.94 },
+  closeup: { label: "โคลสอัป", rotY: -0.34, rotX: 0.16, zoom: 1.38 },
 };
 
-const BASE_CAM_Z = 13.0;
-const MIN_ZOOM = 0.75;
-const MAX_ZOOM = 1.45;
+const BASE_CAM_Z = 17.6;
+const MIN_ZOOM = 0.65;
+const MAX_ZOOM = 1.55;
 const ZOOM_STEP = 0.15;
 const MIN_PITCH = 0.1;
 const MAX_PITCH = 0.85;
@@ -222,8 +222,17 @@ export function BscBuilding3D({ introDone }: BscBuilding3DProps) {
       100
     );
     let currentZoom = targetZoomRef.current;
-    camera.position.set(0, 1.95, BASE_CAM_Z / currentZoom);
-    camera.lookAt(0, 1.55, 0);
+    let currentExplodeZoom = explodedRef.current ? 0.86 : 1.0;
+    const getAspectScale = () =>
+      camera.aspect < 1.15
+        ? Math.min(1.45, 1.15 / Math.max(0.65, camera.aspect))
+        : 1;
+    camera.position.set(
+      0,
+      2.65,
+      (BASE_CAM_Z * getAspectScale()) / (currentZoom * currentExplodeZoom)
+    );
+    camera.lookAt(0, 2.05, 0);
 
     // Sculpted Ink + Glass Sheen Studio Lighting
     const hemiLight = new THREE.HemisphereLight(0xf4f4f0, 0x080b11, 0.58);
@@ -485,7 +494,7 @@ export function BscBuilding3D({ introDone }: BscBuilding3DProps) {
     };
 
     const worldPivot = new THREE.Group();
-    worldPivot.position.set(0, -0.22, 0);
+    worldPivot.position.set(0, -0.45, 0);
     worldPivot.rotation.set(
       CAMERA_PRESETS.front.rotX,
       CAMERA_PRESETS.front.rotY,
@@ -1112,11 +1121,16 @@ export function BscBuilding3D({ introDone }: BscBuilding3DProps) {
         a.group.position.z += (targetZ - a.group.position.z) * lerpFactor;
       }
 
-      // Smooth Zoom Interpolation
+      // Smooth Zoom Interpolation + Responsive Aspect Fit & Exploded Pullback
       const zoomLerp = prefersReducedMotion ? 1 : Math.min(1, dt * 8);
       currentZoom += (targetZoomRef.current - currentZoom) * zoomLerp;
-      camera.position.z = BASE_CAM_Z / currentZoom;
-      camera.lookAt(0, 1.55, 0);
+      const targetExplodeZoom = explodedRef.current ? 0.86 : 1.0;
+      currentExplodeZoom +=
+        (targetExplodeZoom - currentExplodeZoom) * zoomLerp;
+      camera.position.y = 2.65;
+      camera.position.z =
+        (BASE_CAM_Z * getAspectScale()) / (currentZoom * currentExplodeZoom);
+      camera.lookAt(0, 2.05, 0);
 
       // Smooth Preset Lerp or Inertia Orbit
       const rot = rotStateRef.current;

@@ -1,48 +1,75 @@
+/* Hallmark · v2.0.0 · genre: editorial · theme: Clean Swiss Editorial (SAMO SCI 69) · depth: full */
+/* Floor: semantic :root tokens, overflow-x: clip, no transition: all, :focus-visible instant, prefers-reduced-motion */
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
 :root {
-  --signal-yellow: #ffe600;
-  --navy-black: #080b11;
-  --navy-surface: #0d131f;
-  --off-white: #f4f4f0;
-  --card-white: #ffffff;
+  --bg-paper: #f4f4f0;
+  --bg-card: #ffffff;
+  --bg-ink: #080b11;
+  --bg-surface: #0d131f;
+  --accent: #ffe600;
+  --ink-primary: #080b11;
+  --ink-secondary: #475569;
+  --ink-on-dark: #ffffff;
+  --ink-on-dark-muted: #cbd5e1;
+  --border-light: rgba(8, 11, 17, 0.12);
+  --border-dark: rgba(255, 255, 255, 0.14);
 }
 
 html {
   scroll-behavior: smooth;
+  overflow-x: clip;
 }
 
-html,
 body {
-  background-color: #080b11;
-  color: #ffffff;
+  overflow-x: clip;
+  background-color: var(--bg-paper);
+  color: var(--ink-primary);
   font-feature-settings: "ss01", "ss02";
-  color-scheme: dark;
 }
 
 ::selection {
-  background-color: #ffe600;
-  color: #080b11;
+  background-color: var(--accent);
+  color: var(--ink-primary);
 }
 
-/* Custom architectural scrollbar for inner modal/fallback areas */
+h1,
+h2,
+h3,
+h4 {
+  text-wrap: balance;
+  overflow-wrap: break-word;
+  min-width: 0;
+}
+
+p {
+  text-wrap: pretty;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* Custom architectural scrollbar */
 ::-webkit-scrollbar {
   width: 6px;
   height: 6px;
 }
 
 ::-webkit-scrollbar-track {
-  background: #080b11;
+  background: var(--bg-ink);
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #1f2937;
+  background: #334155;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #ffe600;
+  background: var(--accent);
 }
 
 /* Full-screen SAMO SCI 69 Logo Zoom & Fade intro animation */
@@ -83,46 +110,6 @@ body {
   animation: overlayFadeOut 2.4s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
-/* Slide entrance & deck curtain utilities */
-@keyframes slideReveal {
-  0% {
-    opacity: 0;
-    transform: translateY(18px);
-  }
-  100% {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-.animate-slide-reveal {
-  opacity: 0;
-  animation: slideReveal 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-}
-
-.delay-100 {
-  animation-delay: 120ms;
-}
-
-.delay-200 {
-  animation-delay: 240ms;
-}
-
-.delay-300 {
-  animation-delay: 360ms;
-}
-
-.slide-curtain {
-  transition: transform 700ms cubic-bezier(0.22, 1, 0.36, 1),
-    opacity 620ms cubic-bezier(0.22, 1, 0.36, 1);
-  will-change: transform, opacity;
-}
-
-.slide-curtain-charging {
-  transition: transform 80ms linear, opacity 80ms linear;
-  will-change: transform, opacity;
-}
-
 @keyframes introHairline {
   0% {
     opacity: 0;
@@ -158,7 +145,7 @@ body {
 }
 
 .animate-card-swap {
-  animation: cardSwapIn 380ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: cardSwapIn 360ms cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
 @keyframes modalBackdropIn {
@@ -174,6 +161,19 @@ body {
   animation: modalBackdropIn 220ms ease-out both;
 }
 
+@keyframes modalBackdropOut {
+  0% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+.animate-modal-backdrop-out {
+  animation: modalBackdropOut 180ms ease-in both;
+}
+
 @keyframes modalPanelIn {
   0% {
     opacity: 0;
@@ -187,6 +187,51 @@ body {
 
 .animate-modal-panel {
   animation: modalPanelIn 280ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@keyframes modalPanelOut {
+  0% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(0, 10px, 0) scale(0.97);
+  }
+}
+
+.animate-modal-panel-out {
+  animation: modalPanelOut 180ms cubic-bezier(0.4, 0, 1, 1) both;
+}
+
+@keyframes modalMediaIn {
+  0% {
+    opacity: 0;
+    transform: scale(1.05);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.animate-modal-media {
+  animation: modalMediaIn 420ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@keyframes modalContentIn {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 14px, 0);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.animate-modal-content {
+  animation: modalContentIn 360ms cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
 @keyframes copyPop {
@@ -223,94 +268,6 @@ body {
   animation: batchSwap 220ms cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
-@keyframes cardSlideFromRight {
-  0% {
-    opacity: 0;
-    transform: translate3d(24px, 0, 0);
-  }
-  100% {
-    opacity: 1;
-    transform: translate3d(0, 0, 0);
-  }
-}
-
-.animate-card-from-right {
-  animation: cardSlideFromRight 360ms cubic-bezier(0.16, 1, 0.3, 1) both;
-}
-
-@keyframes cardSlideFromLeft {
-  0% {
-    opacity: 0;
-    transform: translate3d(-24px, 0, 0);
-  }
-  100% {
-    opacity: 1;
-    transform: translate3d(0, 0, 0);
-  }
-}
-
-.animate-card-from-left {
-  animation: cardSlideFromLeft 360ms cubic-bezier(0.16, 1, 0.3, 1) both;
-}
-
-@keyframes modalBackdropOut {
-  0% {
-    opacity: 1;
-  }
-  100% {
-    opacity: 0;
-  }
-}
-
-.animate-modal-backdrop-out {
-  animation: modalBackdropOut 180ms ease-in both;
-}
-
-@keyframes modalPanelOut {
-  0% {
-    opacity: 1;
-    transform: translate3d(0, 0, 0) scale(1);
-  }
-  100% {
-    opacity: 0;
-    transform: translate3d(0, 10px, 0) scale(0.97);
-  }
-}
-
-.animate-modal-panel-out {
-  animation: modalPanelOut 180ms cubic-bezier(0.4, 0, 1, 1) both;
-}
-
-@keyframes modalMediaIn {
-  0% {
-    opacity: 0;
-    transform: scale(1.06);
-  }
-  100% {
-    opacity: 1;
-    transform: scale(1);
-  }
-}
-
-.animate-modal-media {
-  animation: modalMediaIn 420ms cubic-bezier(0.16, 1, 0.3, 1) both;
-}
-
-@keyframes modalContentIn {
-  0% {
-    opacity: 0;
-    transform: translate3d(0, 14px, 0);
-  }
-  100% {
-    opacity: 1;
-    transform: translate3d(0, 0, 0);
-  }
-}
-
-.animate-modal-content {
-  animation: modalContentIn 360ms cubic-bezier(0.16, 1, 0.3, 1) both;
-}
-
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
@@ -318,10 +275,7 @@ body {
   .animate-logo-zoom,
   .animate-intro-overlay,
   .animate-intro-hairline,
-  .animate-slide-reveal,
   .animate-card-swap,
-  .animate-card-from-right,
-  .animate-card-from-left,
   .animate-modal-backdrop,
   .animate-modal-backdrop-out,
   .animate-modal-panel,
@@ -333,10 +287,6 @@ body {
     animation: none !important;
     opacity: 1 !important;
     transform: none !important;
-  }
-  .slide-curtain,
-  .slide-curtain-charging {
-    transition-duration: 150ms;
   }
 }
 

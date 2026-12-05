@@ -19,8 +19,8 @@ const config: Config = {
         },
       },
       fontFamily: {
-        sans: ["var(--font-ibm-thai)", "var(--font-space)", "sans-serif"],
-        display: ["var(--font-space)", "var(--font-ibm-thai)", "sans-serif"],
+        sans: ["var(--font-noto-thai)", "var(--font-anuphan)", "sans-serif"],
+        display: ["var(--font-anuphan)", "var(--font-noto-thai)", "sans-serif"],
         mono: ["var(--font-mono)", "monospace"],
       },
       keyframes: {

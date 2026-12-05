@@ -11,7 +11,6 @@ import {
   MessageCircle,
   Quote,
   Share2,
-  UserCheck,
   X,
 } from "lucide-react";
 import { ScrollReveal } from "@/components/ScrollReveal";
@@ -25,7 +24,6 @@ function getMemberGroup(member: Member): MemberGroup {
 
 interface MembersSectionProps {
   members: Member[];
-  isActive?: boolean;
   onModalOpenChange?: (isOpen: boolean) => void;
 }
 
@@ -130,88 +128,76 @@ export function MembersSection({
     <section
       id="members"
       aria-label="ทำเนียบสโมสรนักศึกษา กรรมการและอนุกรรมการ"
-      className="w-full bg-[#F4F4F0] text-[#080B11] py-20 sm:py-24 lg:py-28 px-5 sm:px-10 lg:px-14 border-t border-black/10"
+      className="w-full bg-[var(--bg-paper)] text-[var(--ink-primary)] py-20 sm:py-28 border-t border-[var(--border-light)]"
     >
-      <div className="mx-auto max-w-[1360px] w-full space-y-6 sm:space-y-8">
-        <ScrollReveal className="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-black/15 pb-5">
-          <div className="max-w-2xl space-y-2">
-            <p className="font-mono text-xs tracking-widest text-[#080B11]/70 uppercase">
-              03 / 05 · COMMITTEE &amp; SUBCOMMITTEE
-            </p>
-            <h2 className="font-display text-3xl sm:text-4xl lg:text-[2.75rem] font-bold tracking-[-0.025em] text-[#080B11]">
+      <div className="mx-auto max-w-[1280px] w-full px-5 sm:px-8 lg:px-12 space-y-8 sm:space-y-10">
+        <ScrollReveal className="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-[var(--border-light)] pb-6">
+          <div className="max-w-2xl space-y-2.5">
+            <h2 className="font-display text-3xl sm:text-4xl lg:text-[2.75rem] font-bold tracking-[-0.025em] text-[var(--ink-primary)]">
               ทำเนียบสโมสรนักศึกษา
             </h2>
-            <p className="text-sm sm:text-base text-slate-700">
-              แยกกลุ่ม{" "}
-              <strong className="font-semibold text-[#080B11]">
+            <p className="text-sm sm:text-base text-[var(--ink-secondary)]">
+              รู้จัก{" "}
+              <strong className="font-semibold text-[var(--ink-primary)]">
                 กรรมการสโมสรฯ
               </strong>{" "}
               และ{" "}
-              <strong className="font-semibold text-[#080B11]">
+              <strong className="font-semibold text-[var(--ink-primary)]">
                 อนุกรรมการ
               </strong>{" "}
-              อย่างชัดเจน{" "}
-              <span className="font-semibold text-[#080B11] underline decoration-[#FFE600] decoration-4 underline-offset-4">
-                คลิกที่รูปภาพของแต่ละคน
-              </span>{" "}
-              เพื่อดูบทบาทหน้าที่และช่องทางติดต่อโดยตรง
+              แต่ละฝ่าย กดที่ภาพเพื่อดูหน้าที่และช่องทางติดต่อโดยตรง
             </p>
           </div>
 
-          <div className="flex items-center gap-3 font-mono text-xs text-[#080B11]/80 shrink-0">
-            <span className="inline-flex items-center gap-1.5 border border-black/15 bg-white px-3 py-1.5">
-              <UserCheck className="h-4 w-4" />
-              <span>แสดง {filteredMembers.length} คน</span>
-            </span>
-          </div>
+          <span className="font-display text-xs sm:text-sm font-medium text-[var(--ink-secondary)] shrink-0">
+            ทั้งหมด {filteredMembers.length} คน
+          </span>
         </ScrollReveal>
 
-        {/* Primary Group Switch + Department Filter */}
+        {/* Segmented Group Switch + Department Tabs */}
         <div className="space-y-3">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div
-              role="tablist"
-              aria-label="กรองตามกลุ่มในทำเนียบสโมสร"
-              className="inline-flex max-w-full overflow-x-auto no-scrollbar border border-[#080B11]/25 bg-white divide-x divide-black/15"
-            >
-              {(
-                [
-                  { id: "all", label: `ทั้งหมด (${members.length})` },
-                  {
-                    id: "committee",
-                    label: `กรรมการสโมสรฯ (${committeeCount})`,
-                  },
-                  {
-                    id: "subcommittee",
-                    label: `อนุกรรมการ (${subcommitteeCount})`,
-                  },
-                ] as const
-              ).map((tab) => {
-                const active = activeGroup === tab.id;
-                return (
-                  <button
-                    key={tab.id}
-                    type="button"
-                    role="tab"
-                    aria-selected={active}
-                    onClick={() => handleSelectGroup(tab.id)}
-                    className={`shrink-0 px-3.5 sm:px-4 py-2 font-mono text-xs active:scale-[0.98] transition-colors duration-150 ${
-                      active
-                        ? "bg-[#080B11] text-[#FFE600] font-bold"
-                        : "bg-white text-[#080B11] font-medium hover:bg-[#F4F4F0]"
-                    }`}
-                  >
-                    {tab.label}
-                  </button>
-                );
-              })}
-            </div>
+          <div
+            role="tablist"
+            aria-label="กรองตามกลุ่มในทำเนียบสโมสร"
+            className="inline-flex max-w-full overflow-x-auto no-scrollbar border border-[var(--ink-primary)]/25 bg-[var(--bg-card)] divide-x divide-black/15"
+          >
+            {(
+              [
+                { id: "all", label: `ทั้งหมด (${members.length})` },
+                {
+                  id: "committee",
+                  label: `กรรมการสโมสรฯ (${committeeCount})`,
+                },
+                {
+                  id: "subcommittee",
+                  label: `อนุกรรมการ (${subcommitteeCount})`,
+                },
+              ] as const
+            ).map((tab) => {
+              const active = activeGroup === tab.id;
+              return (
+                <button
+                  key={tab.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={active}
+                  onClick={() => handleSelectGroup(tab.id)}
+                  className={`shrink-0 px-4 py-2 font-display text-xs sm:text-sm active:scale-[0.98] transition-colors duration-150 ${
+                    active
+                      ? "bg-[var(--bg-ink)] text-[var(--accent)] font-semibold"
+                      : "bg-[var(--bg-card)] text-[var(--ink-primary)] font-medium hover:bg-[var(--bg-paper)]"
+                  }`}
+                >
+                  {tab.label}
+                </button>
+              );
+            })}
           </div>
 
           <div
             role="tablist"
             aria-label="กรองตามฝ่ายในสโมสร"
-            className="flex overflow-x-auto no-scrollbar max-w-full sm:flex-wrap gap-1.5 pr-3 pb-1 sm:pr-0 sm:pb-0"
+            className="flex overflow-x-auto no-scrollbar max-w-full sm:flex-wrap gap-2 pr-3 pb-1 sm:pr-0 sm:pb-0"
           >
             {departments.map((dept) => {
               const active = dept === activeDept;
@@ -222,10 +208,10 @@ export function MembersSection({
                   role="tab"
                   aria-selected={active}
                   onClick={() => setActiveDept(dept)}
-                  className={`shrink-0 px-3 py-1.5 text-xs font-medium border active:scale-[0.97] transition-all duration-150 ${
+                  className={`shrink-0 px-3 py-1.5 font-display text-xs border active:scale-[0.97] transition-[transform,background-color,border-color] duration-150 ${
                     active
-                      ? "border-[#080B11] bg-[#FFE600] text-[#080B11] font-semibold"
-                      : "border-black/15 bg-white text-[#080B11]/80 hover:border-[#080B11] hover:text-[#080B11]"
+                      ? "border-[var(--ink-primary)] bg-[var(--accent)] text-[var(--ink-primary)] font-semibold"
+                      : "border-[var(--border-light)] bg-[var(--bg-card)] text-[var(--ink-secondary)] hover:border-[var(--ink-primary)] hover:text-[var(--ink-primary)]"
                   }`}
                 >
                   {dept}
@@ -235,14 +221,16 @@ export function MembersSection({
           </div>
         </div>
 
-        {/* Full Showcase Grid (2 cols mobile, 3 cols tablet, 4 cols desktop) */}
+        {/* Clean Portrait Gallery */}
         {filteredMembers.length === 0 ? (
-          <div className="border border-dashed border-black/25 bg-white p-12 text-center space-y-3">
-            <p className="text-slate-700">ยังไม่มีรายชื่อในกลุ่มหรือฝ่ายนี้</p>
+          <div className="border border-dashed border-black/25 bg-[var(--bg-card)] p-12 text-center space-y-3">
+            <p className="text-[var(--ink-secondary)]">
+              ยังไม่มีรายชื่อในกลุ่มหรือฝ่ายนี้
+            </p>
             <button
               type="button"
               onClick={() => handleSelectGroup("all")}
-              className="border border-[#080B11] bg-[#FFE600] px-4 py-2 font-mono text-xs font-bold text-[#080B11] hover:bg-[#080B11] hover:text-[#FFE600] transition-colors"
+              className="border border-[var(--ink-primary)] bg-[var(--accent)] px-4 py-2 font-display text-xs font-semibold text-[var(--ink-primary)] hover:bg-[var(--bg-ink)] hover:text-[var(--accent)] transition-colors duration-150"
             >
               แสดงทำเนียบทั้งหมด
             </button>
@@ -250,7 +238,7 @@ export function MembersSection({
         ) : (
           <div
             key={`${activeGroup}-${activeDept}`}
-            className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 border-t border-l border-black/15 bg-white"
+            className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-x-5 gap-y-8 sm:gap-x-6 sm:gap-y-10"
           >
             {filteredMembers.map((member, index) => {
               const isSubcommittee = getMemberGroup(member) === "subcommittee";
@@ -258,19 +246,14 @@ export function MembersSection({
                 <article
                   key={member.id}
                   style={{ animationDelay: `${Math.min(index, 7) * 40}ms` }}
-                  className="group relative flex flex-col border-r border-b border-black/15 bg-white hover:bg-[#FAFAF7] hover:-translate-y-0.5 transition-[transform,background-color] duration-200 animate-card-swap"
+                  className="group min-w-0 flex flex-col animate-card-swap"
                 >
-                  <span
-                    aria-hidden="true"
-                    className="pointer-events-none absolute top-0 inset-x-0 z-10 h-[2px] bg-[#FFE600] origin-left scale-x-0 group-hover:scale-x-100 transition-transform duration-300 ease-out"
-                  />
-
-                  {/* Portrait Trigger */}
+                  {/* Clean Uncluttered Portrait */}
                   <button
                     type="button"
                     onClick={() => openModal(member)}
                     aria-label={`ดูรายละเอียดและช่องทางติดต่อของ ${member.name}`}
-                    className="relative w-full h-44 sm:h-56 lg:h-64 overflow-hidden bg-[#080B11] text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#FFE600] cursor-pointer"
+                    className="relative aspect-[4/5] w-full overflow-hidden bg-[var(--bg-ink)] border border-[var(--border-light)] text-left cursor-pointer"
                   >
                     <img
                       src={member.imageUrl || FALLBACK_MEMBER_IMG}
@@ -280,56 +263,46 @@ export function MembersSection({
                           e.currentTarget.src = FALLBACK_MEMBER_IMG;
                         }
                       }}
-                      className="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.05]"
+                      className="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.04]"
                     />
 
-                    <div className="absolute top-2.5 left-2.5 right-2.5 flex items-center justify-between gap-1.5">
-                      <span className="bg-[#080B11]/90 border border-white/15 px-2 py-0.5 font-mono text-[10px] sm:text-[11px] font-medium text-white truncate">
-                        {member.department}
-                      </span>
+                    <span className="absolute bottom-0 right-0 flex h-9 w-9 items-center justify-center bg-[var(--accent)] text-[var(--ink-primary)] group-hover:bg-[var(--bg-ink)] group-hover:text-[var(--accent)] transition-colors duration-150">
+                      <ArrowUpRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                    </span>
+                  </button>
+
+                  {/* Clean Editorial Metadata below Portrait */}
+                  <div className="pt-3.5 space-y-1.5 select-text min-w-0">
+                    <div className="flex flex-wrap items-center gap-1.5">
                       <span
-                        className={`shrink-0 px-2 py-0.5 font-mono text-[10px] font-bold ${
+                        className={`px-2 py-0.5 font-display text-[11px] font-semibold ${
                           isSubcommittee
-                            ? "bg-white text-[#080B11] border border-black/20"
-                            : "bg-[#FFE600] text-[#080B11]"
+                            ? "border border-[var(--border-light)] bg-[var(--bg-card)] text-[var(--ink-primary)]"
+                            : "bg-[var(--accent)] text-[var(--ink-primary)]"
                         }`}
                       >
                         {isSubcommittee ? "อนุกรรมการ" : "กรรมการสโมสรฯ"}
                       </span>
+                      <span className="text-xs text-[var(--ink-secondary)] truncate">
+                        {member.department}
+                      </span>
                     </div>
 
-                    <span className="absolute bottom-0 right-0 flex h-8 w-8 sm:h-9 sm:w-9 items-center justify-center bg-[#FFE600] text-[#080B11] group-hover:bg-[#080B11] group-hover:text-[#FFE600] transition-colors">
-                      <ArrowUpRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-                    </span>
-
-                    <span className="absolute bottom-0 left-0 right-8 sm:right-9 bg-[#080B11]/90 px-2.5 sm:px-3 py-1.5 sm:py-2 text-[10px] sm:text-[11px] font-mono text-slate-200 border-t border-white/10 group-hover:text-[#FFE600] transition-colors truncate">
-                      ดูหน้าที่และช่องทางติดต่อ
-                    </span>
-                  </button>
-
-                  {/* Card Footer */}
-                  <div className="p-3 sm:p-4 flex-1 flex flex-col justify-between gap-1.5 select-text">
-                    <div>
-                      <p className="font-mono text-[10px] sm:text-xs font-semibold text-[#080B11]/75 truncate">
-                        {member.role}
-                      </p>
-                      <h3 className="mt-1 text-sm sm:text-base font-bold text-[#080B11] leading-snug truncate">
-                        {member.name}{" "}
-                        {member.nickname && (
-                          <span className="text-xs sm:text-sm font-medium text-slate-600">
-                            ({member.nickname})
-                          </span>
-                        )}
-                      </h3>
-                      <p className="mt-0.5 text-[11px] sm:text-xs text-slate-600 truncate">
-                        {member.yearAndMajor}
-                      </p>
-                      {member.bio && (
-                        <p className="hidden sm:line-clamp-2 mt-2 text-xs text-slate-600 leading-relaxed">
-                          {member.bio}
-                        </p>
+                    <h3 className="font-display text-base sm:text-lg font-bold text-[var(--ink-primary)] leading-snug">
+                      {member.name}
+                      {member.nickname && (
+                        <span className="ml-1.5 text-sm font-medium text-[var(--ink-secondary)]">
+                          ({member.nickname})
+                        </span>
                       )}
-                    </div>
+                    </h3>
+
+                    <p className="text-xs sm:text-sm font-medium text-[var(--ink-primary)]/85">
+                      {member.role}
+                    </p>
+                    <p className="text-xs text-[var(--ink-secondary)]">
+                      {member.yearAndMajor}
+                    </p>
                   </div>
                 </article>
               );
@@ -351,7 +324,7 @@ export function MembersSection({
         >
           <div
             data-modal-scroll="true"
-            className={`relative w-full max-w-3xl max-h-[90vh] overflow-y-auto border border-white/20 bg-[#080B11] text-white shadow-[0_32px_90px_rgba(0,0,0,0.8)] select-text ${
+            className={`relative w-full max-w-3xl max-h-[90vh] overflow-y-auto border border-white/20 bg-[var(--bg-ink)] text-[var(--ink-on-dark)] shadow-[0_32px_90px_rgba(0,0,0,0.8)] select-text ${
               closingModal ? "animate-modal-panel-out" : "animate-modal-panel"
             }`}
             onClick={(e) => e.stopPropagation()}
@@ -360,13 +333,13 @@ export function MembersSection({
               type="button"
               onClick={closeModal}
               aria-label="ปิดหน้าต่าง"
-              className="group absolute top-0 right-0 z-10 flex h-11 w-11 items-center justify-center bg-[#FFE600] text-[#080B11] hover:bg-white active:scale-95 transition-all duration-150"
+              className="group absolute top-0 right-0 z-10 flex h-11 w-11 items-center justify-center bg-[var(--accent)] text-[var(--ink-primary)] hover:bg-white active:scale-95 transition-[transform,background-color] duration-150"
             >
               <X className="h-5 w-5 transition-transform duration-200 group-hover:rotate-90" />
             </button>
 
             <div className="grid grid-cols-1 md:grid-cols-12">
-              <div className="md:col-span-5 bg-[#0D131F] border-b md:border-b-0 md:border-r border-white/15 overflow-hidden">
+              <div className="md:col-span-5 bg-[var(--bg-surface)] border-b md:border-b-0 md:border-r border-[var(--border-dark)] overflow-hidden">
                 <div className="aspect-[4/5] w-full h-full">
                   <img
                     src={selectedMember.imageUrl || FALLBACK_MEMBER_IMG}
@@ -387,15 +360,15 @@ export function MembersSection({
                   className="pr-10 animate-modal-content"
                 >
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className="bg-[#FFE600] px-2.5 py-1 text-xs font-bold text-[#080B11]">
+                    <span className="bg-[var(--accent)] px-2.5 py-1 font-display text-xs font-bold text-[var(--ink-primary)]">
                       {selectedMember.role}
                     </span>
-                    <span className="border border-white/25 bg-[#080B11] px-2.5 py-1 font-mono text-xs font-semibold text-[#FFE600]">
+                    <span className="border border-white/25 bg-[var(--bg-ink)] px-2.5 py-1 font-display text-xs font-semibold text-[var(--accent)]">
                       {getMemberGroup(selectedMember) === "subcommittee"
                         ? "อนุกรรมการ"
                         : "กรรมการสโมสรฯ"}
                     </span>
-                    <span className="border border-white/20 bg-[#0D131F] px-2.5 py-1 text-xs text-slate-200">
+                    <span className="border border-[var(--border-dark)] bg-[var(--bg-surface)] px-2.5 py-1 text-xs text-slate-200">
                       {selectedMember.department}
                     </span>
                   </div>
@@ -406,7 +379,7 @@ export function MembersSection({
                   >
                     {selectedMember.name}
                     {selectedMember.nickname && (
-                      <span className="ml-2 text-lg font-medium text-[#FFE600]">
+                      <span className="ml-2 text-lg font-medium text-[var(--accent)]">
                         ({selectedMember.nickname})
                       </span>
                     )}
@@ -418,11 +391,11 @@ export function MembersSection({
 
                 <div
                   style={{ animationDelay: "120ms" }}
-                  className="space-y-1.5 border-t border-white/10 pt-4 animate-modal-content"
+                  className="space-y-1.5 border-t border-[var(--border-dark)] pt-4 animate-modal-content"
                 >
-                  <p className="font-mono text-[11px] uppercase tracking-wider text-[#FFE600]">
-                    RESPONSIBILITIES // หน้าที่ความรับผิดชอบ
-                  </p>
+                  <h4 className="font-display text-xs font-semibold text-[var(--accent)]">
+                    หน้าที่ความรับผิดชอบ
+                  </h4>
                   <p className="text-sm sm:text-base text-slate-200 leading-relaxed">
                     {selectedMember.bio ||
                       "ปฏิบัติหน้าที่ร่วมขับเคลื่อนกิจกรรมและสวัสดิการนักศึกษาคณะวิทยาศาสตร์ ม.อ."}
@@ -432,20 +405,20 @@ export function MembersSection({
                 {selectedMember.quote && (
                   <blockquote
                     style={{ animationDelay: "170ms" }}
-                    className="border border-white/15 bg-[#0D131F] p-4 text-sm italic text-slate-300 flex gap-3 animate-modal-content"
+                    className="border-t border-b border-[var(--border-dark)] py-3.5 text-sm italic text-slate-300 flex gap-3 animate-modal-content"
                   >
-                    <Quote className="h-4 w-4 shrink-0 text-[#FFE600] mt-0.5" />
+                    <Quote className="h-4 w-4 shrink-0 text-[var(--accent)] mt-0.5" />
                     <span>“{selectedMember.quote}”</span>
                   </blockquote>
                 )}
 
                 <div
                   style={{ animationDelay: "220ms" }}
-                  className="pt-3 border-t border-white/10 space-y-3 animate-modal-content"
+                  className="pt-2 space-y-3 animate-modal-content"
                 >
-                  <p className="font-mono text-[11px] uppercase tracking-wider text-slate-300">
-                    DIRECT CONTACTS // ช่องทางติดต่อส่วนตัว
-                  </p>
+                  <h4 className="font-display text-xs font-semibold text-slate-300">
+                    ช่องทางติดต่อส่วนตัว
+                  </h4>
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                     {selectedMember.contacts.line && (
@@ -454,11 +427,11 @@ export function MembersSection({
                         onClick={() =>
                           handleCopy(selectedMember.contacts.line!, "line")
                         }
-                        className="group flex items-center justify-between gap-2 border border-[#FFE600]/45 bg-[#FFE600]/10 px-3.5 py-2.5 text-left text-xs sm:text-sm text-[#FFE600] hover:bg-[#FFE600] hover:text-[#080B11] active:scale-[0.98] transition-all duration-150"
+                        className="group flex items-center justify-between gap-2 border border-[var(--accent)]/50 bg-[var(--accent)]/10 px-3.5 py-2.5 text-left text-xs sm:text-sm text-[var(--accent)] hover:bg-[var(--accent)] hover:text-[var(--ink-primary)] active:scale-[0.98] transition-[transform,background-color,color] duration-150"
                       >
                         <span className="flex items-center gap-2 truncate">
                           <MessageCircle className="h-4 w-4 shrink-0" />
-                          <span className="truncate">
+                          <span className="font-mono truncate">
                             LINE: {selectedMember.contacts.line}
                           </span>
                         </span>
@@ -482,7 +455,7 @@ export function MembersSection({
                         }
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="group flex items-center justify-between gap-2 border border-white/20 bg-[#0D131F] px-3.5 py-2.5 text-xs sm:text-sm text-white hover:border-[#FFE600] hover:text-[#FFE600] active:scale-[0.98] transition-all duration-150"
+                        className="group flex items-center justify-between gap-2 border border-[var(--border-dark)] bg-[var(--bg-surface)] px-3.5 py-2.5 text-xs sm:text-sm text-white hover:border-[var(--accent)] hover:text-[var(--accent)] active:scale-[0.98] transition-[transform,border-color,color] duration-150"
                       >
                         <span className="flex items-center gap-2 truncate">
                           <Instagram className="h-4 w-4 shrink-0" />
@@ -501,7 +474,7 @@ export function MembersSection({
                         }
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="group flex items-center justify-between gap-2 border border-white/20 bg-[#0D131F] px-3.5 py-2.5 text-xs sm:text-sm text-white hover:border-[#FFE600] hover:text-[#FFE600] active:scale-[0.98] transition-all duration-150"
+                        className="group flex items-center justify-between gap-2 border border-[var(--border-dark)] bg-[var(--bg-surface)] px-3.5 py-2.5 text-xs sm:text-sm text-white hover:border-[var(--accent)] hover:text-[var(--accent)] active:scale-[0.98] transition-[transform,border-color,color] duration-150"
                       >
                         <span className="flex items-center gap-2 truncate">
                           <Share2 className="h-4 w-4 shrink-0" />
@@ -514,7 +487,7 @@ export function MembersSection({
                     {selectedMember.contacts.email && (
                       <a
                         href={`mailto:${selectedMember.contacts.email}`}
-                        className="group flex items-center justify-between gap-2 border border-white/20 bg-[#0D131F] px-3.5 py-2.5 text-xs sm:text-sm text-white hover:border-[#FFE600] hover:text-[#FFE600] active:scale-[0.98] transition-all duration-150"
+                        className="group flex items-center justify-between gap-2 border border-[var(--border-dark)] bg-[var(--bg-surface)] px-3.5 py-2.5 text-xs sm:text-sm text-white hover:border-[var(--accent)] hover:text-[var(--accent)] active:scale-[0.98] transition-[transform,border-color,color] duration-150"
                       >
                         <span className="flex items-center gap-2 truncate">
                           <Mail className="h-4 w-4 shrink-0" />

@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useCallback, useEffect, useMemo, useState } from "react";
+import React, { useCallback, useEffect, useState } from "react";
 import { ContactSection } from "@/components/ContactSection";
 import {
   CoverSlide,
@@ -23,21 +23,6 @@ export function SlideDeck({ config, members, services }: SlideDeckProps) {
   const [introRunKey, setIntroRunKey] = useState(0);
   const [activeSectionId, setActiveSectionId] = useState<string>("top");
   const [scrollProgress, setScrollProgress] = useState(0);
-  const [showNavbar, setShowNavbar] = useState(false);
-
-  const stats = useMemo(() => {
-    const committeeCount = members.filter(
-      (m) => m.group !== "subcommittee"
-    ).length;
-    const subcommitteeCount = members.filter(
-      (m) => m.group === "subcommittee"
-    ).length;
-    return {
-      servicesCount: services.length,
-      committeeCount,
-      subcommitteeCount,
-    };
-  }, [members, services.length]);
 
   // Opening full-screen SAMO SCI 69 Logo zoom & fade animation
   useEffect(() => {
@@ -57,7 +42,7 @@ export function SlideDeck({ config, members, services }: SlideDeckProps) {
     return () => window.clearTimeout(timer);
   }, [introRunKey]);
 
-  // Scroll progress & navbar visibility
+  // Scroll progress tracking via requestAnimationFrame
   useEffect(() => {
     let rafId = 0;
 
@@ -67,7 +52,6 @@ export function SlideDeck({ config, members, services }: SlideDeckProps) {
         document.documentElement.scrollHeight - window.innerHeight;
       const pct = docHeight > 0 ? (scrollTop / docHeight) * 100 : 0;
       setScrollProgress(Math.max(0, Math.min(100, pct)));
-      setShowNavbar(scrollTop > window.innerHeight * 0.45);
       rafId = 0;
     };
 
@@ -128,7 +112,7 @@ export function SlideDeck({ config, members, services }: SlideDeckProps) {
   }, []);
 
   return (
-    <div className="min-h-screen w-full bg-[#080B11] text-white overflow-x-clip">
+    <div className="min-h-screen w-full bg-[var(--bg-paper)] text-[var(--ink-primary)]">
       {showIntro && (
         <IntroOverlay runKey={introRunKey} onSkip={() => setShowIntro(false)} />
       )}
@@ -136,28 +120,25 @@ export function SlideDeck({ config, members, services }: SlideDeckProps) {
       <Navbar
         activeSectionId={activeSectionId}
         scrollProgress={scrollProgress}
-        visible={showNavbar}
         onNavigate={scrollToSection}
       />
 
       <main>
         <CoverSlide
           config={config}
-          isActive={true}
           introDone={!showIntro}
-          stats={stats}
           onSelectSection={scrollToSection}
           onReplayIntro={handleReplayIntro}
         />
 
-        <WhoWeAreSlide config={config} isActive={true} />
+        <WhoWeAreSlide config={config} />
 
-        <MembersSection members={members} isActive={true} />
+        <MembersSection members={members} />
 
-        <ServicesSection services={services} isActive={true} />
+        <ServicesSection services={services} />
       </main>
 
-      <ContactSection config={config} isActive={true} />
+      <ContactSection config={config} />
     </div>
   );
 }

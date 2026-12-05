@@ -48,7 +48,7 @@ function getStatusBadge(status: ServiceStatus) {
       };
     case "coming_soon":
       return {
-        label: "เร็วๆ นี้",
+        label: "เร็ว ๆ นี้",
         className: "border-white/25 bg-[var(--bg-ink)] text-slate-200",
       };
     case "maintenance":
@@ -307,7 +307,7 @@ export function ServicesSection({ services }: ServicesSectionProps) {
                         </span>
                       ) : isComingSoon ? (
                         <span className="shrink-0 border border-[var(--border-dark)] bg-[var(--bg-ink)] px-3 py-2 font-display text-xs text-slate-300 cursor-not-allowed">
-                          เร็วๆ นี้
+                          เร็ว ๆ นี้
                         </span>
                       ) : (
                         <a

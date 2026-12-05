@@ -235,7 +235,7 @@ export function ServicesTab({
                 className="w-full border border-white/20 bg-[#080B11] px-3.5 py-2.5 text-sm text-white focus:border-[#FFE600] focus:outline-none"
               >
                 <option value="active">เปิดใช้งาน</option>
-                <option value="coming_soon">เร็วๆ นี้</option>
+                <option value="coming_soon">เร็ว ๆ นี้</option>
                 <option value="maintenance">ปิดปรับปรุง</option>
               </select>
             </div>
@@ -335,7 +335,7 @@ export function ServicesTab({
                         {srv.status === "active"
                           ? "เปิดใช้งาน"
                           : srv.status === "coming_soon"
-                            ? "เร็วๆ นี้"
+                            ? "เร็ว ๆ นี้"
                             : "ปิดปรับปรุง"}
                       </span>
                       {srv.featured && (

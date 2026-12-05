@@ -260,7 +260,7 @@ export const INITIAL_HUB_DATA: HubDatabase = {
       yearAndMajor: "ชั้นปีที่ 2 · คณิตศาสตร์ประยุกต์",
       bio: "ประสานงานทีมติวเตอร์รุ่นพี่ รวบรวมเอกสารสรุปและแนวข้อสอบเข้าคลัง SCI Study Hub และช่วยจัดอบรมทักษะวิชาการประจำภาคเรียน",
       quote: "ชีทดีและแนวข้อสอบที่เข้าถึงง่าย ช่วยลดความกังวลก่อนสอบให้เพื่อนทุกคน",
-      imageUrl: "/assets/members/member-1.svg",
+      imageUrl: "/assets/members/member-9.svg",
       order: 9,
       contacts: {
         instagram: "https://instagram.com/boss.mathpsu",
@@ -278,7 +278,7 @@ export const INITIAL_HUB_DATA: HubDatabase = {
       yearAndMajor: "ชั้นปีที่ 2 · ชีวเคมี",
       bio: "ช่วยวางแผนงานลงทะเบียนกิจกรรมรับน้อง ดูแลจุดบริการน้ำดื่มและสวัสดิการนักศึกษาในวันจัดโครงการต่าง ๆ ของคณะวิทยาศาสตร์",
       quote: "รายละเอียดเล็ก ๆ หน้างานคือกุญแจสำคัญที่ทำให้งานราบรื่นและอบอุ่น",
-      imageUrl: "/assets/members/member-2.svg",
+      imageUrl: "/assets/members/member-10.svg",
       order: 10,
       contacts: {
         instagram: "https://instagram.com/mind.biochem",
@@ -296,7 +296,7 @@ export const INITIAL_HUB_DATA: HubDatabase = {
       yearAndMajor: "ชั้นปีที่ 1 · วิทยาการคอมพิวเตอร์",
       bio: "ร่วมถ่ายภาพและตัดต่อวิดีโอรีแคปกิจกรรม ดูแลกราฟิกประชาสัมพันธ์บน IG/FB และช่วยอัปเดตข้อมูลข่าวสารบนเว็บไซต์สโมสร",
       quote: "เก็บทุกโมเมนต์สำคัญของชาววิทย์ ม.อ. ให้สื่อสารออกไปอย่างมีชีวิตชีวา",
-      imageUrl: "/assets/members/member-3.svg",
+      imageUrl: "/assets/members/member-11.svg",
       order: 11,
       contacts: {
         instagram: "https://instagram.com/q.mediapsu",
@@ -314,7 +314,7 @@ export const INITIAL_HUB_DATA: HubDatabase = {
       yearAndMajor: "ชั้นปีที่ 2 · เคมี",
       bio: "ช่วยตรวจนับสต็อกอุปกรณ์สโมสร ประสานคิวจองลานแปดเหลี่ยมและห้องกิจกรรม พร้อมดูแลการรับ-คืนพัสดุให้รวดเร็วและตรวจสอบได้",
       quote: "อุปกรณ์ครบ สถานที่พร้อม เพื่อให้ทุกชมรมในคณะจัดกิจกรรมได้เต็มที่",
-      imageUrl: "/assets/members/member-4.svg",
+      imageUrl: "/assets/members/member-12.svg",
       order: 12,
       contacts: {
         instagram: "https://instagram.com/prae.chempsu",

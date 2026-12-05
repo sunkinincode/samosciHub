@@ -39,7 +39,12 @@ export function MembersSection({
   const [activeGroup, setActiveGroup] = useState<"all" | MemberGroup>("all");
   const [activeDept, setActiveDept] = useState<string>("ทั้งหมด");
   const [searchQuery, setSearchQuery] = useState("");
-  const [showAll, setShowAll] = useState(false);
+  const [expandedGroups, setExpandedGroups] = useState<
+    Record<MemberGroup, boolean>
+  >({
+    committee: false,
+    subcommittee: false,
+  });
   const [selectedMember, setSelectedMember] = useState<Member | null>(null);
   const [closingModal, setClosingModal] = useState(false);
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
@@ -109,18 +114,18 @@ export function MembersSection({
 
   const visibleCommittee = useMemo(
     () =>
-      isFiltering || showAll
+      isFiltering || expandedGroups.committee
         ? committeeList
         : committeeList.slice(0, INITIAL_VISIBLE_COUNT),
-    [committeeList, isFiltering, showAll]
+    [committeeList, isFiltering, expandedGroups.committee]
   );
 
   const visibleSubcommittee = useMemo(
     () =>
-      isFiltering || showAll
+      isFiltering || expandedGroups.subcommittee
         ? subcommitteeList
         : subcommitteeList.slice(0, INITIAL_VISIBLE_COUNT),
-    [subcommitteeList, isFiltering, showAll]
+    [subcommitteeList, isFiltering, expandedGroups.subcommittee]
   );
 
   const orderedVisibleMembers = useMemo(
@@ -128,20 +133,18 @@ export function MembersSection({
     [visibleCommittee, visibleSubcommittee]
   );
 
-  const hiddenCount = Math.max(
-    0,
-    filteredMembers.length - orderedVisibleMembers.length
-  );
-
   const selectedIndex = useMemo(() => {
     if (!selectedMember) return -1;
     return orderedVisibleMembers.findIndex((m) => m.id === selectedMember.id);
   }, [orderedVisibleMembers, selectedMember]);
 
+  const resetGroupExpansion = () =>
+    setExpandedGroups({ committee: false, subcommittee: false });
+
   const handleSelectGroup = (group: "all" | MemberGroup) => {
     setActiveGroup(group);
     setActiveDept("ทั้งหมด");
-    setShowAll(false);
+    resetGroupExpansion();
   };
 
   const openModal = useCallback((member: Member) => {
@@ -286,7 +289,7 @@ export function MembersSection({
     <section
       id="members"
       aria-label="ทำเนียบสโมสรนักศึกษา กรรมการและอนุกรรมการ"
-      className="scroll-mt-16 w-full bg-[var(--bg-paper)] text-[var(--ink-primary)] py-20 sm:py-28 border-t border-[var(--border-light)]"
+      className="scroll-mt-16 w-full bg-[var(--bg-paper)] bg-architectural-grid text-[var(--ink-primary)] py-20 sm:py-28 border-t border-[var(--border-light)]"
     >
       <div className="mx-auto max-w-[1280px] w-full px-5 sm:px-8 lg:px-12 space-y-8 sm:space-y-10">
         <div className="space-y-5">
@@ -372,7 +375,7 @@ export function MembersSection({
                   value={activeDept}
                   onChange={(e) => {
                     setActiveDept(e.target.value);
-                    setShowAll(false);
+                    resetGroupExpansion();
                   }}
                   className="w-full sm:w-auto appearance-none border border-[var(--border-light)] bg-[var(--bg-card)] pl-3 pr-8 py-2 font-display text-xs sm:text-sm text-[var(--ink-primary)] focus:border-[var(--ink-primary)] focus:outline-none transition-colors duration-150 cursor-pointer"
                 >
@@ -398,7 +401,7 @@ export function MembersSection({
                   value={searchQuery}
                   onChange={(e) => {
                     setSearchQuery(e.target.value);
-                    setShowAll(false);
+                    resetGroupExpansion();
                   }}
                   placeholder="ค้นหาชื่อ ชื่อเล่น หรือตำแหน่ง..."
                   className="w-full border border-[var(--border-light)] bg-[var(--bg-card)] pl-9 pr-3 py-2 text-xs sm:text-sm text-[var(--ink-primary)] placeholder:text-slate-500 focus:border-[var(--ink-primary)] focus:outline-none transition-colors duration-150"
@@ -502,7 +505,13 @@ export function MembersSection({
                                 e.currentTarget.src = FALLBACK_MEMBER_IMG;
                               }
                             }}
-                            className="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.045]"
+                            className={`h-full w-full transition-transform duration-500 ease-out group-hover:scale-[1.045] ${
+                              (member.imageUrl || FALLBACK_MEMBER_IMG)
+                                .toLowerCase()
+                                .endsWith(".svg")
+                                ? "object-contain"
+                                : "object-cover object-top"
+                            }`}
                           />
 
                           <span
@@ -553,24 +562,29 @@ export function MembersSection({
                       </article>
                     ))}
                   </div>
+
+                  {!isFiltering && group.total > INITIAL_VISIBLE_COUNT && (
+                    <div className="pt-2 flex justify-center">
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setExpandedGroups((prev) => ({
+                            ...prev,
+                            [group.id]: !prev[group.id],
+                          }))
+                        }
+                        className="border border-[var(--ink-primary)] bg-[var(--bg-card)] px-5 py-2 font-display text-xs sm:text-sm font-semibold text-[var(--ink-primary)] hover:bg-[var(--accent)] active:scale-[0.98] transition-[transform,background-color] duration-150"
+                      >
+                        {expandedGroups[group.id]
+                          ? `ย่อรายชื่อ${group.title}`
+                          : `แสดง${group.title}ทั้งหมด (+${
+                              group.total - group.list.length
+                            } คน)`}
+                      </button>
+                    </div>
+                  )}
                 </div>
               ))}
-
-            {!isFiltering &&
-              (hiddenCount > 0 ||
-                (showAll && filteredMembers.length > INITIAL_VISIBLE_COUNT)) && (
-                <div className="pt-2 flex justify-center">
-                  <button
-                    type="button"
-                    onClick={() => setShowAll((prev) => !prev)}
-                    className="border border-[var(--ink-primary)] bg-[var(--bg-card)] px-6 py-2.5 font-display text-xs sm:text-sm font-semibold text-[var(--ink-primary)] hover:bg-[var(--accent)] active:scale-[0.98] transition-[transform,background-color] duration-150"
-                  >
-                    {hiddenCount > 0
-                      ? `แสดงรายชื่อทั้งหมด (+${hiddenCount} คน)`
-                      : "ย่อรายชื่อ"}
-                  </button>
-                </div>
-              )}
           </div>
         )}
       </div>

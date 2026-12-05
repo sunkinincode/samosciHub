@@ -30,6 +30,10 @@ export function Navbar({
 }: NavbarProps) {
   const [mobileOpen, setMobileOpen] = useState(false);
   const clampedProgress = Math.max(0, Math.min(100, scrollProgress));
+  const isDarkSection =
+    activeSectionId === "about" ||
+    activeSectionId === "services" ||
+    activeSectionId === "contact";
 
   const handleNavClick = (
     e: React.MouseEvent<HTMLAnchorElement>,
@@ -41,7 +45,13 @@ export function Navbar({
   };
 
   return (
-    <header className="fixed top-0 inset-x-0 z-40 border-b border-[var(--border-light)] bg-[var(--bg-paper)]/95 backdrop-blur-md text-[var(--ink-primary)]">
+    <header
+      className={`fixed top-0 inset-x-0 z-40 border-b backdrop-blur-md transition-[background-color,border-color,color] duration-300 ${
+        isDarkSection
+          ? "border-[var(--border-dark)] bg-[var(--bg-ink)]/95 text-[var(--ink-on-dark)]"
+          : "border-[var(--border-light)] bg-[var(--bg-paper)]/95 text-[var(--ink-primary)]"
+      }`}
+    >
       <div className="mx-auto max-w-[1280px] px-5 sm:px-8 lg:px-12">
         <div className="flex h-16 items-center justify-between gap-6">
           <a
@@ -50,7 +60,11 @@ export function Navbar({
             className="flex items-center shrink-0"
           >
             <img
-              src="/assets/logo-text.svg"
+              src={
+                isDarkSection
+                  ? "/assets/logo-text-white.svg"
+                  : "/assets/logo-text.svg"
+              }
               alt="สโมสรนักศึกษาคณะวิทยาศาสตร์ ม.อ."
               className="h-8 sm:h-9 w-auto object-contain"
             />
@@ -69,16 +83,24 @@ export function Navbar({
                   aria-current={isActive ? "page" : undefined}
                   onClick={(e) => handleNavClick(e, item.href)}
                   className={`relative py-1.5 font-display text-sm transition-colors duration-150 ${
-                    isActive
-                      ? "font-semibold text-[var(--ink-primary)]"
-                      : "font-medium text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]"
+                    isDarkSection
+                      ? isActive
+                        ? "font-semibold text-[var(--accent)]"
+                        : "font-medium text-slate-300 hover:text-white"
+                      : isActive
+                        ? "font-semibold text-[var(--ink-primary)]"
+                        : "font-medium text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]"
                   }`}
                 >
                   {item.label}
                   {isActive && (
                     <span
                       aria-hidden="true"
-                      className="absolute inset-x-0 -bottom-[1px] h-[2px] bg-[var(--ink-primary)]"
+                      className={`absolute inset-x-0 -bottom-[1px] h-[2px] ${
+                        isDarkSection
+                          ? "bg-[var(--accent)]"
+                          : "bg-[var(--ink-primary)]"
+                      }`}
                     />
                   )}
                 </a>
@@ -90,7 +112,11 @@ export function Navbar({
             type="button"
             onClick={() => setMobileOpen((prev) => !prev)}
             aria-label={mobileOpen ? "ปิดเมนู" : "เปิดเมนู"}
-            className="md:hidden inline-flex items-center justify-center border border-[var(--border-light)] bg-[var(--bg-card)] p-2 text-[var(--ink-primary)] hover:border-[var(--ink-primary)] active:scale-95 transition-[transform,border-color] duration-150"
+            className={`md:hidden inline-flex items-center justify-center border p-2 active:scale-95 transition-[transform,border-color,background-color] duration-150 ${
+              isDarkSection
+                ? "border-[var(--border-dark)] bg-[var(--bg-surface)] text-white hover:border-[var(--accent)]"
+                : "border-[var(--border-light)] bg-[var(--bg-card)] text-[var(--ink-primary)] hover:border-[var(--ink-primary)]"
+            }`}
           >
             {mobileOpen ? (
               <X className="h-5 w-5" />
@@ -102,7 +128,11 @@ export function Navbar({
       </div>
 
       {/* 2px GPU Scroll Progress Hairline */}
-      <div className="h-[2px] w-full bg-black/[0.06] overflow-hidden">
+      <div
+        className={`h-[2px] w-full overflow-hidden ${
+          isDarkSection ? "bg-white/10" : "bg-black/[0.06]"
+        }`}
+      >
         <div
           className="h-full w-full bg-[var(--accent)] origin-left transition-transform duration-75"
           style={{
@@ -112,7 +142,13 @@ export function Navbar({
       </div>
 
       {mobileOpen && (
-        <div className="md:hidden border-t border-[var(--border-light)] bg-[var(--bg-card)]">
+        <div
+          className={`md:hidden border-t ${
+            isDarkSection
+              ? "border-[var(--border-dark)] bg-[var(--bg-ink)]"
+              : "border-[var(--border-light)] bg-[var(--bg-card)]"
+          }`}
+        >
           <div className="px-5 py-4 space-y-1">
             {NAV_ITEMS.map((item) => {
               const isActive = item.id === activeSectionId;
@@ -124,7 +160,9 @@ export function Navbar({
                   className={`flex items-center justify-between px-3 py-2.5 font-display text-sm transition-colors duration-150 ${
                     isActive
                       ? "bg-[var(--accent)] text-[var(--ink-primary)] font-semibold"
-                      : "text-[var(--ink-primary)] hover:bg-[var(--bg-paper)]"
+                      : isDarkSection
+                        ? "text-slate-200 hover:bg-[var(--bg-surface)]"
+                        : "text-[var(--ink-primary)] hover:bg-[var(--bg-paper)]"
                   }`}
                 >
                   <span>{item.label}</span>

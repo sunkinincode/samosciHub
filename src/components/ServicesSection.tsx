@@ -60,9 +60,21 @@ export function ServicesSection({ services }: ServicesSectionProps) {
     <section
       id="services"
       aria-label="เว็บไซต์บริการของทางสโมสร"
-      className="w-full bg-[var(--bg-ink)] text-[var(--ink-on-dark)] py-20 sm:py-28 border-t border-[var(--border-dark)]"
+      className="relative overflow-hidden w-full bg-[var(--bg-ink)] text-[var(--ink-on-dark)] py-20 sm:py-28 border-t border-[var(--border-dark)]"
     >
-      <div className="mx-auto max-w-[1280px] w-full px-5 sm:px-8 lg:px-12 space-y-8 sm:space-y-10">
+      {/* Subtle Dome Pavilion Architectural Backdrop */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none select-none absolute -top-6 right-0 w-[420px] sm:w-[560px] lg:w-[680px] opacity-[0.07]"
+      >
+        <img
+          src="/assets/dome-blueprint.png"
+          alt=""
+          className="w-full h-auto object-contain invert"
+        />
+      </div>
+
+      <div className="relative z-10 mx-auto max-w-[1280px] w-full px-5 sm:px-8 lg:px-12 space-y-8 sm:space-y-10">
         <ScrollReveal className="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-2">
           <div className="max-w-2xl space-y-2.5">
             <ScrollReveal variant="clip-up">

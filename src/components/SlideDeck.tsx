@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useCallback, useEffect, useState } from "react";
+import { ArrowUp } from "lucide-react";
 import { ContactSection } from "@/components/ContactSection";
 import {
   CoverSlide,
@@ -139,6 +140,20 @@ export function SlideDeck({ config, members, services }: SlideDeckProps) {
       </main>
 
       <ContactSection config={config} />
+
+      {/* Back-to-Top Architectural Button */}
+      <button
+        type="button"
+        onClick={() => scrollToSection("#top")}
+        aria-label="กลับขึ้นด้านบน"
+        className={`fixed bottom-6 right-5 z-30 flex h-10 w-10 items-center justify-center border border-[var(--ink-primary)] bg-[var(--accent)] text-[var(--ink-primary)] hover:bg-[var(--bg-ink)] hover:text-[var(--accent)] hover:border-[var(--accent)] active:scale-95 transition-[transform,opacity,background-color,color,border-color] duration-200 ${
+          scrollProgress > 18
+            ? "opacity-100 translate-y-0 pointer-events-auto"
+            : "opacity-0 translate-y-3 pointer-events-none"
+        }`}
+      >
+        <ArrowUp className="h-4 w-4" />
+      </button>
     </div>
   );
 }

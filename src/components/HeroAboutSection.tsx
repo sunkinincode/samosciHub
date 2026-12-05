@@ -1,6 +1,6 @@
 "use client";
 
-import React from "react";
+import React, { useCallback, useRef } from "react";
 import {
   ArrowDown,
   ArrowUpRight,
@@ -47,14 +47,18 @@ export function IntroOverlay({ runKey, onSkip }: IntroOverlayProps) {
           alt="SAMO SCI 69"
           className="w-60 sm:w-80 md:w-[420px] h-auto object-contain animate-logo-zoom select-none"
         />
+        <span className="mt-6 h-[1px] w-40 sm:w-56 bg-[#FFE600] origin-center animate-intro-hairline" />
       </div>
 
       <button
         type="button"
         onClick={onSkip}
-        className="absolute bottom-6 right-6 border border-white/20 bg-[#0D131F] px-3.5 py-2 font-mono text-xs text-slate-300 hover:border-[#FFE600] hover:text-[#FFE600] transition-colors"
+        className="group absolute bottom-6 right-6 border border-white/20 bg-[#0D131F] px-3.5 py-2 font-mono text-xs text-slate-300 hover:border-[#FFE600] hover:text-[#FFE600] active:scale-[0.98] transition-all duration-200"
       >
-        ข้ามอินโทร →
+        ข้ามอินโทร{" "}
+        <span className="inline-block transition-transform duration-200 group-hover:translate-x-1">
+          →
+        </span>
       </button>
     </div>
   );
@@ -63,6 +67,7 @@ export function IntroOverlay({ runKey, onSkip }: IntroOverlayProps) {
 interface CoverSlideProps {
   config: SiteConfig;
   isActive: boolean;
+  introDone: boolean;
   onSelectSlide: (index: number) => void;
   onReplayIntro: () => void;
 }
@@ -70,13 +75,42 @@ interface CoverSlideProps {
 export function CoverSlide({
   config,
   isActive,
+  introDone,
   onSelectSlide,
   onReplayIntro,
 }: CoverSlideProps) {
+  const revealReady = isActive && introDone;
+  const blueprintWrapRef = useRef<HTMLDivElement | null>(null);
+
+  const handleMouseMove = useCallback((e: React.MouseEvent<HTMLElement>) => {
+    const target = blueprintWrapRef.current;
+    if (!target) return;
+    if (
+      !window.matchMedia("(pointer: fine)").matches ||
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    ) {
+      return;
+    }
+    const rect = e.currentTarget.getBoundingClientRect();
+    const nx = (e.clientX - rect.left) / rect.width - 0.5;
+    const ny = (e.clientY - rect.top) / rect.height - 0.5;
+    const tx = (-nx * 16).toFixed(1);
+    const ty = (-ny * 12).toFixed(1);
+    target.style.transform = `translate3d(${tx}px, ${ty}px, 0)`;
+  }, []);
+
+  const handleMouseLeave = useCallback(() => {
+    const target = blueprintWrapRef.current;
+    if (!target) return;
+    target.style.transform = "translate3d(0px, 0px, 0)";
+  }, []);
+
   return (
     <section
       id="top"
       aria-label="หน้าปกแนะนำตัว สโมสรนักศึกษาคณะวิทยาศาสตร์"
+      onMouseMove={handleMouseMove}
+      onMouseLeave={handleMouseLeave}
       className="h-full w-full bg-[#F4F4F0] text-[#080B11] flex flex-col md:grid md:grid-cols-12 overflow-hidden"
     >
       {/* Top on Mobile / Left Column on Desktop (#FFE600 Sidebar) */}
@@ -93,7 +127,13 @@ export function CoverSlide({
           />
         </button>
 
-        <div className="hidden md:block space-y-6 w-full">
+        <div
+          className={`hidden md:block space-y-6 w-full transition-[transform,opacity] duration-700 ease-out delay-150 ${
+            revealReady
+              ? "opacity-100 translate-y-0"
+              : "opacity-0 translate-y-4"
+          }`}
+        >
           <div className="border-t border-black/20 pt-5 space-y-1">
             <p className="font-mono text-2xl font-bold tracking-tight text-[#080B11]">
               01 / 06
@@ -103,15 +143,26 @@ export function CoverSlide({
             </p>
           </div>
 
-          <div className="border-t border-black/20 pt-4">
+          <div className="border-t border-black/20 pt-4 space-y-3">
             <button
               type="button"
               onClick={() => onSelectSlide(1)}
-              className="inline-flex items-center gap-2 font-mono text-xs font-semibold uppercase tracking-wider text-[#080B11] hover:underline underline-offset-4"
+              className="group inline-flex items-center gap-2 font-mono text-xs font-semibold uppercase tracking-wider text-[#080B11] hover:underline underline-offset-4 active:scale-[0.98] transition-transform duration-150"
             >
-              <ArrowDown className="h-3.5 w-3.5" />
+              <ArrowDown className="h-3.5 w-3.5 transition-transform duration-200 group-hover:translate-y-0.5" />
               <span>SCROLL FOR MORE</span>
             </button>
+
+            <div>
+              <button
+                type="button"
+                onClick={onReplayIntro}
+                className="group inline-flex items-center gap-1.5 border border-black/25 px-2.5 py-1.5 font-mono text-[11px] font-semibold text-[#080B11] hover:bg-[#080B11] hover:text-[#FFE600] active:scale-[0.97] transition-all duration-150"
+              >
+                <RotateCcw className="h-3 w-3 transition-transform duration-300 group-hover:-rotate-90" />
+                <span>รีเพลย์อินโทร</span>
+              </button>
+            </div>
           </div>
         </div>
 
@@ -122,9 +173,9 @@ export function CoverSlide({
           <button
             type="button"
             onClick={onReplayIntro}
-            className="inline-flex items-center gap-1.5 border border-black/25 px-2.5 py-1 font-mono text-[11px] font-semibold text-[#080B11]"
+            className="group inline-flex items-center gap-1.5 border border-black/25 px-2.5 py-1 font-mono text-[11px] font-semibold text-[#080B11] active:scale-[0.97] transition-transform duration-150"
           >
-            <RotateCcw className="h-3 w-3" />
+            <RotateCcw className="h-3 w-3 transition-transform duration-300 group-hover:-rotate-90" />
             <span>อินโทร</span>
           </button>
         </div>
@@ -133,43 +184,72 @@ export function CoverSlide({
       {/* Bottom on Mobile / Right Off-White Canvas on Desktop */}
       <div className="md:col-span-9 flex-1 min-h-0 bg-[#F4F4F0] flex flex-col justify-between overflow-hidden">
         {/* Vertically Centered Editorial Title + Clean Wireframe */}
-        <div className="px-5 pr-9 sm:px-10 lg:px-14 py-4 sm:py-8 lg:py-12 flex-1 flex flex-col justify-center gap-4 sm:gap-6 lg:gap-8 min-h-0">
-          <div
-            className={`max-w-4xl space-y-2.5 sm:space-y-3 transition-all duration-700 ${
-              isActive
-                ? "opacity-100 translate-y-0"
-                : "opacity-0 translate-y-4"
-            }`}
-          >
-            <h1 className="animate-slide-reveal font-display text-[1.85rem] sm:text-5xl lg:text-[3.75rem] font-bold tracking-[-0.03em] text-[#080B11] leading-[1.08]">
-              {config.heroTitle}
-            </h1>
-            <p className="animate-slide-reveal delay-100 text-base sm:text-xl lg:text-2xl font-medium text-[#080B11]/80">
-              {config.heroSubtitle}
-            </p>
-            <p className="animate-slide-reveal delay-200 max-w-2xl text-xs sm:text-base lg:text-lg text-slate-700 leading-relaxed">
-              {config.heroTagline}
-            </p>
+        <div className="pl-5 pr-12 sm:pl-10 sm:pr-14 lg:pl-14 lg:pr-20 py-4 sm:py-8 lg:py-12 flex-1 flex flex-col justify-center gap-4 sm:gap-6 lg:gap-8 min-h-0">
+          <div className="max-w-4xl space-y-2.5 sm:space-y-3">
+            <div className="overflow-hidden">
+              <h1
+                className={`font-display text-[1.85rem] sm:text-5xl lg:text-[3.75rem] font-bold tracking-[-0.03em] text-[#080B11] leading-[1.08] transition-[transform,opacity] duration-700 ease-out delay-75 ${
+                  revealReady
+                    ? "opacity-100 translate-y-0"
+                    : "opacity-0 translate-y-[105%]"
+                }`}
+              >
+                {config.heroTitle}
+              </h1>
+            </div>
+            <div className="overflow-hidden">
+              <p
+                className={`text-base sm:text-xl lg:text-2xl font-medium text-[#080B11]/80 transition-[transform,opacity] duration-700 ease-out delay-[160ms] ${
+                  revealReady
+                    ? "opacity-100 translate-y-0"
+                    : "opacity-0 translate-y-[105%]"
+                }`}
+              >
+                {config.heroSubtitle}
+              </p>
+            </div>
+            <div className="overflow-hidden">
+              <p
+                className={`max-w-2xl text-xs sm:text-base lg:text-lg text-slate-700 leading-relaxed transition-[transform,opacity] duration-700 ease-out delay-[240ms] ${
+                  revealReady
+                    ? "opacity-100 translate-y-0"
+                    : "opacity-0 translate-y-[105%]"
+                }`}
+              >
+                {config.heroTagline}
+              </p>
+            </div>
           </div>
 
-          <div className="animate-slide-reveal delay-300 relative w-full flex items-end justify-end min-h-0">
-            <img
-              src="/assets/bsc-blueprint.png"
-              alt="ภาพเส้นสายสถาปัตยกรรมอาคารศูนย์วิทยาศาสตร์ คณะวิทยาศาสตร์ ม.อ."
-              className="w-full max-w-3xl h-auto max-h-[24vh] sm:max-h-[34vh] lg:max-h-[40vh] object-contain object-right-bottom mix-blend-multiply opacity-90 select-none"
-            />
+          <div
+            className={`relative w-full flex items-end justify-end min-h-0 transition-[transform,opacity] duration-700 ease-out delay-300 ${
+              revealReady
+                ? "opacity-100 translate-y-0"
+                : "opacity-0 translate-y-6"
+            }`}
+          >
+            <div
+              ref={blueprintWrapRef}
+              className="w-full flex justify-end transition-transform duration-300 ease-out will-change-transform"
+            >
+              <img
+                src="/assets/bsc-blueprint.png"
+                alt="ภาพเส้นสายสถาปัตยกรรมอาคารศูนย์วิทยาศาสตร์ คณะวิทยาศาสตร์ ม.อ."
+                className="w-full max-w-3xl h-auto max-h-[24vh] sm:max-h-[34vh] lg:max-h-[40vh] object-contain object-right-bottom mix-blend-multiply opacity-90 select-none"
+              />
+            </div>
           </div>
         </div>
 
         {/* Flush Bottom Strip */}
-        <div className="px-5 pr-9 sm:px-10 lg:px-14 py-4 sm:py-5 border-t border-black/15 flex flex-col sm:flex-row sm:items-center justify-between gap-1.5 bg-[#F4F4F0] shrink-0">
+        <div className="pl-5 pr-12 sm:pl-10 sm:pr-14 lg:pl-14 lg:pr-20 py-4 sm:py-5 border-t border-black/15 flex flex-col sm:flex-row sm:items-center justify-between gap-1.5 bg-[#F4F4F0] shrink-0">
           <button
             type="button"
             onClick={() => onSelectSlide(1)}
-            className="inline-flex items-center gap-2 font-mono text-xs font-semibold uppercase tracking-wider text-[#080B11] hover:underline underline-offset-4"
+            className="group inline-flex items-center gap-2 font-mono text-xs font-semibold uppercase tracking-wider text-[#080B11] hover:underline underline-offset-4 active:scale-[0.98] transition-transform duration-150"
           >
             <span>01 // SCROLL FOR MORE</span>
-            <ArrowDown className="h-3.5 w-3.5" />
+            <ArrowDown className="h-3.5 w-3.5 transition-transform duration-200 group-hover:translate-y-0.5" />
           </button>
           <p className="hidden sm:block text-xs text-slate-700 max-w-md">
             ศูนย์กลางข้อมูล คณะกรรมการ เว็บไซต์บริการ และช่องทางติดต่อของชาววิทยาศาสตร์ ม.อ.
@@ -190,26 +270,46 @@ export function WhoWeAreSlide({ config, isActive }: WhoWeAreSlideProps) {
     <section
       id="about"
       aria-label="เราคือใคร"
-      className="h-full w-full bg-[#080B11] text-white flex items-center justify-center px-6 pr-9 sm:px-10 lg:px-14 py-6 lg:py-10 overflow-hidden"
+      className="h-full w-full bg-[#080B11] text-white flex items-center justify-center pl-6 pr-12 sm:pl-10 sm:pr-14 lg:pl-14 lg:pr-20 py-6 lg:py-10 overflow-y-auto overflow-x-hidden"
     >
-      <div
-        className={`mx-auto max-w-4xl w-full text-center space-y-4 sm:space-y-6 transition-all duration-700 delay-100 ${
-          isActive ? "opacity-100 translate-y-0" : "opacity-0 translate-y-5"
-        }`}
-      >
-        <h2 className="font-display text-3xl sm:text-5xl lg:text-6xl font-bold tracking-[-0.03em] text-white leading-[1.1]">
-          {config.whoWeAreTitle}
-        </h2>
+      <div className="mx-auto my-auto max-w-4xl w-full text-center space-y-4 sm:space-y-6">
+        <div className="overflow-hidden">
+          <h2
+            className={`font-display text-3xl sm:text-5xl lg:text-6xl font-bold tracking-[-0.03em] text-white leading-[1.1] transition-[transform,opacity] duration-700 ease-out delay-75 ${
+              isActive
+                ? "opacity-100 translate-y-0"
+                : "opacity-0 translate-y-[105%]"
+            }`}
+          >
+            {config.whoWeAreTitle}
+          </h2>
+        </div>
 
-        <p className="text-base sm:text-2xl lg:text-3xl font-medium text-[#FFE600] leading-snug">
-          {config.whoWeAreSubtitle}
-        </p>
+        <div className="overflow-hidden">
+          <p
+            className={`text-base sm:text-2xl lg:text-3xl font-medium text-[#FFE600] leading-snug transition-[transform,opacity] duration-700 ease-out delay-[160ms] ${
+              isActive
+                ? "opacity-100 translate-y-0"
+                : "opacity-0 translate-y-[105%]"
+            }`}
+          >
+            {config.whoWeAreSubtitle}
+          </p>
+        </div>
 
-        <p className="mx-auto max-w-3xl text-sm sm:text-xl lg:text-2xl text-slate-300 leading-relaxed">
+        <p
+          className={`mx-auto max-w-3xl text-sm sm:text-xl lg:text-2xl text-slate-300 leading-relaxed transition-[transform,opacity] duration-700 ease-out delay-200 ${
+            isActive ? "opacity-100 translate-y-0" : "opacity-0 translate-y-5"
+          }`}
+        >
           {config.whoWeAreDescription}
         </p>
 
-        <p className="pt-2 sm:pt-4 font-mono text-[11px] sm:text-xs tracking-widest text-slate-500">
+        <p
+          className={`pt-2 sm:pt-4 font-mono text-[11px] sm:text-xs tracking-widest text-slate-500 transition-[transform,opacity] duration-700 ease-out delay-300 ${
+            isActive ? "opacity-100 translate-y-0" : "opacity-0 translate-y-4"
+          }`}
+        >
           SLIDE 02 / 06 · WHO WE ARE
         </p>
       </div>
@@ -227,7 +327,7 @@ export function WhatWeDoSlide({ config, isActive }: WhatWeDoSlideProps) {
     <section
       id="what-we-do"
       aria-label="สโมสรนักศึกษาทำอะไร"
-      className="h-full w-full bg-[#080B11] text-white flex items-center justify-center px-5 pr-9 sm:px-10 lg:px-14 py-4 lg:py-10 overflow-hidden"
+      className="h-full w-full bg-[#080B11] text-white flex items-center justify-center pl-5 pr-12 sm:pl-10 sm:pr-14 lg:pl-14 lg:pr-20 py-5 lg:py-10 overflow-y-auto overflow-x-hidden"
     >
       <div className="mx-auto max-w-[1360px] w-full space-y-4 sm:space-y-6 lg:space-y-8 my-auto">
         <div
@@ -236,9 +336,17 @@ export function WhatWeDoSlide({ config, isActive }: WhatWeDoSlideProps) {
           }`}
         >
           <div className="max-w-2xl">
-            <h2 className="font-display text-2xl sm:text-4xl lg:text-5xl font-bold tracking-[-0.025em] text-white">
-              {config.whatWeDoTitle}
-            </h2>
+            <div className="overflow-hidden">
+              <h2
+                className={`font-display text-2xl sm:text-4xl lg:text-5xl font-bold tracking-[-0.025em] text-white transition-[transform,opacity] duration-700 ease-out delay-75 ${
+                  isActive
+                    ? "opacity-100 translate-y-0"
+                    : "opacity-0 translate-y-[105%]"
+                }`}
+              >
+                {config.whatWeDoTitle}
+              </h2>
+            </div>
             <p className="mt-1 sm:mt-2 text-xs sm:text-base lg:text-lg text-slate-300">
               {config.whatWeDoSubtitle}
             </p>
@@ -256,65 +364,75 @@ export function WhatWeDoSlide({ config, isActive }: WhatWeDoSlideProps) {
               <div
                 key={item.id}
                 style={{ transitionDelay: `${140 + idx * 70}ms` }}
-                className={`group relative flex flex-col justify-between p-3 sm:p-4 lg:p-6 border-r border-b border-white/15 transition-all duration-700 ${
-                  isPrimary
-                    ? "bg-[#FFE600] text-[#080B11]"
-                    : "bg-[#0D131F] text-white hover:bg-[#111A2B]"
-                } ${
+                className={`border-r border-b border-white/15 transition-[transform,opacity] duration-700 ease-out ${
                   isActive
                     ? "opacity-100 translate-y-0"
                     : "opacity-0 translate-y-6"
                 }`}
               >
-                <div>
-                  <div className="flex items-start justify-between gap-2">
-                    <div
-                      className={`flex h-8 w-8 sm:h-10 sm:w-10 items-center justify-center border ${
-                        isPrimary
-                          ? "border-[#080B11]/25 bg-[#080B11]/10"
-                          : "border-white/15 bg-[#080B11]"
-                      }`}
-                    >
-                      {renderMissionIcon(item.icon, isPrimary)}
-                    </div>
-
-                    <div
-                      className={`flex h-6 w-6 sm:h-8 sm:w-8 items-center justify-center ${
-                        isPrimary
-                          ? "bg-[#080B11] text-[#FFE600]"
-                          : "bg-[#FFE600] text-[#080B11]"
-                      }`}
-                    >
-                      <ArrowUpRight className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
-                    </div>
-                  </div>
-
-                  <h3
-                    className={`mt-2.5 sm:mt-5 text-xs sm:text-base lg:text-lg font-bold leading-snug ${
-                      isPrimary ? "text-[#080B11]" : "text-white"
-                    }`}
-                  >
-                    {item.title}
-                  </h3>
-
-                  <p
-                    className={`mt-1.5 sm:mt-2.5 text-[11px] sm:text-xs lg:text-sm leading-relaxed line-clamp-3 sm:line-clamp-none ${
-                      isPrimary ? "text-[#080B11]/85" : "text-slate-300"
-                    }`}
-                  >
-                    {item.description}
-                  </p>
-                </div>
-
-                <p
-                  className={`mt-2.5 sm:mt-5 pt-2 sm:pt-3 border-t font-mono text-[10px] sm:text-[11px] truncate ${
+                <div
+                  className={`group relative h-full flex flex-col justify-between p-3 sm:p-4 lg:p-6 transition-[transform,background-color] duration-200 ease-out hover:-translate-y-1 ${
                     isPrimary
-                      ? "border-[#080B11]/20 text-[#080B11]/80"
-                      : "border-white/10 text-slate-400"
+                      ? "bg-[#FFE600] text-[#080B11]"
+                      : "bg-[#0D131F] text-white hover:bg-[#111A2B]"
                   }`}
                 >
-                  {item.badge}
-                </p>
+                  <span
+                    aria-hidden="true"
+                    className={`pointer-events-none absolute top-0 inset-x-0 h-[2px] origin-left scale-x-0 group-hover:scale-x-100 transition-transform duration-300 ease-out ${
+                      isPrimary ? "bg-[#080B11]" : "bg-[#FFE600]"
+                    }`}
+                  />
+                  <div>
+                    <div className="flex items-start justify-between gap-2">
+                      <div
+                        className={`flex h-8 w-8 sm:h-10 sm:w-10 items-center justify-center border transition-transform duration-200 group-hover:scale-105 ${
+                          isPrimary
+                            ? "border-[#080B11]/25 bg-[#080B11]/10"
+                            : "border-white/15 bg-[#080B11]"
+                        }`}
+                      >
+                        {renderMissionIcon(item.icon, isPrimary)}
+                      </div>
+
+                      <div
+                        className={`flex h-6 w-6 sm:h-8 sm:w-8 items-center justify-center ${
+                          isPrimary
+                            ? "bg-[#080B11] text-[#FFE600]"
+                            : "bg-[#FFE600] text-[#080B11]"
+                        }`}
+                      >
+                        <ArrowUpRight className="h-3.5 w-3.5 sm:h-4 sm:w-4 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                      </div>
+                    </div>
+
+                    <h3
+                      className={`mt-2.5 sm:mt-5 text-xs sm:text-base lg:text-lg font-bold leading-snug ${
+                        isPrimary ? "text-[#080B11]" : "text-white"
+                      }`}
+                    >
+                      {item.title}
+                    </h3>
+
+                    <p
+                      className={`mt-1.5 sm:mt-2.5 text-[11px] sm:text-xs lg:text-sm leading-relaxed line-clamp-3 sm:line-clamp-none ${
+                        isPrimary ? "text-[#080B11]/85" : "text-slate-300"
+                      }`}
+                    >
+                      {item.description}
+                    </p>
+                  </div>
+
+                  <p
+                    className={`mt-2.5 sm:mt-5 pt-2 sm:pt-3 border-t font-mono text-[10px] sm:text-[11px] truncate ${
+                      isPrimary
+                        ? "border-[#080B11]/20 text-[#080B11]/80"
+                        : "border-white/10 text-slate-400"
+                    }`}
+                  >
+                    {item.badge}
+                  </p>
+                </div>
               </div>
             );
           })}

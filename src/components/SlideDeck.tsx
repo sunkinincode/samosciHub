@@ -37,6 +37,7 @@ export function SlideDeck({ config, members, services }: SlideDeckProps) {
   const isTransitioningRef = useRef(false);
   const decayTimerRef = useRef<number | null>(null);
   const transitionTimerRef = useRef<number | null>(null);
+  const touchStartXRef = useRef<number | null>(null);
   const touchStartYRef = useRef<number | null>(null);
   const touchTargetRef = useRef<HTMLElement | null>(null);
 
@@ -233,6 +234,7 @@ export function SlideDeck({ config, members, services }: SlideDeckProps) {
   // Touch Swipe Accumulator for Mobile/Tablet
   const handleTouchStart = (e: React.TouchEvent<HTMLDivElement>) => {
     if (showIntro || isModalOpen) return;
+    touchStartXRef.current = e.touches[0]?.clientX ?? null;
     touchStartYRef.current = e.touches[0]?.clientY ?? null;
     touchTargetRef.current = e.target as HTMLElement | null;
   };
@@ -247,10 +249,22 @@ export function SlideDeck({ config, members, services }: SlideDeckProps) {
       return;
     }
 
+    const currentX = e.touches[0]?.clientX;
     const currentY = e.touches[0]?.clientY;
     if (typeof currentY !== "number") return;
 
     const deltaY = touchStartYRef.current - currentY;
+    const deltaX =
+      typeof currentX === "number" && touchStartXRef.current !== null
+        ? touchStartXRef.current - currentX
+        : 0;
+
+    // Prevent vertical slide charging while swiping horizontal filter bars or mostly horizontal gestures
+    if (touchTargetRef.current?.closest('[data-horizontal-scroll="true"]')) {
+      if (Math.abs(deltaX) > Math.abs(deltaY)) return;
+    }
+    if (Math.abs(deltaX) > Math.abs(deltaY) * 1.1) return;
+
     if (Math.abs(deltaY) < 12) return;
 
     if (shouldDeferInnerScroll(touchTargetRef.current, deltaY)) {
@@ -270,6 +284,7 @@ export function SlideDeck({ config, members, services }: SlideDeckProps) {
 
   const handleTouchEnd = () => {
     touchTargetRef.current = null;
+    touchStartXRef.current = null;
     if (showIntro || isModalOpen || touchStartYRef.current === null) {
       touchStartYRef.current = null;
       return;
@@ -286,10 +301,13 @@ export function SlideDeck({ config, members, services }: SlideDeckProps) {
     }
   };
 
+  const isCharging = scrollCharge !== 0;
+  const chargeRatio = Math.abs(scrollCharge) / 100;
+
   const renderLayerStyle = (idx: number): React.CSSProperties => {
     if (idx === activeSlide) {
-      const tensionY = -(scrollCharge / 100) * 14;
-      const tensionScale = 1 - (Math.abs(scrollCharge) / 100) * 0.015;
+      const tensionY = -(scrollCharge / 100) * 28;
+      const tensionScale = 1 - chargeRatio * 0.035;
       return {
         transform: `translate3d(0, ${tensionY.toFixed(
           1
@@ -300,10 +318,37 @@ export function SlideDeck({ config, members, services }: SlideDeckProps) {
       };
     }
 
+    // Live Edge Peek for next slide when scrolling down
+    if (idx === activeSlide + 1 && scrollCharge > 0) {
+      const peekOffset = 100 - chargeRatio * 9;
+      return {
+        transform: `translate3d(0, ${peekOffset.toFixed(2)}%, 0) scale(1)`,
+        opacity: 1,
+        zIndex: 30,
+        pointerEvents: "none",
+        boxShadow: "0 -12px 40px rgba(8, 11, 17, 0.45)",
+      };
+    }
+
+    // Live Edge Peek for previous slide when scrolling up
+    if (idx === activeSlide - 1 && scrollCharge < 0) {
+      const peekY = -8 + chargeRatio * 4;
+      const peekScale = 0.92 + chargeRatio * 0.04;
+      const peekOpacity = 0.35 + chargeRatio * 0.45;
+      return {
+        transform: `translate3d(0, ${peekY.toFixed(
+          2
+        )}%, 0) scale(${peekScale.toFixed(4)})`,
+        opacity: peekOpacity,
+        zIndex: 15,
+        pointerEvents: "none",
+      };
+    }
+
     if (idx < activeSlide) {
       // Scale & Slide Curtain: previous slides recede upward and scale down behind
       return {
-        transform: "translate3d(0, -10%, 0) scale(0.9)",
+        transform: "translate3d(0, -8%, 0) scale(0.92)",
         opacity: 0,
         zIndex: 10,
         pointerEvents: "none",
@@ -320,6 +365,13 @@ export function SlideDeck({ config, members, services }: SlideDeckProps) {
   };
 
   const isLightSlide = activeSlide === 0 || activeSlide === 3;
+  const curtainClass = isCharging ? "slide-curtain-charging" : "slide-curtain";
+  const targetNav =
+    scrollCharge > 0
+      ? NAV_ITEMS[activeSlide + 1]
+      : scrollCharge < 0
+      ? NAV_ITEMS[activeSlide - 1]
+      : null;
 
   return (
     <div
@@ -336,16 +388,35 @@ export function SlideDeck({ config, members, services }: SlideDeckProps) {
         <IntroOverlay runKey={introRunKey} onSkip={() => setShowIntro(false)} />
       )}
 
+      {/* Razor-sharp Scroll-Charge Progress Hairline */}
+      <div
+        aria-hidden="true"
+        className="fixed top-0 inset-x-0 z-30 h-[2px] pointer-events-none"
+      >
+        <div
+          className={`h-full w-full ${
+            isLightSlide ? "bg-[#080B11]" : "bg-[#FFE600]"
+          }`}
+          style={{
+            transform: `scaleX(${(Math.abs(scrollCharge) / 100).toFixed(3)})`,
+            transformOrigin: scrollCharge >= 0 ? "left center" : "right center",
+            opacity: scrollCharge !== 0 ? 1 : 0,
+            transition: "transform 90ms linear, opacity 180ms ease-out",
+          }}
+        />
+      </div>
+
       {/* 6 Pinned 100dvh Curtain Slides */}
       <main className="relative h-full w-full overflow-hidden">
         <div
           aria-hidden={activeSlide !== 0}
           style={renderLayerStyle(0)}
-          className="absolute inset-0 h-full w-full slide-curtain"
+          className={`absolute inset-0 h-full w-full ${curtainClass}`}
         >
           <CoverSlide
             config={config}
             isActive={activeSlide === 0}
+            introDone={!showIntro}
             onSelectSlide={goToSlide}
             onReplayIntro={handleReplayIntro}
           />
@@ -354,7 +425,7 @@ export function SlideDeck({ config, members, services }: SlideDeckProps) {
         <div
           aria-hidden={activeSlide !== 1}
           style={renderLayerStyle(1)}
-          className="absolute inset-0 h-full w-full slide-curtain"
+          className={`absolute inset-0 h-full w-full ${curtainClass}`}
         >
           <WhoWeAreSlide config={config} isActive={activeSlide === 1} />
         </div>
@@ -362,7 +433,7 @@ export function SlideDeck({ config, members, services }: SlideDeckProps) {
         <div
           aria-hidden={activeSlide !== 2}
           style={renderLayerStyle(2)}
-          className="absolute inset-0 h-full w-full slide-curtain"
+          className={`absolute inset-0 h-full w-full ${curtainClass}`}
         >
           <WhatWeDoSlide config={config} isActive={activeSlide === 2} />
         </div>
@@ -370,7 +441,7 @@ export function SlideDeck({ config, members, services }: SlideDeckProps) {
         <div
           aria-hidden={activeSlide !== 3}
           style={renderLayerStyle(3)}
-          className="absolute inset-0 h-full w-full slide-curtain"
+          className={`absolute inset-0 h-full w-full ${curtainClass}`}
         >
           <MembersSection
             members={members}
@@ -382,7 +453,7 @@ export function SlideDeck({ config, members, services }: SlideDeckProps) {
         <div
           aria-hidden={activeSlide !== 4}
           style={renderLayerStyle(4)}
-          className="absolute inset-0 h-full w-full slide-curtain"
+          className={`absolute inset-0 h-full w-full ${curtainClass}`}
         >
           <ServicesSection services={services} isActive={activeSlide === 4} />
         </div>
@@ -390,11 +461,35 @@ export function SlideDeck({ config, members, services }: SlideDeckProps) {
         <div
           aria-hidden={activeSlide !== 5}
           style={renderLayerStyle(5)}
-          className="absolute inset-0 h-full w-full slide-curtain"
+          className={`absolute inset-0 h-full w-full ${curtainClass}`}
         >
           <ContactSection config={config} isActive={activeSlide === 5} />
         </div>
       </main>
+
+      {/* Architectural Scroll-Tension HUD */}
+      <div
+        aria-hidden="true"
+        className={`fixed bottom-4 left-1/2 -translate-x-1/2 z-40 pointer-events-none transition-[transform,opacity] duration-150 ${
+          isCharging && targetNav
+            ? "opacity-100 translate-y-0"
+            : "opacity-0 translate-y-2"
+        }`}
+      >
+        {targetNav && (
+          <div
+            className={`border px-3 py-1.5 font-mono text-[10px] sm:text-[11px] font-bold tracking-wider uppercase ${
+              isLightSlide
+                ? "border-[#080B11] bg-[#080B11] text-[#FFE600]"
+                : "border-[#FFE600] bg-[#FFE600] text-[#080B11]"
+            }`}
+          >
+            {scrollCharge > 0
+              ? `NEXT ${targetNav.shortCode} · ${targetNav.label} ↓`
+              : `PREV ${targetNav.shortCode} · ${targetNav.label} ↑`}
+          </div>
+        )}
+      </div>
 
       {/* Right-Side Architectural Slide Rail */}
       <aside
@@ -410,17 +505,17 @@ export function SlideDeck({ config, members, services }: SlideDeckProps) {
               onClick={() => goToSlide(item.index)}
               aria-label={`ไปยังสไลด์ ${item.shortCode} ${item.label}`}
               title={`${item.shortCode} · ${item.label}`}
-              className="group flex items-center gap-1.5 sm:gap-2 py-0.5 focus:outline-none"
+              className="group flex items-center gap-1.5 sm:gap-2 py-0.5 active:scale-95 transition-transform duration-150 focus:outline-none"
             >
               <span
-                className={`font-mono text-[9px] sm:text-[10px] transition-opacity ${
+                className={`font-mono text-[9px] sm:text-[10px] transition-all duration-200 ${
                   active
                     ? isLightSlide
-                      ? "opacity-100 font-bold text-[#080B11]"
-                      : "opacity-100 font-bold text-[#FFE600]"
+                      ? "opacity-100 translate-x-0 font-bold text-[#080B11]"
+                      : "opacity-100 translate-x-0 font-bold text-[#FFE600]"
                     : isLightSlide
-                    ? "opacity-0 group-hover:opacity-100 text-[#080B11]"
-                    : "opacity-0 group-hover:opacity-100 text-white"
+                    ? "opacity-0 translate-x-1 group-hover:opacity-100 group-hover:translate-x-0 text-[#080B11]"
+                    : "opacity-0 translate-x-1 group-hover:opacity-100 group-hover:translate-x-0 text-white"
                 }`}
               >
                 {item.shortCode}

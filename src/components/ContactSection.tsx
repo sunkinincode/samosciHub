@@ -62,7 +62,7 @@ export function ContactSection({
     <footer
       id="contact"
       aria-label="ช่องทางติดต่อสโมสรนักศึกษาและส่วนท้ายเว็บไซต์"
-      className="h-full w-full bg-[#080B11] text-white flex flex-col justify-center px-5 pr-10 sm:px-10 lg:px-14 py-4 lg:py-8 overflow-hidden"
+      className="h-full w-full bg-[#080B11] text-white flex flex-col justify-center pl-5 pr-12 sm:pl-10 sm:pr-14 lg:pl-14 lg:pr-20 py-4 lg:py-8 overflow-y-auto overflow-x-hidden"
     >
       <div className="mx-auto max-w-[1360px] w-full my-auto">
         <div
@@ -71,9 +71,17 @@ export function ContactSection({
           }`}
         >
           <div className="max-w-2xl">
-            <h2 className="font-display text-2xl sm:text-4xl lg:text-[2.5rem] font-bold tracking-[-0.025em] text-white">
-              ช่องทางติดต่อสโมสรนักศึกษา
-            </h2>
+            <div className="overflow-hidden">
+              <h2
+                className={`font-display text-2xl sm:text-4xl lg:text-[2.5rem] font-bold tracking-[-0.025em] text-white transition-[transform,opacity] duration-700 ease-out ${
+                  isActive
+                    ? "opacity-100 translate-y-0"
+                    : "opacity-0 translate-y-[105%]"
+                }`}
+              >
+                ช่องทางติดต่อสโมสรนักศึกษา
+              </h2>
+            </div>
             <p className="mt-0.5 sm:mt-1 text-xs sm:text-sm lg:text-base text-slate-300">
               เลือกติดต่อผ่านช่องทางที่สะดวก เรียงลำดับตามความเร็วในการตอบกลับ
               เพื่อการประสานงานและช่วยเหลือที่รวดเร็วที่สุด
@@ -89,10 +97,14 @@ export function ContactSection({
         <div className="mt-2.5 sm:mt-4 grid grid-cols-1 md:grid-cols-12 border border-white/15">
           {/* 1. LINE : SCI PSU XX (Solid #FFE600 Yellow Block) */}
           <div
-            className={`md:col-span-6 h-full flex flex-col justify-between bg-[#FFE600] text-[#080B11] p-3 sm:p-5 lg:p-6 border-b md:border-b-0 md:border-r border-black/15 transition-all duration-700 delay-100 ${
+            className={`group/tile relative md:col-span-6 h-full flex flex-col justify-between bg-[#FFE600] text-[#080B11] p-3 sm:p-5 lg:p-6 border-b md:border-b-0 md:border-r border-black/15 transition-all duration-700 delay-100 ${
               isActive ? "opacity-100 translate-y-0" : "opacity-0 translate-y-5"
             }`}
           >
+            <span
+              aria-hidden="true"
+              className="pointer-events-none absolute top-0 inset-x-0 h-[2px] bg-[#080B11] origin-left scale-x-0 group-hover/tile:scale-x-100 transition-transform duration-300 ease-out"
+            />
             <div className="space-y-2 sm:space-y-3">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="flex items-center gap-2.5 sm:gap-3">
@@ -151,7 +163,7 @@ export function ContactSection({
                           setCustomBatchXX("");
                           setSelectedBatchId(batch.id);
                         }}
-                        className={`px-2 sm:px-2.5 py-0.5 sm:py-1 font-mono text-[10px] sm:text-xs font-semibold border transition-colors ${
+                        className={`px-2 sm:px-2.5 py-0.5 sm:py-1 font-mono text-[10px] sm:text-xs font-semibold border active:scale-[0.97] transition-all duration-150 ${
                           active
                             ? "border-[#080B11] bg-[#080B11] text-[#FFE600]"
                             : "border-[#080B11]/25 bg-white/80 text-[#080B11] hover:bg-[#080B11]/10"
@@ -166,31 +178,36 @@ export function ContactSection({
 
               {/* Selected Batch Box */}
               <div className="border border-[#080B11]/25 bg-white p-2.5 sm:p-3 space-y-1">
-                <div className="flex items-center justify-between gap-2">
-                  <span className="font-mono text-xs sm:text-sm font-bold text-[#080B11]">
-                    {effectiveLineLabel}
-                  </span>
-                  <button
-                    type="button"
-                    onClick={() => copyText(effectiveLineLabel, "line-batch")}
-                    className="inline-flex items-center gap-1 border border-[#080B11]/25 bg-[#F4F4F0] px-2 py-0.5 sm:px-2.5 sm:py-1 font-mono text-[10px] sm:text-xs font-semibold text-[#080B11] hover:bg-[#080B11] hover:text-[#FFE600] transition-colors"
-                  >
-                    {copiedId === "line-batch" ? (
-                      <>
-                        <Check className="h-3 w-3 sm:h-3.5 sm:w-3.5" />
-                        <span>คัดลอกแล้ว</span>
-                      </>
-                    ) : (
-                      <>
-                        <Copy className="h-3 w-3 sm:h-3.5 sm:w-3.5" />
-                        <span>คัดลอกชื่อไลน์</span>
-                      </>
-                    )}
-                  </button>
+                <div
+                  key={effectiveLineLabel}
+                  className="space-y-1 animate-batch-swap"
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="font-mono text-xs sm:text-sm font-bold text-[#080B11]">
+                      {effectiveLineLabel}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => copyText(effectiveLineLabel, "line-batch")}
+                      className="inline-flex items-center gap-1 border border-[#080B11]/25 bg-[#F4F4F0] px-2 py-0.5 sm:px-2.5 sm:py-1 font-mono text-[10px] sm:text-xs font-semibold text-[#080B11] hover:bg-[#080B11] hover:text-[#FFE600] active:scale-[0.97] transition-all duration-150"
+                    >
+                      {copiedId === "line-batch" ? (
+                        <>
+                          <Check className="h-3 w-3 sm:h-3.5 sm:w-3.5 animate-copy-pop" />
+                          <span>คัดลอกแล้ว</span>
+                        </>
+                      ) : (
+                        <>
+                          <Copy className="h-3 w-3 sm:h-3.5 sm:w-3.5" />
+                          <span>คัดลอกชื่อไลน์</span>
+                        </>
+                      )}
+                    </button>
+                  </div>
+                  <p className="hidden sm:block text-xs text-slate-700">
+                    {effectiveLineDescription}
+                  </p>
                 </div>
-                <p className="hidden sm:block text-xs text-slate-700">
-                  {effectiveLineDescription}
-                </p>
               </div>
             </div>
 
@@ -204,10 +221,10 @@ export function ContactSection({
                 href={effectiveLineUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex w-full sm:w-auto shrink-0 items-center justify-center gap-1.5 sm:gap-2 bg-[#080B11] px-3 py-2 text-xs sm:text-sm font-bold text-[#FFE600] hover:bg-black transition-colors"
+                className="group inline-flex w-full sm:w-auto shrink-0 items-center justify-center gap-1.5 sm:gap-2 bg-[#080B11] px-3 py-2 text-xs sm:text-sm font-bold text-[#FFE600] hover:bg-black active:scale-[0.98] transition-all duration-150"
               >
                 <span>ติดต่อทาง LINE</span>
-                <ArrowUpRight className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
+                <ArrowUpRight className="h-3.5 w-3.5 sm:h-4 sm:w-4 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
               </a>
             </div>
           </div>
@@ -216,12 +233,16 @@ export function ContactSection({
           <div className="md:col-span-6 grid grid-cols-2 md:grid-cols-1 divide-x md:divide-x-0 md:divide-y divide-white/15 bg-[#0D131F]">
             {/* 2. Instagram : samosci.psu_official */}
             <div
-              className={`flex flex-col justify-between p-2.5 sm:p-5 hover:bg-[#111A2B] transition-all duration-700 delay-150 ${
+              className={`group/tile relative flex flex-col justify-between p-2.5 sm:p-5 hover:bg-[#111A2B] transition-all duration-700 delay-150 ${
                 isActive
                   ? "opacity-100 translate-y-0"
                   : "opacity-0 translate-y-5"
               }`}
             >
+              <span
+                aria-hidden="true"
+                className="pointer-events-none absolute top-0 inset-x-0 h-[2px] bg-[#FFE600] origin-left scale-x-0 group-hover/tile:scale-x-100 transition-transform duration-300 ease-out"
+              />
               <div className="space-y-1.5 sm:space-y-2">
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1.5 sm:gap-2.5">
                   <div className="flex items-center gap-1.5 sm:gap-3 min-w-0">
@@ -261,10 +282,10 @@ export function ContactSection({
                     type="button"
                     onClick={() => copyText(config.igHandle, "ig-handle")}
                     aria-label="คัดลอกชื่อ Instagram"
-                    className="inline-flex h-7 w-7 sm:h-8 sm:w-8 shrink-0 items-center justify-center border border-white/20 bg-[#080B11] text-slate-300 hover:border-[#FFE600] hover:text-[#FFE600] transition-colors"
+                    className="inline-flex h-7 w-7 sm:h-8 sm:w-8 shrink-0 items-center justify-center border border-white/20 bg-[#080B11] text-slate-300 hover:border-[#FFE600] hover:text-[#FFE600] active:scale-[0.95] transition-all duration-150"
                   >
                     {copiedId === "ig-handle" ? (
-                      <Check className="h-3.5 w-3.5 text-[#FFE600]" />
+                      <Check className="h-3.5 w-3.5 text-[#FFE600] animate-copy-pop" />
                     ) : (
                       <Copy className="h-3.5 w-3.5" />
                     )}
@@ -274,11 +295,11 @@ export function ContactSection({
                     href={config.igUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex flex-1 sm:flex-none items-center justify-center gap-1 sm:gap-2 bg-[#FFE600] px-2 py-1.5 sm:px-3 sm:py-1.5 text-[11px] sm:text-xs font-bold text-[#080B11] hover:bg-white transition-colors"
+                    className="group inline-flex flex-1 sm:flex-none items-center justify-center gap-1 sm:gap-2 bg-[#FFE600] px-2 py-1.5 sm:px-3 sm:py-1.5 text-[11px] sm:text-xs font-bold text-[#080B11] hover:bg-white active:scale-[0.98] transition-all duration-150"
                   >
                     <span className="sm:hidden">เปิด IG</span>
                     <span className="hidden sm:inline">เปิด Instagram</span>
-                    <ArrowUpRight className="h-3 w-3 sm:h-3.5 sm:w-3.5" />
+                    <ArrowUpRight className="h-3 w-3 sm:h-3.5 sm:w-3.5 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
                   </a>
                 </div>
               </div>
@@ -286,12 +307,16 @@ export function ContactSection({
 
             {/* 3. Facebook : SCIstudentPSU */}
             <div
-              className={`flex flex-col justify-between p-2.5 sm:p-5 hover:bg-[#111A2B] transition-all duration-700 delay-200 ${
+              className={`group/tile relative flex flex-col justify-between p-2.5 sm:p-5 hover:bg-[#111A2B] transition-all duration-700 delay-200 ${
                 isActive
                   ? "opacity-100 translate-y-0"
                   : "opacity-0 translate-y-5"
               }`}
             >
+              <span
+                aria-hidden="true"
+                className="pointer-events-none absolute top-0 inset-x-0 h-[2px] bg-[#FFE600] origin-left scale-x-0 group-hover/tile:scale-x-100 transition-transform duration-300 ease-out"
+              />
               <div className="space-y-1.5 sm:space-y-2">
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1.5 sm:gap-2.5">
                   <div className="flex items-center gap-1.5 sm:gap-3 min-w-0">
@@ -331,10 +356,10 @@ export function ContactSection({
                     type="button"
                     onClick={() => copyText(config.fbName, "fb-name")}
                     aria-label="คัดลอกชื่อ Facebook"
-                    className="inline-flex h-7 w-7 sm:h-8 sm:w-8 shrink-0 items-center justify-center border border-white/20 bg-[#080B11] text-slate-300 hover:border-[#FFE600] hover:text-[#FFE600] transition-colors"
+                    className="inline-flex h-7 w-7 sm:h-8 sm:w-8 shrink-0 items-center justify-center border border-white/20 bg-[#080B11] text-slate-300 hover:border-[#FFE600] hover:text-[#FFE600] active:scale-[0.95] transition-all duration-150"
                   >
                     {copiedId === "fb-name" ? (
-                      <Check className="h-3.5 w-3.5 text-[#FFE600]" />
+                      <Check className="h-3.5 w-3.5 text-[#FFE600] animate-copy-pop" />
                     ) : (
                       <Copy className="h-3.5 w-3.5" />
                     )}
@@ -344,11 +369,11 @@ export function ContactSection({
                     href={config.fbUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex flex-1 sm:flex-none items-center justify-center gap-1 sm:gap-2 bg-[#FFE600] px-2 py-1.5 sm:px-3 sm:py-1.5 text-[11px] sm:text-xs font-bold text-[#080B11] hover:bg-white transition-colors"
+                    className="group inline-flex flex-1 sm:flex-none items-center justify-center gap-1 sm:gap-2 bg-[#FFE600] px-2 py-1.5 sm:px-3 sm:py-1.5 text-[11px] sm:text-xs font-bold text-[#080B11] hover:bg-white active:scale-[0.98] transition-all duration-150"
                   >
                     <span className="sm:hidden">เปิด FB</span>
                     <span className="hidden sm:inline">เปิด Facebook</span>
-                    <ArrowUpRight className="h-3 w-3 sm:h-3.5 sm:w-3.5" />
+                    <ArrowUpRight className="h-3 w-3 sm:h-3.5 sm:w-3.5 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
                   </a>
                 </div>
               </div>
@@ -379,9 +404,9 @@ export function ContactSection({
 
           <Link
             href="/admin"
-            className="inline-flex shrink-0 items-center gap-1.5 sm:gap-2 border border-white/20 bg-[#0D131F] px-2.5 py-1.5 sm:px-4 sm:py-2 font-mono text-[10px] sm:text-xs text-slate-200 hover:border-[#FFE600] hover:text-[#FFE600] transition-colors"
+            className="group inline-flex shrink-0 items-center gap-1.5 sm:gap-2 border border-white/20 bg-[#0D131F] px-2.5 py-1.5 sm:px-4 sm:py-2 font-mono text-[10px] sm:text-xs text-slate-200 hover:border-[#FFE600] hover:text-[#FFE600] active:scale-[0.98] transition-all duration-150"
           >
-            <ShieldCheck className="h-3.5 w-3.5 text-[#FFE600]" />
+            <ShieldCheck className="h-3.5 w-3.5 text-[#FFE600] transition-transform duration-200 group-hover:scale-110" />
             <span>ระบบหลังบ้าน (Admin)</span>
           </Link>
         </div>

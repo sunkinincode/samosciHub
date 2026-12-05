@@ -36,6 +36,9 @@ export function ServicesSection({
   const [selectedCategory, setSelectedCategory] = useState<string>("ทั้งหมด");
   const [searchQuery, setSearchQuery] = useState("");
   const [pageIndex, setPageIndex] = useState(0);
+  const [navDirection, setNavDirection] = useState<"next" | "prev" | "filter">(
+    "filter"
+  );
   const [isMobile, setIsMobile] = useState(false);
 
   useEffect(() => {
@@ -81,20 +84,29 @@ export function ServicesSection({
   }, [filteredServices, safePageIndex, perPage]);
 
   const handleSelectCategory = (cat: string) => {
+    setNavDirection("filter");
     setSelectedCategory(cat);
     setPageIndex(0);
   };
 
   const handleSearchChange = (value: string) => {
+    setNavDirection("filter");
     setSearchQuery(value);
     setPageIndex(0);
   };
+
+  const cardAnimClass =
+    navDirection === "next"
+      ? "animate-card-from-right"
+      : navDirection === "prev"
+      ? "animate-card-from-left"
+      : "animate-card-swap";
 
   return (
     <section
       id="services"
       aria-label="เว็บไซต์บริการของทางสโมสร"
-      className="h-full w-full bg-[#080B11] text-white flex items-center justify-center px-5 pr-9 sm:px-10 lg:px-14 py-4 lg:py-10 overflow-hidden"
+      className="h-full w-full bg-[#080B11] text-white flex items-center justify-center pl-5 pr-12 sm:pl-10 sm:pr-14 lg:pl-14 lg:pr-20 py-4 lg:py-10 overflow-y-auto overflow-x-hidden"
     >
       <div className="mx-auto max-w-[1360px] w-full my-auto">
         <div
@@ -103,9 +115,17 @@ export function ServicesSection({
           }`}
         >
           <div className="max-w-2xl">
-            <h2 className="font-display text-2xl sm:text-4xl lg:text-[2.75rem] font-bold tracking-[-0.025em] text-white">
-              เว็บไซต์บริการของทางสโมสร
-            </h2>
+            <div className="overflow-hidden">
+              <h2
+                className={`font-display text-2xl sm:text-4xl lg:text-[2.75rem] font-bold tracking-[-0.025em] text-white transition-[transform,opacity] duration-700 ease-out ${
+                  isActive
+                    ? "opacity-100 translate-y-0"
+                    : "opacity-0 translate-y-[105%]"
+                }`}
+              >
+                เว็บไซต์บริการของทางสโมสร
+              </h2>
+            </div>
             <p className="mt-1 sm:mt-2 text-xs sm:text-base text-slate-300">
               ศูนย์รวมเว็บแอปและระบบบริการออนไลน์สำหรับนักศึกษาคณะวิทยาศาสตร์ ม.อ.
               พร้อมอัปเดตและเพิ่มบริการใหม่ๆ ผ่านระบบหลังบ้านได้ตลอดเวลา
@@ -123,7 +143,10 @@ export function ServicesSection({
             isActive ? "opacity-100 translate-y-0" : "opacity-0 translate-y-4"
           }`}
         >
-          <div className="flex overflow-x-auto max-w-full sm:flex-wrap gap-1.5 pb-1 sm:pb-0">
+          <div
+            data-horizontal-scroll="true"
+            className="flex overflow-x-auto max-w-full sm:flex-wrap gap-1.5 pr-3 pb-1 sm:pr-0 sm:pb-0"
+          >
             {categories.map((cat) => {
               const active = cat === selectedCategory;
               return (
@@ -131,7 +154,7 @@ export function ServicesSection({
                   key={cat}
                   type="button"
                   onClick={() => handleSelectCategory(cat)}
-                  className={`shrink-0 px-2.5 sm:px-3 py-1 sm:py-1.5 text-[11px] sm:text-xs font-medium border transition-colors ${
+                  className={`shrink-0 px-2.5 sm:px-3 py-1 sm:py-1.5 text-[11px] sm:text-xs font-medium border active:scale-[0.97] transition-all duration-150 ${
                     active
                       ? "border-[#FFE600] bg-[#FFE600] text-[#080B11] font-semibold"
                       : "border-white/15 bg-[#0D131F] text-slate-300 hover:border-white/50 hover:text-white"
@@ -151,7 +174,7 @@ export function ServicesSection({
                 value={searchQuery}
                 onChange={(e) => handleSearchChange(e.target.value)}
                 placeholder="ค้นหาเว็บไซต์บริการ..."
-                className="w-full border border-white/20 bg-[#0D131F] pl-8 sm:pl-9 pr-3 py-1 sm:py-1.5 text-xs sm:text-sm text-white placeholder:text-slate-400 focus:border-[#FFE600] focus:outline-none"
+                className="w-full border border-white/20 bg-[#0D131F] pl-8 sm:pl-9 pr-3 py-1 sm:py-1.5 text-xs sm:text-sm text-white placeholder:text-slate-400 focus:border-[#FFE600] focus:outline-none transition-colors duration-200"
               />
             </div>
 
@@ -159,12 +182,15 @@ export function ServicesSection({
               <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
                 <button
                   type="button"
-                  onClick={() => setPageIndex((p) => Math.max(0, p - 1))}
+                  onClick={() => {
+                    setNavDirection("prev");
+                    setPageIndex((p) => Math.max(0, p - 1));
+                  }}
                   disabled={safePageIndex === 0}
                   aria-label="ดูบริการชุดก่อนหน้า"
-                  className="inline-flex items-center gap-1 border border-white/20 bg-[#0D131F] px-2.5 sm:px-3 py-1 sm:py-1.5 font-mono text-[11px] sm:text-xs font-semibold text-white hover:bg-[#FFE600] hover:text-[#080B11] hover:border-[#FFE600] disabled:opacity-35 disabled:cursor-not-allowed transition-colors"
+                  className="group inline-flex items-center gap-1 border border-white/20 bg-[#0D131F] px-2.5 sm:px-3 py-1 sm:py-1.5 font-mono text-[11px] sm:text-xs font-semibold text-white hover:bg-[#FFE600] hover:text-[#080B11] hover:border-[#FFE600] active:scale-[0.97] disabled:opacity-35 disabled:cursor-not-allowed transition-all duration-150"
                 >
-                  <ArrowLeft className="h-3.5 w-3.5" />
+                  <ArrowLeft className="h-3.5 w-3.5 transition-transform duration-150 group-hover:-translate-x-0.5" />
                   <span className="hidden sm:inline">ก่อนหน้า</span>
                 </button>
 
@@ -174,15 +200,16 @@ export function ServicesSection({
 
                 <button
                   type="button"
-                  onClick={() =>
-                    setPageIndex((p) => Math.min(totalPages - 1, p + 1))
-                  }
+                  onClick={() => {
+                    setNavDirection("next");
+                    setPageIndex((p) => Math.min(totalPages - 1, p + 1));
+                  }}
                   disabled={safePageIndex >= totalPages - 1}
                   aria-label="ดูบริการชุดถัดไป"
-                  className="inline-flex items-center gap-1 border border-white/20 bg-[#0D131F] px-2.5 sm:px-3 py-1 sm:py-1.5 font-mono text-[11px] sm:text-xs font-semibold text-white hover:bg-[#FFE600] hover:text-[#080B11] hover:border-[#FFE600] disabled:opacity-35 disabled:cursor-not-allowed transition-colors"
+                  className="group inline-flex items-center gap-1 border border-white/20 bg-[#0D131F] px-2.5 sm:px-3 py-1 sm:py-1.5 font-mono text-[11px] sm:text-xs font-semibold text-white hover:bg-[#FFE600] hover:text-[#080B11] hover:border-[#FFE600] active:scale-[0.97] disabled:opacity-35 disabled:cursor-not-allowed transition-all duration-150"
                 >
                   <span className="hidden sm:inline">ถัดไป</span>
-                  <ArrowRight className="h-3.5 w-3.5" />
+                  <ArrowRight className="h-3.5 w-3.5 transition-transform duration-150 group-hover:translate-x-0.5" />
                 </button>
               </div>
             )}
@@ -203,51 +230,61 @@ export function ServicesSection({
                 setSearchQuery("");
                 setPageIndex(0);
               }}
-              className="border border-[#FFE600]/45 bg-[#FFE600]/10 px-4 py-2 text-xs font-medium text-[#FFE600] hover:bg-[#FFE600] hover:text-[#080B11] transition-colors"
+              className="border border-[#FFE600]/45 bg-[#FFE600]/10 px-4 py-2 text-xs font-medium text-[#FFE600] hover:bg-[#FFE600] hover:text-[#080B11] active:scale-[0.97] transition-all duration-150"
             >
               ล้างตัวกรองทั้งหมด
             </button>
           </div>
         ) : (
-          <div className="mt-4 grid grid-cols-1 md:grid-cols-3 border-t border-l border-white/15">
+          <div
+            key={`${selectedCategory}-${safePageIndex}`}
+            className={`mt-4 grid grid-cols-1 md:grid-cols-3 border-t border-l border-white/15 transition-opacity duration-500 ${
+              isActive ? "opacity-100" : "opacity-0"
+            }`}
+          >
             {paginatedServices.map((service, index) => {
               const statusBadge = getStatusBadge(service.status);
               const isMaintenance = service.status === "maintenance";
               return (
                 <article
                   key={service.id}
-                  style={{ transitionDelay: `${120 + index * 70}ms` }}
-                  className={`group flex flex-col border-r border-b border-white/15 bg-[#0D131F] hover:bg-[#111A2B] transition-all duration-700 ${
-                    isActive
-                      ? "opacity-100 translate-y-0"
-                      : "opacity-0 translate-y-5"
+                  style={{ animationDelay: `${index * 55}ms` }}
+                  className={`group relative flex flex-col border-r border-b border-white/15 bg-[#0D131F] hover:bg-[#111A2B] hover:-translate-y-0.5 transition-[transform,background-color] duration-200 ${
+                    isActive ? cardAnimClass : ""
                   }`}
                 >
+                  <span
+                    aria-hidden="true"
+                    className="pointer-events-none absolute top-0 inset-x-0 z-10 h-[2px] bg-[#FFE600] origin-left scale-x-0 group-hover:scale-x-100 transition-transform duration-300 ease-out"
+                  />
+
                   {/* Preview Cover */}
                   <div className="relative h-36 md:h-40 lg:h-48 w-full overflow-hidden bg-[#080B11] border-b border-white/15">
                     <img
                       src={service.imageUrl}
                       alt={service.title}
-                      className="h-full w-full object-cover"
+                      className="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.04]"
                     />
 
-                    <div className="absolute top-3 left-3 flex flex-wrap items-center gap-2">
-                      <span className="border border-white/20 bg-[#080B11]/90 px-2.5 py-1 font-mono text-[11px] text-slate-200">
-                        {service.category}
-                      </span>
-                      {service.featured && (
-                        <span className="inline-flex items-center gap-1 bg-[#FFE600] px-2 py-1 font-mono text-[11px] font-bold text-[#080B11]">
-                          <Star className="h-3 w-3 fill-[#080B11]" />
-                          <span>แนะนำ</span>
+                    <div className="absolute inset-x-2.5 sm:inset-x-3 top-2.5 sm:top-3 flex items-start justify-between gap-2">
+                      <div className="flex flex-wrap items-center gap-1.5 min-w-0">
+                        <span className="border border-white/20 bg-[#080B11]/90 px-2 sm:px-2.5 py-0.5 sm:py-1 font-mono text-[10px] sm:text-[11px] text-slate-200 truncate max-w-full">
+                          {service.category}
                         </span>
-                      )}
-                    </div>
+                        {service.featured && (
+                          <span className="inline-flex items-center gap-1 bg-[#FFE600] px-2 py-0.5 sm:py-1 font-mono text-[10px] sm:text-[11px] font-bold text-[#080B11] shrink-0">
+                            <Star className="h-3 w-3 fill-[#080B11]" />
+                            <span>แนะนำ</span>
+                          </span>
+                        )}
+                      </div>
 
-                    <span
-                      className={`absolute top-3 right-3 border px-2.5 py-1 font-mono text-[11px] font-medium ${statusBadge.className}`}
-                    >
-                      {statusBadge.label}
-                    </span>
+                      <span
+                        className={`shrink-0 border px-2 sm:px-2.5 py-0.5 sm:py-1 font-mono text-[10px] sm:text-[11px] font-medium ${statusBadge.className}`}
+                      >
+                        {statusBadge.label}
+                      </span>
+                    </div>
                   </div>
 
                   {/* Content */}
@@ -275,10 +312,10 @@ export function ServicesSection({
                           href={service.url}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="inline-flex shrink-0 items-center gap-2 bg-[#FFE600] px-3.5 py-2 text-xs font-bold text-[#080B11] hover:bg-white transition-colors"
+                          className="group/cta inline-flex shrink-0 items-center gap-2 bg-[#FFE600] px-3.5 py-2 text-xs font-bold text-[#080B11] hover:bg-white active:scale-[0.98] transition-all duration-150"
                         >
                           <span>เข้าสู่เว็บไซต์</span>
-                          <ArrowUpRight className="h-3.5 w-3.5" />
+                          <ArrowUpRight className="h-3.5 w-3.5 transition-transform duration-200 group-hover/cta:translate-x-0.5 group-hover/cta:-translate-y-0.5" />
                         </a>
                       )}
                     </div>

@@ -63,17 +63,24 @@ export function ContactSection({ config }: ContactSectionProps) {
     >
       <div className="mx-auto max-w-[1280px] w-full px-5 sm:px-8 lg:px-12 space-y-10">
         {/* Full-Width Header Divider */}
-        <ScrollReveal className="w-full border-b border-[var(--border-dark)] pb-6">
-          <div className="max-w-2xl space-y-2.5">
-            <h2 className="font-display text-3xl sm:text-4xl lg:text-[2.75rem] font-bold tracking-[-0.025em] text-white">
-              ช่องทางติดต่อสโมสรนักศึกษา
-            </h2>
+        <div className="w-full space-y-6">
+          <ScrollReveal className="max-w-2xl space-y-2.5">
+            <ScrollReveal variant="clip-up">
+              <h2 className="font-display text-3xl sm:text-4xl lg:text-[2.75rem] font-bold tracking-[-0.025em] text-white">
+                ช่องทางติดต่อสโมสรนักศึกษา
+              </h2>
+            </ScrollReveal>
             <p className="text-sm sm:text-base text-[var(--ink-on-dark-muted)]">
               เลือกติดต่อผ่านช่องทางที่สะดวก เรียงลำดับตามความเร็วในการตอบกลับ
               เพื่อการประสานงานและช่วยเหลือที่รวดเร็วที่สุด
             </p>
-          </div>
-        </ScrollReveal>
+          </ScrollReveal>
+
+          <ScrollReveal
+            variant="line-x"
+            className="h-[1px] w-full bg-[var(--border-dark)]"
+          />
+        </div>
 
         {/* Balanced 6:6 Unified Dark Editorial Grid */}
         <div className="grid grid-cols-1 lg:grid-cols-2 border border-[var(--border-dark)] bg-[var(--bg-surface)] divide-y lg:divide-y-0 lg:divide-x divide-[var(--border-dark)] select-text">
@@ -198,7 +205,11 @@ export function ContactSection({ config }: ContactSectionProps) {
           {/* Right Column: Instagram & Facebook */}
           <div className="grid grid-cols-1 divide-y divide-[var(--border-dark)]">
             {/* 2. Instagram : samosci.psu_official */}
-            <div className="flex flex-col justify-between p-6 sm:p-8 hover:bg-[#111A2B] transition-colors duration-200">
+            <div className="group/tile relative flex flex-col justify-between p-6 sm:p-8 hover:bg-[#111A2B] transition-colors duration-200">
+              <span
+                aria-hidden="true"
+                className="pointer-events-none absolute top-0 inset-x-0 h-[2px] bg-[var(--accent)] origin-left scale-x-0 group-hover/tile:scale-x-100 transition-transform duration-300 ease-out"
+              />
               <div className="space-y-3">
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   <div className="flex items-center gap-3 min-w-0">
@@ -254,7 +265,11 @@ export function ContactSection({ config }: ContactSectionProps) {
             </div>
 
             {/* 3. Facebook : SCIstudentPSU */}
-            <div className="flex flex-col justify-between p-6 sm:p-8 hover:bg-[#111A2B] transition-colors duration-200">
+            <div className="group/tile relative flex flex-col justify-between p-6 sm:p-8 hover:bg-[#111A2B] transition-colors duration-200">
+              <span
+                aria-hidden="true"
+                className="pointer-events-none absolute top-0 inset-x-0 h-[2px] bg-[var(--accent)] origin-left scale-x-0 group-hover/tile:scale-x-100 transition-transform duration-300 ease-out"
+              />
               <div className="space-y-3">
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   <div className="flex items-center gap-3 min-w-0">

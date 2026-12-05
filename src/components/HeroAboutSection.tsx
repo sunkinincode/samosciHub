@@ -15,21 +15,31 @@ import {
 import { ScrollReveal } from "@/components/ScrollReveal";
 import { SiteConfig } from "@/types/hub";
 
-function renderMissionIcon(iconName: string) {
-  const cls = "h-5 w-5 text-[var(--ink-primary)]";
+function renderMissionIcon(iconName: string, isPrimary: boolean) {
+  const colorClass = isPrimary
+    ? "text-[var(--ink-primary)]"
+    : "text-[var(--accent)]";
   switch (iconName) {
     case "sparkles":
-      return <Sparkles className={cls} />;
+      return <Sparkles className={`h-5 w-5 ${colorClass}`} />;
     case "shield":
-      return <Shield className={cls} />;
+      return <Shield className={`h-5 w-5 ${colorClass}`} />;
     case "atom":
-      return <Atom className={cls} />;
+      return <Atom className={`h-5 w-5 ${colorClass}`} />;
     case "megaphone":
-      return <Megaphone className={cls} />;
+      return <Megaphone className={`h-5 w-5 ${colorClass}`} />;
     default:
-      return <Compass className={cls} />;
+      return <Compass className={`h-5 w-5 ${colorClass}`} />;
   }
 }
+
+const MARQUEE_ITEMS = [
+  "สโมสรนักศึกษาคณะวิทยาศาสตร์",
+  "SAMO SCI 69",
+  "มหาวิทยาลัยสงขลานครินทร์ วิทยาเขตหาดใหญ่",
+  "ตึกฟักทอง",
+  "ลานแปดเหลี่ยม",
+];
 
 interface IntroOverlayProps {
   runKey: number;
@@ -91,8 +101,8 @@ export function CoverSlide({
     const rect = e.currentTarget.getBoundingClientRect();
     const nx = (e.clientX - rect.left) / rect.width - 0.5;
     const ny = (e.clientY - rect.top) / rect.height - 0.5;
-    const tx = (-nx * 14).toFixed(1);
-    const ty = (-ny * 10).toFixed(1);
+    const tx = (-nx * 16).toFixed(1);
+    const ty = (-ny * 12).toFixed(1);
     target.style.transform = `translate3d(${tx}px, ${ty}px, 0)`;
   }, []);
 
@@ -108,23 +118,32 @@ export function CoverSlide({
       aria-label="หน้าแรก สโมสรนักศึกษาคณะวิทยาศาสตร์"
       onMouseMove={handleMouseMove}
       onMouseLeave={handleMouseLeave}
-      className="min-h-[100dvh] w-full bg-[var(--bg-paper)] text-[var(--ink-primary)] flex flex-col justify-between pt-20 sm:pt-24 pb-8"
+      className="min-h-[100dvh] w-full bg-[var(--bg-paper)] bg-architectural-grid text-[var(--ink-primary)] flex flex-col justify-between pt-20 sm:pt-24 pb-8"
     >
       <div className="mx-auto max-w-[1280px] w-full px-5 sm:px-8 lg:px-12 my-auto py-6 sm:py-10">
         <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)] gap-10 lg:gap-14 items-center">
           <div className="space-y-5 sm:space-y-6 min-w-0">
-            <h1
-              className={`font-display text-4xl sm:text-5xl lg:text-[3.75rem] font-bold tracking-[-0.03em] leading-[1.12] text-[var(--ink-primary)] transition-[transform,opacity] duration-700 ease-out ${
-                introDone
-                  ? "opacity-100 translate-y-0"
-                  : "opacity-0 translate-y-4"
+            <span
+              aria-hidden="true"
+              className={`block h-[3px] w-16 bg-[var(--accent)] origin-left transition-transform duration-700 ease-out ${
+                introDone ? "scale-x-100" : "scale-x-0"
               }`}
-            >
-              {config.heroTitle}
-            </h1>
+            />
+
+            <div className="overflow-hidden">
+              <h1
+                className={`font-display text-4xl sm:text-5xl lg:text-[3.75rem] font-bold tracking-[-0.03em] leading-[1.12] text-[var(--ink-primary)] transition-[transform,opacity] duration-700 ease-out delay-75 ${
+                  introDone
+                    ? "opacity-100 translate-y-0"
+                    : "opacity-0 translate-y-[105%]"
+                }`}
+              >
+                {config.heroTitle}
+              </h1>
+            </div>
 
             <p
-              className={`max-w-[54ch] text-base sm:text-lg lg:text-xl text-[var(--ink-secondary)] leading-relaxed transition-[transform,opacity] duration-700 ease-out delay-100 ${
+              className={`max-w-[54ch] text-base sm:text-lg lg:text-xl text-[var(--ink-secondary)] leading-relaxed transition-[transform,opacity] duration-700 ease-out delay-150 ${
                 introDone
                   ? "opacity-100 translate-y-0"
                   : "opacity-0 translate-y-4"
@@ -134,7 +153,7 @@ export function CoverSlide({
             </p>
 
             <div
-              className={`pt-2 flex flex-wrap items-center gap-3 transition-[transform,opacity] duration-700 ease-out delay-150 ${
+              className={`pt-2 flex flex-wrap items-center gap-3 transition-[transform,opacity] duration-700 ease-out delay-200 ${
                 introDone
                   ? "opacity-100 translate-y-0"
                   : "opacity-0 translate-y-4"
@@ -143,7 +162,7 @@ export function CoverSlide({
               <button
                 type="button"
                 onClick={() => onSelectSection("#services")}
-                className="group inline-flex items-center gap-2 bg-[var(--accent)] px-5 py-3 font-display text-sm font-semibold text-[var(--ink-primary)] hover:bg-[var(--ink-primary)] hover:text-[var(--accent)] active:scale-[0.98] transition-[transform,background-color,color] duration-150"
+                className="group inline-flex items-center gap-2 bg-[var(--accent)] px-5 py-3 font-display text-sm font-semibold text-[var(--ink-primary)] hover:bg-[var(--bg-ink)] hover:text-[var(--accent)] active:scale-[0.98] transition-[transform,background-color,color] duration-150"
               >
                 <span>เข้าดูเว็บไซต์บริการ</span>
                 <ArrowUpRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
@@ -172,7 +191,7 @@ export function CoverSlide({
             className={`min-w-0 flex items-center justify-center lg:justify-end transition-[transform,opacity] duration-700 ease-out delay-200 ${
               introDone
                 ? "opacity-100 translate-y-0"
-                : "opacity-0 translate-y-5"
+                : "opacity-0 translate-y-6"
             }`}
           >
             <div
@@ -217,71 +236,145 @@ export function WhoWeAreSlide({ config }: WhoWeAreSlideProps) {
     <section
       id="about"
       aria-label="เราคือใครและพันธกิจสโมสรนักศึกษา"
-      className="w-full bg-[var(--bg-card)] text-[var(--ink-primary)] py-20 sm:py-28 border-t border-[var(--border-light)]"
+      className="w-full bg-[var(--bg-ink)] text-[var(--ink-on-dark)]"
     >
-      <div className="mx-auto max-w-[1280px] w-full px-5 sm:px-8 lg:px-12 space-y-16 sm:space-y-20">
-        {/* Top Editorial Split: Who We Are + Unboxed Blueprint */}
-        <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] gap-10 lg:gap-16 items-center">
-          <ScrollReveal className="space-y-4 min-w-0">
-            <h2 className="font-display text-3xl sm:text-4xl lg:text-[2.75rem] font-bold tracking-[-0.025em] text-[var(--ink-primary)] leading-[1.15]">
-              {config.whoWeAreTitle}
-            </h2>
-            <p className="font-display text-lg sm:text-xl font-medium text-[var(--ink-primary)]/85 leading-snug">
-              {config.whoWeAreSubtitle}
-            </p>
-            <p className="max-w-[60ch] text-base sm:text-[17px] text-[var(--ink-secondary)] leading-[1.75] select-text">
-              {config.whoWeAreDescription}
-            </p>
-          </ScrollReveal>
+      {/* Architectural #FFE600 Marquee Strip */}
+      <div
+        aria-hidden="true"
+        className="w-full bg-[var(--accent)] text-[var(--ink-primary)] border-y border-black/15 py-2.5 overflow-hidden marquee-group select-none"
+      >
+        <div className="flex w-max items-center animate-marquee">
+          {[0, 1].map((dup) => (
+            <div key={dup} className="flex items-center shrink-0">
+              {MARQUEE_ITEMS.map((item) => (
+                <span
+                  key={`${dup}-${item}`}
+                  className="inline-flex items-center gap-5 px-5 font-display text-xs sm:text-sm font-semibold"
+                >
+                  <span>{item}</span>
+                  <span className="h-1.5 w-1.5 bg-[var(--ink-primary)] shrink-0" />
+                </span>
+              ))}
+            </div>
+          ))}
+        </div>
+      </div>
 
-          <ScrollReveal delayMs={100} className="min-w-0 flex justify-center lg:justify-end">
+      {/* Dark Contrast Chapter: Who We Are + What We Do Bento */}
+      <div className="mx-auto max-w-[1280px] w-full px-5 sm:px-8 lg:px-12 py-20 sm:py-28 space-y-16 sm:space-y-20">
+        <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] gap-10 lg:gap-16 items-center">
+          <div className="space-y-4 min-w-0">
+            <ScrollReveal variant="clip-up">
+              <h2 className="font-display text-3xl sm:text-4xl lg:text-[2.75rem] font-bold tracking-[-0.025em] text-white leading-[1.15]">
+                {config.whoWeAreTitle}
+              </h2>
+            </ScrollReveal>
+
+            <ScrollReveal delayMs={80}>
+              <p className="font-display text-lg sm:text-xl font-medium text-[var(--accent)] leading-snug">
+                {config.whoWeAreSubtitle}
+              </p>
+            </ScrollReveal>
+
+            <ScrollReveal delayMs={150}>
+              <p className="max-w-[60ch] text-base sm:text-[17px] text-[var(--ink-on-dark-muted)] leading-[1.75] select-text">
+                {config.whoWeAreDescription}
+              </p>
+            </ScrollReveal>
+          </div>
+
+          <ScrollReveal
+            delayMs={120}
+            className="min-w-0 flex justify-center lg:justify-end"
+          >
             <img
               src="/assets/plaza-blueprint.png"
               alt="แบบสถาปัตยกรรมลานคณะวิทยาศาสตร์ มหาวิทยาลัยสงขลานครินทร์"
-              className="w-full max-w-lg h-auto max-h-72 sm:max-h-80 object-contain mix-blend-multiply opacity-85 select-none"
+              className="w-full max-w-lg h-auto max-h-72 sm:max-h-80 object-contain invert opacity-80 select-none"
             />
           </ScrollReveal>
         </div>
 
-        {/* Bottom Architectural Editorial List (What We Do) */}
-        <div
-          id="what-we-do"
-          className="pt-14 sm:pt-16 border-t border-[var(--border-light)] space-y-10"
-        >
-          <ScrollReveal className="max-w-2xl space-y-2">
-            <h3 className="font-display text-2xl sm:text-3xl lg:text-4xl font-bold tracking-[-0.025em] text-[var(--ink-primary)]">
-              {config.whatWeDoTitle}
-            </h3>
-            <p className="text-base text-[var(--ink-secondary)]">
-              {config.whatWeDoSubtitle}
-            </p>
-          </ScrollReveal>
+        <ScrollReveal
+          variant="line-x"
+          className="h-[1px] w-full bg-[var(--border-dark)]"
+        />
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-x-12">
+        {/* Core Missions 4-Card Bento Grid (1 #FFE600 Anchor + 3 #0D131F Tiles) */}
+        <div id="what-we-do" className="space-y-8 sm:space-y-10">
+          <div className="max-w-2xl space-y-2">
+            <ScrollReveal variant="clip-up">
+              <h3 className="font-display text-2xl sm:text-3xl lg:text-4xl font-bold tracking-[-0.025em] text-white">
+                {config.whatWeDoTitle}
+              </h3>
+            </ScrollReveal>
+            <ScrollReveal delayMs={80}>
+              <p className="text-base text-[var(--ink-on-dark-muted)]">
+                {config.whatWeDoSubtitle}
+              </p>
+            </ScrollReveal>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 border-t border-l border-[var(--border-dark)]">
             {config.whatWeDoItems.map((item, idx) => {
               const isPrimary = idx === 0;
               return (
                 <ScrollReveal
                   key={item.id}
-                  delayMs={idx * 60}
-                  className="border-t border-[var(--border-light)] py-6 sm:py-7"
+                  delayMs={idx * 70}
+                  className="border-r border-b border-[var(--border-dark)]"
                 >
-                  <div className="flex items-start gap-4">
-                    <div
-                      className={`flex h-10 w-10 shrink-0 items-center justify-center ${
-                        isPrimary
-                          ? "bg-[var(--accent)]"
-                          : "border border-[var(--border-light)] bg-[var(--bg-paper)]"
+                  <div
+                    className={`group relative h-full flex flex-col justify-between p-5 sm:p-6 transition-[transform,background-color] duration-200 ease-out hover:-translate-y-1 ${
+                      isPrimary
+                        ? "bg-[var(--accent)] text-[var(--ink-primary)]"
+                        : "bg-[var(--bg-surface)] text-white hover:bg-[#111A2B]"
+                    }`}
+                  >
+                    <span
+                      aria-hidden="true"
+                      className={`pointer-events-none absolute top-0 inset-x-0 h-[2px] origin-left scale-x-0 group-hover:scale-x-100 transition-transform duration-300 ease-out ${
+                        isPrimary ? "bg-[var(--bg-ink)]" : "bg-[var(--accent)]"
                       }`}
-                    >
-                      {renderMissionIcon(item.icon)}
-                    </div>
+                    />
+                    <div>
+                      <div className="flex items-start justify-between gap-2">
+                        <div
+                          className={`flex h-10 w-10 items-center justify-center border transition-transform duration-200 group-hover:scale-105 ${
+                            isPrimary
+                              ? "border-black/25 bg-black/10"
+                              : "border-[var(--border-dark)] bg-[var(--bg-ink)]"
+                          }`}
+                        >
+                          {renderMissionIcon(item.icon, isPrimary)}
+                        </div>
 
-                    <div className="min-w-0 space-y-1.5">
-                      <h4 className="font-display text-lg font-semibold text-[var(--ink-primary)] leading-snug">
+                        <div
+                          className={`flex h-8 w-8 items-center justify-center ${
+                            isPrimary
+                              ? "bg-[var(--bg-ink)] text-[var(--accent)]"
+                              : "bg-[var(--accent)] text-[var(--ink-primary)]"
+                          }`}
+                        >
+                          <ArrowUpRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                        </div>
+                      </div>
+
+                      <h4
+                        className={`mt-5 font-display text-lg font-bold leading-snug ${
+                          isPrimary ? "text-[var(--ink-primary)]" : "text-white"
+                        }`}
+                      >
                         {item.title}
                       </h4>
-                      <p className="text-sm sm:text-[15px] text-[var(--ink-secondary)] leading-relaxed">
+
+                      <p
+                        className={`mt-2.5 text-sm leading-relaxed ${
+                          isPrimary
+                            ? "text-[var(--ink-primary)]/85"
+                            : "text-[var(--ink-on-dark-muted)]"
+                        }`}
+                      >
                         {item.description}
                       </p>
                     </div>

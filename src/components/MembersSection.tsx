@@ -131,11 +131,13 @@ export function MembersSection({
       className="w-full bg-[var(--bg-paper)] text-[var(--ink-primary)] py-20 sm:py-28 border-t border-[var(--border-light)]"
     >
       <div className="mx-auto max-w-[1280px] w-full px-5 sm:px-8 lg:px-12 space-y-8 sm:space-y-10">
-        <ScrollReveal className="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-[var(--border-light)] pb-6">
+        <ScrollReveal className="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-2">
           <div className="max-w-2xl space-y-2.5">
-            <h2 className="font-display text-3xl sm:text-4xl lg:text-[2.75rem] font-bold tracking-[-0.025em] text-[var(--ink-primary)]">
-              ทำเนียบสโมสรนักศึกษา
-            </h2>
+            <ScrollReveal variant="clip-up">
+              <h2 className="font-display text-3xl sm:text-4xl lg:text-[2.75rem] font-bold tracking-[-0.025em] text-[var(--ink-primary)]">
+                ทำเนียบสโมสรนักศึกษา
+              </h2>
+            </ScrollReveal>
             <p className="text-sm sm:text-base text-[var(--ink-secondary)]">
               รู้จัก{" "}
               <strong className="font-semibold text-[var(--ink-primary)]">
@@ -153,6 +155,11 @@ export function MembersSection({
             ทั้งหมด {filteredMembers.length} คน
           </span>
         </ScrollReveal>
+
+        <ScrollReveal
+          variant="line-x"
+          className="h-[1px] w-full bg-[var(--border-light)]"
+        />
 
         {/* Segmented Group Switch + Department Tabs */}
         <div className="space-y-3">
@@ -253,8 +260,12 @@ export function MembersSection({
                     type="button"
                     onClick={() => openModal(member)}
                     aria-label={`ดูรายละเอียดและช่องทางติดต่อของ ${member.name}`}
-                    className="relative aspect-[4/5] w-full overflow-hidden bg-[var(--bg-ink)] border border-[var(--border-light)] text-left cursor-pointer"
+                    className="relative aspect-[4/5] w-full overflow-hidden bg-[var(--bg-ink)] border border-[var(--border-light)] text-left cursor-pointer transition-transform duration-200 ease-out group-hover:-translate-y-1"
                   >
+                    <span
+                      aria-hidden="true"
+                      className="pointer-events-none absolute top-0 inset-x-0 z-10 h-[2px] bg-[var(--accent)] origin-left scale-x-0 group-hover:scale-x-100 transition-transform duration-300 ease-out"
+                    />
                     <img
                       src={member.imageUrl || FALLBACK_MEMBER_IMG}
                       alt={`${member.name} (${member.nickname}) - ${member.role}`}

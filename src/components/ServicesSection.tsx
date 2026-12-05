@@ -63,11 +63,13 @@ export function ServicesSection({ services }: ServicesSectionProps) {
       className="w-full bg-[var(--bg-ink)] text-[var(--ink-on-dark)] py-20 sm:py-28 border-t border-[var(--border-dark)]"
     >
       <div className="mx-auto max-w-[1280px] w-full px-5 sm:px-8 lg:px-12 space-y-8 sm:space-y-10">
-        <ScrollReveal className="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-[var(--border-dark)] pb-6">
+        <ScrollReveal className="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-2">
           <div className="max-w-2xl space-y-2.5">
-            <h2 className="font-display text-3xl sm:text-4xl lg:text-[2.75rem] font-bold tracking-[-0.025em] text-white">
-              เว็บไซต์บริการของทางสโมสร
-            </h2>
+            <ScrollReveal variant="clip-up">
+              <h2 className="font-display text-3xl sm:text-4xl lg:text-[2.75rem] font-bold tracking-[-0.025em] text-white">
+                เว็บไซต์บริการของทางสโมสร
+              </h2>
+            </ScrollReveal>
             <p className="text-sm sm:text-base text-[var(--ink-on-dark-muted)]">
               ศูนย์รวมเว็บแอปและระบบบริการออนไลน์สำหรับนักศึกษาคณะวิทยาศาสตร์ ม.อ.
               อัปเดตและจัดการได้จากระบบหลังบ้าน
@@ -78,6 +80,11 @@ export function ServicesSection({ services }: ServicesSectionProps) {
             แสดง {filteredServices.length} จาก {services.length} บริการ
           </span>
         </ScrollReveal>
+
+        <ScrollReveal
+          variant="line-x"
+          className="h-[1px] w-full bg-[var(--border-dark)]"
+        />
 
         {/* Category Filter + Search */}
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
@@ -143,10 +150,14 @@ export function ServicesSection({ services }: ServicesSectionProps) {
                 <article
                   key={service.id}
                   style={{ animationDelay: `${Math.min(index, 5) * 50}ms` }}
-                  className={`group relative min-w-0 flex flex-col border border-[var(--border-dark)] bg-[var(--bg-surface)] hover:border-white/30 hover:-translate-y-0.5 transition-[transform,border-color] duration-200 animate-card-swap ${
+                  className={`group relative min-w-0 flex flex-col border border-[var(--border-dark)] bg-[var(--bg-surface)] hover:border-white/30 hover:-translate-y-1 transition-[transform,border-color] duration-200 animate-card-swap ${
                     service.featured ? "border-t-2 border-t-[var(--accent)]" : ""
                   }`}
                 >
+                  <span
+                    aria-hidden="true"
+                    className="pointer-events-none absolute top-0 inset-x-0 z-10 h-[2px] bg-[var(--accent)] origin-left scale-x-0 group-hover:scale-x-100 transition-transform duration-300 ease-out"
+                  />
                   {/* Preview Cover */}
                   <div className="relative h-44 sm:h-48 w-full overflow-hidden bg-[var(--bg-ink)] border-b border-[var(--border-dark)]">
                     <img

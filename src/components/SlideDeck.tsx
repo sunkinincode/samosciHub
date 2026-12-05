@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useCallback, useEffect, useRef, useState } from "react";
+import React, { useCallback, useEffect, useState } from "react";
 import { ArrowUp } from "lucide-react";
 import { ContactSection } from "@/components/ContactSection";
 import {
@@ -19,37 +19,20 @@ interface SlideDeckProps {
   services: ServiceWebsite[];
 }
 
-const INTRO_SEEN_KEY = "samosci_intro_seen";
-
 export function SlideDeck({ config, members, services }: SlideDeckProps) {
-  const [showIntro, setShowIntro] = useState(false);
+  const [showIntro, setShowIntro] = useState(true);
   const [introRunKey, setIntroRunKey] = useState(0);
   const [activeSectionId, setActiveSectionId] = useState<string>("top");
   const [scrollProgress, setScrollProgress] = useState(0);
-  const manualReplayRef = useRef(false);
 
-  // Opening full-screen SAMO SCI 69 Logo zoom & fade animation (once per session unless replayed)
+  // Opening full-screen SAMO SCI 69 Logo zoom & fade animation
   useEffect(() => {
-    const isManualReplay = manualReplayRef.current;
-    manualReplayRef.current = false;
-
     const prefersReduced = window.matchMedia(
       "(prefers-reduced-motion: reduce)"
     ).matches;
-    if (prefersReduced && !isManualReplay) {
+    if (prefersReduced) {
       setShowIntro(false);
       return;
-    }
-
-    if (!isManualReplay) {
-      try {
-        if (window.sessionStorage.getItem(INTRO_SEEN_KEY) === "1") {
-          return;
-        }
-        window.sessionStorage.setItem(INTRO_SEEN_KEY, "1");
-      } catch {
-        // ignore storage errors
-      }
     }
 
     setShowIntro(true);
@@ -126,7 +109,6 @@ export function SlideDeck({ config, members, services }: SlideDeckProps) {
 
   const handleReplayIntro = useCallback(() => {
     window.scrollTo({ top: 0, behavior: "auto" });
-    manualReplayRef.current = true;
     setIntroRunKey((prev) => prev + 1);
   }, []);
 

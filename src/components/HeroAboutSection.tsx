@@ -338,16 +338,22 @@ export function WhoWeAreSlide({ config }: WhoWeAreSlideProps) {
                   className="border-r border-b border-[var(--border-dark)]"
                 >
                   <div
-                    className={`relative h-full flex flex-col justify-between p-5 sm:p-6 ${
+                    className={`group relative h-full flex flex-col justify-between p-5 sm:p-6 transition-[transform,background-color] duration-200 ease-out hover:-translate-y-1 ${
                       isPrimary
                         ? "bg-[var(--accent)] text-[var(--ink-primary)]"
-                        : "bg-[var(--bg-surface)] text-white"
+                        : "bg-[var(--bg-surface)] text-white hover:bg-[#111A2B]"
                     }`}
                   >
+                    <span
+                      aria-hidden="true"
+                      className={`pointer-events-none absolute top-0 inset-x-0 h-[2px] origin-left scale-x-0 group-hover:scale-x-100 transition-transform duration-300 ease-out ${
+                        isPrimary ? "bg-[var(--bg-ink)]" : "bg-[var(--accent)]"
+                      }`}
+                    />
                     <div>
                       <div className="flex items-start justify-between gap-2">
                         <div
-                          className={`flex h-10 w-10 items-center justify-center border ${
+                          className={`flex h-10 w-10 items-center justify-center border transition-transform duration-200 group-hover:scale-105 ${
                             isPrimary
                               ? "border-black/25 bg-black/10"
                               : "border-[var(--border-dark)] bg-[var(--bg-ink)]"
@@ -356,15 +362,16 @@ export function WhoWeAreSlide({ config }: WhoWeAreSlideProps) {
                           {renderMissionIcon(item.icon, isPrimary)}
                         </div>
 
-                        <span
-                          className={`font-mono text-xs font-semibold tracking-wider px-2 py-1 border ${
+                        <div
+                          aria-hidden="true"
+                          className={`flex h-8 w-8 items-center justify-center ${
                             isPrimary
-                              ? "border-black/25 text-[var(--ink-primary)]"
-                              : "border-[var(--border-dark)] text-[var(--accent)]"
+                              ? "bg-[var(--bg-ink)] text-[var(--accent)]"
+                              : "bg-[var(--accent)] text-[var(--ink-primary)]"
                           }`}
                         >
-                          {String(idx + 1).padStart(2, "0")}
-                        </span>
+                          <ArrowUpRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                        </div>
                       </div>
 
                       <h4

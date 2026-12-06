@@ -81,83 +81,35 @@ export function IntroOverlay({ runKey, onSkip }: IntroOverlayProps) {
       aria-label="อินโทรเปิดตัว SAMO SCI 69"
       className="fixed inset-0 z-50 bg-[var(--bg-ink)] bg-architectural-grid-dark flex items-center justify-center overflow-hidden animate-intro-overlay"
     >
-      {/* CAD Center Crosshairs */}
+      {/* Subtle White Center Crosshairs */}
       <span
         aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 top-1/2 h-[1px] -translate-y-1/2 bg-[#FFE600]/12"
+        className="pointer-events-none absolute inset-x-0 top-1/2 h-[1px] -translate-y-1/2 bg-white/[0.06]"
       />
       <span
         aria-hidden="true"
-        className="pointer-events-none absolute inset-y-0 left-1/2 w-[1px] -translate-x-1/2 bg-[#FFE600]/12"
+        className="pointer-events-none absolute inset-y-0 left-1/2 w-[1px] -translate-x-1/2 bg-white/[0.06]"
       />
 
-      {/* Horizontal CAD Laser Sweep */}
+      {/* Horizontal White Scan Sweep */}
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 overflow-hidden"
       >
         <div className="h-full w-full animate-cad-intro-scan">
-          <div className="h-20 w-full border-t border-[#FFE600]/75 bg-gradient-to-b from-[#FFE600]/18 to-transparent" />
+          <div className="h-20 w-full border-t border-white/25 bg-gradient-to-b from-white/[0.06] to-transparent" />
         </div>
       </div>
 
       <div
         aria-hidden="true"
-        className="relative flex flex-col items-center justify-center px-8 py-8 sm:px-12 sm:py-10"
+        className="relative flex flex-col items-center justify-center px-6"
       >
-        {/* 4 SVG Drafting Corner Brackets drawing inward */}
-        <svg
-          className="pointer-events-none absolute inset-0 h-full w-full"
-          viewBox="0 0 100 100"
-          preserveAspectRatio="none"
-        >
-          <path
-            d="M 1 16 L 1 1 L 16 1"
-            fill="none"
-            stroke="#FFE600"
-            strokeWidth="1.5"
-            vectorEffect="non-scaling-stroke"
-            pathLength={100}
-            className="animate-cad-bracket-draw"
-          />
-          <path
-            d="M 84 1 L 99 1 L 99 16"
-            fill="none"
-            stroke="#FFE600"
-            strokeWidth="1.5"
-            vectorEffect="non-scaling-stroke"
-            pathLength={100}
-            className="animate-cad-bracket-draw"
-          />
-          <path
-            d="M 1 84 L 1 99 L 16 99"
-            fill="none"
-            stroke="#FFE600"
-            strokeWidth="1.5"
-            vectorEffect="non-scaling-stroke"
-            pathLength={100}
-            className="animate-cad-bracket-draw"
-          />
-          <path
-            d="M 84 99 L 99 99 L 99 84"
-            fill="none"
-            stroke="#FFE600"
-            strokeWidth="1.5"
-            vectorEffect="non-scaling-stroke"
-            pathLength={100}
-            className="animate-cad-bracket-draw"
-          />
-        </svg>
-
         <img
           src="/assets/logo-notext-white.svg"
           alt=""
           className="w-60 sm:w-80 md:w-[420px] h-auto object-contain animate-logo-zoom select-none"
         />
-        <span className="mt-6 h-[1px] w-40 sm:w-56 bg-[var(--accent)] origin-center animate-intro-hairline" />
-        <span className="mt-2.5 font-mono text-[10px] sm:text-[11px] font-semibold tracking-[0.2em] text-[#FFE600]/80">
-          SAMO SCI // 69 · PSU HAT YAI
-        </span>
       </div>
 
       <button

@@ -19,6 +19,7 @@ import {
   PlazaBlueprintMap,
 } from "@/components/PlazaBlueprintMap";
 import { ScienceConstellation } from "@/components/ScienceConstellation";
+import { ScienceWaveBand } from "@/components/ScienceWaveBand";
 import { AnimatedCounter, ScrollReveal } from "@/components/ScrollReveal";
 import { SiteConfig } from "@/types/hub";
 
@@ -55,9 +56,6 @@ function renderMissionIcon(iconName: string, isPrimary: boolean) {
       return <Compass className={`h-5 w-5 ${colorClass}`} />;
   }
 }
-
-const PSU_MOTTO =
-  "ขอให้ถือประโยชน์ส่วนตนเป็นที่สอง ประโยชน์ของเพื่อนมนุษย์เป็นกิจที่หนึ่ง ลาภทรัพย์และเกียรติยศจะตกมาแก่ท่านเอง ถ้าท่านทรงธรรมะแห่งวิชาชีพย์ไว้ให้บริสุทธิ์";
 
 interface IntroOverlayProps {
   runKey: number;
@@ -346,27 +344,8 @@ export function WhoWeAreSlide({
     >
       <ScienceConstellation className="opacity-65" />
 
-      {/* Architectural #FFE600 Marquee Strip */}
-      <div
-        aria-hidden="true"
-        className="relative z-10 w-full bg-[var(--accent)] text-[var(--ink-primary)] border-y border-black/15 py-2.5 overflow-hidden marquee-group select-none"
-      >
-        <div className="flex w-max items-center animate-marquee">
-          {[0, 1].map((dup) => (
-            <div key={dup} className="flex items-center shrink-0">
-              {[0, 1].map((rep) => (
-                <span
-                  key={`${dup}-${rep}`}
-                  className="inline-flex items-center gap-6 px-6 font-display text-xs sm:text-sm font-semibold whitespace-nowrap"
-                >
-                  <span>{PSU_MOTTO}</span>
-                  <span className="text-[#080B11]/45 font-normal shrink-0">—</span>
-                </span>
-              ))}
-            </div>
-          ))}
-        </div>
-      </div>
+      {/* Interactive Science Oscilloscope Wave Band */}
+      <ScienceWaveBand />
 
       {/* Dark Contrast Chapter: Who We Are + What We Do Bento */}
       <div className="relative z-10 mx-auto max-w-[1280px] w-full px-5 sm:px-8 lg:px-12 py-20 sm:py-28 space-y-16 sm:space-y-20">

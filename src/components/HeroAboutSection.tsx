@@ -13,6 +13,7 @@ import {
   Shield,
   Sparkles,
 } from "lucide-react";
+import { KineticMarquee } from "@/components/KineticMarquee";
 import {
   PLAZA_LANDMARKS,
   PlazaBlueprintMap,
@@ -54,14 +55,6 @@ function renderMissionIcon(iconName: string, isPrimary: boolean) {
       return <Compass className={`h-5 w-5 ${colorClass}`} />;
   }
 }
-
-const MARQUEE_ITEMS = [
-  "สโมสรนักศึกษาคณะวิทยาศาสตร์",
-  "SAMO SCI 69",
-  "มหาวิทยาลัยสงขลานครินทร์ วิทยาเขตหาดใหญ่",
-  "ตึกฟักทอง",
-  "ลานแปดเหลี่ยม",
-];
 
 interface IntroOverlayProps {
   runKey: number;
@@ -287,27 +280,8 @@ export function WhoWeAreSlide({
     >
       <ScienceConstellation className="opacity-65" />
 
-      {/* Architectural #FFE600 Marquee Strip */}
-      <div
-        aria-hidden="true"
-        className="relative z-10 w-full bg-[var(--accent)] text-[var(--ink-primary)] border-y border-black/15 py-2.5 overflow-hidden marquee-group select-none"
-      >
-        <div className="flex w-max items-center animate-marquee">
-          {[0, 1].map((dup) => (
-            <div key={dup} className="flex items-center shrink-0">
-              {MARQUEE_ITEMS.map((item) => (
-                <span
-                  key={`${dup}-${item}`}
-                  className="inline-flex items-center gap-5 px-5 font-display text-xs sm:text-sm font-semibold"
-                >
-                  <span>{item}</span>
-                  <span className="h-1.5 w-1.5 bg-[var(--ink-primary)] shrink-0" />
-                </span>
-              ))}
-            </div>
-          ))}
-        </div>
-      </div>
+      {/* Architectural #FFE600 Kinetic Editorial Ticker */}
+      <KineticMarquee />
 
       {/* Dark Contrast Chapter: Who We Are + What We Do Bento */}
       <div className="relative z-10 mx-auto max-w-[1280px] w-full px-5 sm:px-8 lg:px-12 py-20 sm:py-28 space-y-16 sm:space-y-20">

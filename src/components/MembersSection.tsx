@@ -55,6 +55,44 @@ export function MembersSection({
   const triggerRef = useRef<HTMLElement | null>(null);
   const wasModalOpenRef = useRef(false);
 
+  const handlePortraitMove = useCallback(
+    (e: React.PointerEvent<HTMLButtonElement>) => {
+      if (
+        e.pointerType !== "mouse" ||
+        !window.matchMedia("(pointer: fine)").matches ||
+        window.matchMedia("(prefers-reduced-motion: reduce)").matches
+      ) {
+        return;
+      }
+      const btn = e.currentTarget;
+      const rect = btn.getBoundingClientRect();
+      const x = e.clientX - rect.left;
+      const y = e.clientY - rect.top;
+      const nx = x / rect.width - 0.5;
+      const ny = y / rect.height - 0.5;
+
+      btn.style.setProperty("--gx", `${x.toFixed(1)}px`);
+      btn.style.setProperty("--gy", `${y.toFixed(1)}px`);
+
+      const stage = btn.querySelector<HTMLElement>("[data-tilt-stage]");
+      if (stage) {
+        stage.style.transform = `perspective(800px) rotateX(${(-ny * 10).toFixed(2)}deg) rotateY(${(nx * 10).toFixed(2)}deg)`;
+      }
+    },
+    []
+  );
+
+  const handlePortraitLeave = useCallback(
+    (e: React.PointerEvent<HTMLButtonElement>) => {
+      const stage =
+        e.currentTarget.querySelector<HTMLElement>("[data-tilt-stage]");
+      if (stage) {
+        stage.style.transform = "perspective(800px) rotateX(0deg) rotateY(0deg)";
+      }
+    },
+    []
+  );
+
   const committeeCount = useMemo(
     () => members.filter((m) => getMemberGroup(m) === "committee").length,
     [members]
@@ -492,54 +530,67 @@ export function MembersSection({
                           <button
                             type="button"
                             onClick={() => openModal(member)}
+                            onPointerMove={handlePortraitMove}
+                            onPointerLeave={handlePortraitLeave}
                             aria-label={`ดูรายละเอียดและช่องทางติดต่อของ ${member.name}`}
                             className="relative aspect-[4/5] w-full overflow-hidden bg-[var(--bg-ink)] border border-[var(--border-light)] text-left cursor-pointer"
                           >
                             <span
-                              aria-hidden="true"
-                              className="pointer-events-none absolute top-0 inset-x-0 z-10 h-[2px] bg-[var(--accent)] origin-left scale-x-0 group-hover:scale-x-100 transition-transform duration-300 ease-out"
-                            />
-                            <span
-                              aria-hidden="true"
-                              className="pointer-events-none absolute top-2 left-2 z-10 h-2.5 w-2.5 border-t-2 border-l-2 border-[var(--accent)] opacity-0 scale-90 group-hover:opacity-100 group-hover:scale-100 transition-[transform,opacity] duration-200"
-                            />
-                            <span
-                              aria-hidden="true"
-                              className="pointer-events-none absolute top-2 right-2 z-10 h-2.5 w-2.5 border-t-2 border-r-2 border-[var(--accent)] opacity-0 scale-90 group-hover:opacity-100 group-hover:scale-100 transition-[transform,opacity] duration-200"
-                            />
-                            <img
-                              src={member.imageUrl || FALLBACK_MEMBER_IMG}
-                              alt={`${member.name} (${member.nickname}) - ${member.role}`}
-                              onError={(e) => {
-                                if (
-                                  !e.currentTarget.src.endsWith(FALLBACK_MEMBER_IMG)
-                                ) {
-                                  e.currentTarget.src = FALLBACK_MEMBER_IMG;
-                                }
-                              }}
-                              className={`h-full w-full transition-transform duration-500 ease-out group-hover:scale-[1.045] ${
-                                (member.imageUrl || FALLBACK_MEMBER_IMG)
-                                  .toLowerCase()
-                                  .endsWith(".svg")
-                                  ? "object-contain"
-                                  : "object-cover object-top"
-                              }`}
-                            />
-
-                            <span
-                              aria-hidden="true"
-                              className="pointer-events-none absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-[#080B11]/75 via-[#080B11]/25 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300"
-                            />
-
-                            <span
-                              aria-hidden="true"
-                              className="pointer-events-none absolute bottom-2.5 left-3 z-10 font-mono text-[11px] font-semibold tracking-wide text-white opacity-0 translate-y-1.5 group-hover:opacity-100 group-hover:translate-y-0 transition-[transform,opacity] duration-250 ease-out"
+                              data-tilt-stage="true"
+                              className="relative block h-full w-full transition-transform duration-200 ease-out will-change-transform"
                             >
-                              ดูโปรไฟล์
-                            </span>
+                              <span
+                                aria-hidden="true"
+                                className="pointer-events-none absolute inset-0 z-10 opacity-0 group-hover:opacity-100 portrait-glare"
+                              />
+                              <span
+                                aria-hidden="true"
+                                className="pointer-events-none absolute top-0 inset-x-0 z-10 h-[2px] bg-[var(--accent)] origin-left scale-x-0 group-hover:scale-x-100 transition-transform duration-300 ease-out"
+                              />
+                              <span
+                                aria-hidden="true"
+                                className="pointer-events-none absolute top-2 left-2 z-10 h-2.5 w-2.5 border-t-2 border-l-2 border-[var(--accent)] opacity-0 scale-90 group-hover:opacity-100 group-hover:scale-100 transition-[transform,opacity] duration-200"
+                              />
+                              <span
+                                aria-hidden="true"
+                                className="pointer-events-none absolute top-2 right-2 z-10 h-2.5 w-2.5 border-t-2 border-r-2 border-[var(--accent)] opacity-0 scale-90 group-hover:opacity-100 group-hover:scale-100 transition-[transform,opacity] duration-200"
+                              />
+                              <img
+                                src={member.imageUrl || FALLBACK_MEMBER_IMG}
+                                alt={`${member.name} (${member.nickname}) - ${member.role}`}
+                                onError={(e) => {
+                                  if (
+                                    !e.currentTarget.src.endsWith(
+                                      FALLBACK_MEMBER_IMG
+                                    )
+                                  ) {
+                                    e.currentTarget.src = FALLBACK_MEMBER_IMG;
+                                  }
+                                }}
+                                className={`h-full w-full transition-transform duration-500 ease-out group-hover:scale-[1.045] ${
+                                  (member.imageUrl || FALLBACK_MEMBER_IMG)
+                                    .toLowerCase()
+                                    .endsWith(".svg")
+                                    ? "object-contain"
+                                    : "object-cover object-top"
+                                }`}
+                              />
 
-                            <span className="absolute bottom-0 right-0 z-10 flex h-9 w-9 items-center justify-center bg-[var(--accent)] text-[var(--ink-primary)] group-hover:bg-[var(--bg-ink)] group-hover:text-[var(--accent)] transition-colors duration-150">
-                              <ArrowUpRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                              <span
+                                aria-hidden="true"
+                                className="pointer-events-none absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-[#080B11]/75 via-[#080B11]/25 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300"
+                              />
+
+                              <span
+                                aria-hidden="true"
+                                className="pointer-events-none absolute bottom-2.5 left-3 z-10 font-mono text-[11px] font-semibold tracking-wide text-white opacity-0 translate-y-1.5 group-hover:opacity-100 group-hover:translate-y-0 transition-[transform,opacity] duration-250 ease-out"
+                              >
+                                ดูโปรไฟล์
+                              </span>
+
+                              <span className="absolute bottom-0 right-0 z-10 flex h-9 w-9 items-center justify-center bg-[var(--accent)] text-[var(--ink-primary)] group-hover:bg-[var(--bg-ink)] group-hover:text-[var(--accent)] transition-colors duration-150">
+                                <ArrowUpRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                              </span>
                             </span>
                           </button>
                         </ScrollReveal>

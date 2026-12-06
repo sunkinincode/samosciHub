@@ -1,7 +1,7 @@
 "use client";
 
-import React, { useCallback, useRef } from "react";
-import { ChevronLeft, ChevronRight, Compass } from "lucide-react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
+import { ChevronLeft, ChevronRight, Compass, Pause, Play } from "lucide-react";
 
 export interface PlazaLandmark {
   id: string;
@@ -66,12 +66,30 @@ export function PlazaBlueprintMap({
   onSelect,
 }: PlazaBlueprintMapProps) {
   const frameRef = useRef<HTMLDivElement | null>(null);
+  const [autoTour, setAutoTour] = useState(true);
+  const [isPaused, setIsPaused] = useState(false);
 
   const activeIndex = Math.max(
     0,
     PLAZA_LANDMARKS.findIndex((item) => item.id === activeId)
   );
   const activeLandmark = PLAZA_LANDMARKS[activeIndex] || PLAZA_LANDMARKS[0];
+
+  useEffect(() => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      setAutoTour(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    if (!autoTour || isPaused) return;
+    const timer = window.setInterval(() => {
+      if (document.hidden) return;
+      const nextIndex = (activeIndex + 1) % PLAZA_LANDMARKS.length;
+      onSelect(PLAZA_LANDMARKS[nextIndex].id);
+    }, 4500);
+    return () => window.clearInterval(timer);
+  }, [autoTour, isPaused, activeIndex, onSelect]);
 
   const handleStep = useCallback(
     (delta: -1 | 1) => {
@@ -81,6 +99,10 @@ export function PlazaBlueprintMap({
     },
     [activeIndex, onSelect]
   );
+
+  const handleMouseEnter = useCallback(() => {
+    setIsPaused(true);
+  }, []);
 
   const handleMouseMove = useCallback((e: React.MouseEvent<HTMLDivElement>) => {
     const el = frameRef.current;
@@ -100,6 +122,7 @@ export function PlazaBlueprintMap({
   }, []);
 
   const handleMouseLeave = useCallback(() => {
+    setIsPaused(false);
     const el = frameRef.current;
     if (!el) return;
     el.style.transform = "perspective(1100px) rotateX(0deg) rotateY(0deg)";
@@ -108,6 +131,7 @@ export function PlazaBlueprintMap({
   return (
     <div
       ref={frameRef}
+      onMouseEnter={handleMouseEnter}
       onMouseMove={handleMouseMove}
       onMouseLeave={handleMouseLeave}
       className="relative w-full border border-[var(--border-dark)] bg-[#06080D] transition-transform duration-300 ease-out will-change-transform"
@@ -138,13 +162,43 @@ export function PlazaBlueprintMap({
             SITE PLAN · FACULTY OF SCIENCE PSU
           </span>
         </div>
-        <span className="shrink-0 bg-[var(--accent)] px-2 py-0.5 font-mono text-[11px] font-bold text-[var(--ink-primary)]">
-          {activeLandmark.code}
-        </span>
+
+        <div className="flex items-center gap-2 shrink-0">
+          <button
+            type="button"
+            onClick={() => setAutoTour((prev) => !prev)}
+            aria-pressed={autoTour}
+            aria-label={autoTour ? "หยุดทัวร์อัตโนมัติ" : "เปิดทัวร์อัตโนมัติ"}
+            className="inline-flex items-center gap-1 border border-[var(--border-dark)] bg-[var(--bg-ink)] px-2 py-0.5 font-mono text-[10px] text-slate-300 hover:border-[var(--accent)] hover:text-[var(--accent)] transition-colors duration-150"
+          >
+            {autoTour ? (
+              <>
+                <Pause className="h-2.5 w-2.5" />
+                <span>หยุดทัวร์</span>
+              </>
+            ) : (
+              <>
+                <Play className="h-2.5 w-2.5" />
+                <span>ทัวร์อัตโนมัติ</span>
+              </>
+            )}
+          </button>
+
+          <span className="shrink-0 bg-[var(--accent)] px-2 py-0.5 font-mono text-[11px] font-bold text-[var(--ink-primary)]">
+            {activeLandmark.code}
+          </span>
+        </div>
       </div>
 
       {/* Interactive Blueprint Viewport */}
       <div className="relative aspect-[16/10] w-full overflow-hidden bg-[#06080D]">
+        {autoTour && !isPaused && (
+          <span
+            key={activeLandmark.id}
+            aria-hidden="true"
+            className="pointer-events-none absolute top-0 inset-x-0 z-20 h-[2px] bg-[var(--accent)] animate-tour-progress"
+          />
+        )}
         {/* Crisp White-on-Black Line Art Blended Cleanly into Dark Surface */}
         <img
           src="/assets/plaza-blueprint.png"

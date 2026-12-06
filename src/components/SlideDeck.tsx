@@ -2,6 +2,7 @@
 
 import React, { useCallback, useEffect, useState } from "react";
 import { ArrowUp } from "lucide-react";
+import { ArchitecturalCursor } from "@/components/ArchitecturalCursor";
 import { ContactSection } from "@/components/ContactSection";
 import {
   CoverSlide,
@@ -102,6 +103,7 @@ export function SlideDeck({ config, members, services }: SlideDeckProps) {
 
   return (
     <div className="min-h-screen w-full bg-[var(--bg-paper)] text-[var(--ink-primary)]">
+      <ArchitecturalCursor />
       <a
         href="#main-content"
         className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[60] focus:bg-[var(--accent)] focus:px-4 focus:py-2.5 focus:font-display focus:text-xs focus:font-bold focus:text-[var(--ink-primary)]"

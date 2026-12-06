@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import {
   ArrowDown,
@@ -121,6 +121,27 @@ export function CoverSlide({
   onSelectSection,
   onReplayIntro,
 }: CoverSlideProps) {
+  const coordsRef = useRef<HTMLSpanElement | null>(null);
+
+  useEffect(() => {
+    if (
+      !window.matchMedia("(pointer: fine)").matches ||
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    ) {
+      return;
+    }
+
+    const onPointerMove = (e: PointerEvent) => {
+      if (e.pointerType !== "mouse" && e.pointerType !== "pen") return;
+      const el = coordsRef.current;
+      if (!el) return;
+      el.textContent = `X ${String(Math.round(e.clientX)).padStart(4, "0")} · Y ${String(Math.round(e.clientY)).padStart(4, "0")}`;
+    };
+
+    window.addEventListener("pointermove", onPointerMove, { passive: true });
+    return () => window.removeEventListener("pointermove", onPointerMove);
+  }, []);
+
   return (
     <section
       id="top"
@@ -168,6 +189,7 @@ export function CoverSlide({
             >
               <button
                 type="button"
+                data-magnetic="true"
                 onClick={() => onSelectSection("#services")}
                 className="group inline-flex items-center gap-2 bg-[var(--accent)] px-5 py-3 font-display text-sm font-semibold text-[var(--ink-primary)] hover:bg-[var(--bg-ink)] hover:text-[var(--accent)] active:scale-[0.98] transition-[transform,background-color,color] duration-150"
               >
@@ -177,8 +199,9 @@ export function CoverSlide({
 
               <button
                 type="button"
+                data-magnetic="true"
                 onClick={() => onSelectSection("#contact")}
-                className="inline-flex items-center gap-2 border border-[#080B11]/25 bg-[var(--bg-card)] px-5 py-3 font-display text-sm font-medium text-[var(--ink-primary)] hover:border-[var(--ink-primary)] active:scale-[0.98] transition-[transform,border-color] duration-150"
+                className="inline-flex items-center gap-2 border border-[#080B11]/25 bg-[var(--bg-card)] px-5 py-3 font-display text-sm font-medium text-[var(--ink-primary)] hover:border-[var(--ink-primary)] active:scale-[0.98] transition-[transform,border-color,color] duration-150"
               >
                 <span>ติดต่อสโมสรฯ</span>
               </button>
@@ -213,9 +236,18 @@ export function CoverSlide({
           }`}
         />
         <div className="pt-5 flex flex-wrap items-center justify-between gap-4">
-          <p className="font-display text-xs sm:text-sm text-[var(--ink-secondary)]">
-            {config.heroSubtitle}
-          </p>
+          <div className="flex flex-wrap items-center gap-4">
+            <p className="font-display text-xs sm:text-sm text-[var(--ink-secondary)]">
+              {config.heroSubtitle}
+            </p>
+            <span
+              ref={coordsRef}
+              aria-hidden="true"
+              className="hidden md:inline-flex items-center gap-1.5 font-mono text-[11px] tabular-nums text-[var(--ink-secondary)]"
+            >
+              X 0000 · Y 0000
+            </span>
+          </div>
 
           <button
             type="button"

@@ -320,6 +320,30 @@ p {
   animation: signalPulse 2s cubic-bezier(0.16, 1, 0.3, 1) infinite;
 }
 
+.portrait-glare {
+  background: radial-gradient(
+    240px circle at var(--gx, 50%) var(--gy, 50%),
+    rgba(255, 230, 0, 0.22),
+    rgba(255, 255, 255, 0.08) 40%,
+    transparent 72%
+  );
+  transition: opacity 220ms ease-out;
+}
+
+@keyframes tourProgress {
+  0% {
+    transform: scaleX(0);
+  }
+  100% {
+    transform: scaleX(1);
+  }
+}
+
+.animate-tour-progress {
+  animation: tourProgress 4500ms linear infinite;
+  transform-origin: left;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
@@ -340,7 +364,8 @@ p {
   .animate-blueprint-scan,
   .animate-hotspot-ping,
   .animate-arrow-bob,
-  .animate-signal-pulse {
+  .animate-signal-pulse,
+  .animate-tour-progress {
     animation: none !important;
     opacity: 1 !important;
     transform: none !important;

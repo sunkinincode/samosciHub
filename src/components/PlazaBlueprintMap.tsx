@@ -68,16 +68,27 @@ export function PlazaBlueprintMap({
   const frameRef = useRef<HTMLDivElement | null>(null);
   const [autoTour, setAutoTour] = useState(true);
   const [isPaused, setIsPaused] = useState(false);
+  const [reducedMotion, setReducedMotion] = useState(false);
 
   const activeIndex = Math.max(
     0,
     PLAZA_LANDMARKS.findIndex((item) => item.id === activeId)
   );
   const activeLandmark = PLAZA_LANDMARKS[activeIndex] || PLAZA_LANDMARKS[0];
+  const hubLandmark = PLAZA_LANDMARKS[0];
+
+  const panX = reducedMotion
+    ? 0
+    : Math.max(-6.5, Math.min(6.5, (50 - activeLandmark.x) * 0.22));
+  const panY = reducedMotion
+    ? 0
+    : Math.max(-6.5, Math.min(6.5, (50 - activeLandmark.y) * 0.22));
+  const cameraScale = reducedMotion ? 1 : 1.16;
 
   useEffect(() => {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
       setAutoTour(false);
+      setReducedMotion(true);
     }
   }, []);
 
@@ -150,45 +161,105 @@ export function PlazaBlueprintMap({
 
       {/* Interactive Blueprint Viewport */}
       <div className="relative aspect-[16/10] w-full overflow-hidden bg-[#06080D]">
-        {/* Crisp White-on-Black Line Art Blended Cleanly into Dark Surface */}
-        <img
-          src="/assets/plaza-blueprint.png"
-          alt="แบบสถาปัตยกรรมลานคณะวิทยาศาสตร์ มหาวิทยาลัยสงขลานครินทร์"
-          loading="lazy"
-          decoding="async"
-          className="h-full w-full object-contain mix-blend-screen opacity-90 select-none pointer-events-none"
-        />
+        {/* Cinematic Focus Zoom & Pan Camera Stage */}
+        <div
+          style={{
+            transform: `translate3d(${panX.toFixed(2)}%, ${panY.toFixed(2)}%, 0) scale(${cameraScale})`,
+          }}
+          className="relative h-full w-full transition-transform duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] will-change-transform"
+        >
+          {/* Crisp White-on-Black Line Art Blended Cleanly into Dark Surface */}
+          <img
+            src="/assets/plaza-blueprint.png"
+            alt="แบบสถาปัตยกรรมลานคณะวิทยาศาสตร์ มหาวิทยาลัยสงขลานครินทร์"
+            loading="lazy"
+            decoding="async"
+            className="h-full w-full object-contain mix-blend-screen opacity-90 select-none pointer-events-none"
+          />
 
-        {/* Interactive Hotspot Pins */}
-        {PLAZA_LANDMARKS.map((landmark) => {
-          const isActive = landmark.id === activeLandmark.id;
-          return (
-            <button
-              key={landmark.id}
-              type="button"
-              onClick={() => onSelect(landmark.id)}
-              onMouseEnter={() => onSelect(landmark.id)}
-              aria-label={`ดูข้อมูล ${landmark.title}`}
-              aria-pressed={isActive}
-              style={{ left: `${landmark.x}%`, top: `${landmark.y}%` }}
-              className="group absolute -translate-x-1/2 -translate-y-1/2 flex h-11 w-11 items-center justify-center focus-visible:z-30"
-            >
-              {isActive && (
-                <span
-                  aria-hidden="true"
-                  className="absolute h-5 w-5 border border-[var(--accent)] animate-hotspot-ping"
-                />
-              )}
-              <span
-                className={`relative flex items-center justify-center border transition-[transform,background-color,border-color] duration-200 ${
-                  isActive
-                    ? "h-4 w-4 border-white bg-[var(--accent)] scale-110"
-                    : "h-3 w-3 border-[var(--accent)] bg-[#080B11] group-hover:scale-125 group-hover:bg-[var(--accent)]"
-                }`}
+          {/* Subtle Architectural Connecting Pathways from Octagon Plaza Hub */}
+          <svg
+            aria-hidden="true"
+            viewBox="0 0 100 100"
+            preserveAspectRatio="none"
+            className="pointer-events-none absolute inset-0 h-full w-full"
+          >
+            {PLAZA_LANDMARKS.slice(1).map((target) => (
+              <line
+                key={target.id}
+                x1={hubLandmark.x}
+                y1={hubLandmark.y}
+                x2={target.x}
+                y2={target.y}
+                stroke="rgba(255, 255, 255, 0.16)"
+                strokeWidth="0.35"
+                strokeDasharray="1.2 1.2"
+                vectorEffect="non-scaling-stroke"
               />
-            </button>
-          );
-        })}
+            ))}
+            {activeLandmark.id !== hubLandmark.id && (
+              <line
+                x1={hubLandmark.x}
+                y1={hubLandmark.y}
+                x2={activeLandmark.x}
+                y2={activeLandmark.y}
+                stroke="rgba(255, 230, 0, 0.65)"
+                strokeWidth="0.7"
+                vectorEffect="non-scaling-stroke"
+              />
+            )}
+          </svg>
+
+          {/* Interactive Hotspot Pins + Floating Architectural Callout */}
+          {PLAZA_LANDMARKS.map((landmark) => {
+            const isActive = landmark.id === activeLandmark.id;
+            const calloutPosClass =
+              landmark.y < 25
+                ? "top-full mt-0 left-1/2 -translate-x-1/2"
+                : landmark.y > 75
+                  ? "bottom-full mb-0 left-1/2 -translate-x-1/2"
+                  : landmark.x > 70
+                    ? "right-full mr-0 top-1/2 -translate-y-1/2"
+                    : "bottom-full mb-0.5 left-1/2 -translate-x-1/2";
+
+            return (
+              <button
+                key={landmark.id}
+                type="button"
+                onClick={() => onSelect(landmark.id)}
+                onMouseEnter={() => onSelect(landmark.id)}
+                aria-label={`ดูข้อมูล ${landmark.title}`}
+                aria-pressed={isActive}
+                style={{ left: `${landmark.x}%`, top: `${landmark.y}%` }}
+                className={`group absolute -translate-x-1/2 -translate-y-1/2 flex h-11 w-11 items-center justify-center focus-visible:z-30 ${
+                  isActive ? "z-20" : "z-10"
+                }`}
+              >
+                {isActive && (
+                  <span
+                    aria-hidden="true"
+                    className="absolute h-5 w-5 border border-[var(--accent)] animate-hotspot-ping"
+                  />
+                )}
+                <span
+                  className={`relative flex items-center justify-center border transition-[transform,background-color,border-color] duration-200 ${
+                    isActive
+                      ? "h-4 w-4 border-white bg-[var(--accent)] scale-110"
+                      : "h-3 w-3 border-[var(--accent)] bg-[#080B11] group-hover:scale-125 group-hover:bg-[var(--accent)]"
+                  }`}
+                />
+                {isActive && (
+                  <span
+                    aria-hidden="true"
+                    className={`pointer-events-none absolute whitespace-nowrap border border-[#FFE600]/60 bg-[#080B11]/[0.92] px-2.5 py-1 font-display text-[11px] font-semibold text-white shadow-lg animate-batch-swap ${calloutPosClass}`}
+                  >
+                    {landmark.shortLabel}
+                  </span>
+                )}
+              </button>
+            );
+          })}
+        </div>
       </div>
 
       {/* Bottom Live Zone Caption Bar */}

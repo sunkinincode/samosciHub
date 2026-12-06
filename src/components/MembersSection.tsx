@@ -534,7 +534,7 @@ export function MembersSection({
                             onPointerMove={handlePortraitMove}
                             onPointerLeave={handlePortraitLeave}
                             aria-label={`ดูรายละเอียดและช่องทางติดต่อของ ${member.name}`}
-                            className="relative aspect-[4/5] w-full overflow-hidden bg-[var(--bg-ink)] border border-[var(--border-light)] text-left cursor-pointer"
+                            className="cad-lock-card relative aspect-[4/5] w-full overflow-hidden bg-[var(--bg-ink)] border border-[var(--border-light)] text-left cursor-pointer"
                           >
                             <span
                               data-tilt-stage="true"
@@ -548,14 +548,11 @@ export function MembersSection({
                                 aria-hidden="true"
                                 className="pointer-events-none absolute top-0 inset-x-0 z-10 h-[2px] bg-[var(--accent)] origin-left scale-x-0 group-hover:scale-x-100 transition-transform duration-300 ease-out"
                               />
-                              <span
-                                aria-hidden="true"
-                                className="pointer-events-none absolute top-2 left-2 z-10 h-2.5 w-2.5 border-t-2 border-l-2 border-[var(--accent)] opacity-0 scale-90 group-hover:opacity-100 group-hover:scale-100 transition-[transform,opacity] duration-200"
-                              />
-                              <span
-                                aria-hidden="true"
-                                className="pointer-events-none absolute top-2 right-2 z-10 h-2.5 w-2.5 border-t-2 border-r-2 border-[var(--accent)] opacity-0 scale-90 group-hover:opacity-100 group-hover:scale-100 transition-[transform,opacity] duration-200"
-                              />
+                              <span aria-hidden="true" className="cad-scan-bar" />
+                              <span aria-hidden="true" className="cad-corner cad-corner-tl" />
+                              <span aria-hidden="true" className="cad-corner cad-corner-tr" />
+                              <span aria-hidden="true" className="cad-corner cad-corner-bl" />
+                              <span aria-hidden="true" className="cad-corner cad-corner-br" />
                               <img
                                 src={member.imageUrl || FALLBACK_MEMBER_IMG}
                                 alt={`${member.name} (${member.nickname}) - ${member.role}`}

@@ -10,6 +10,7 @@ import {
   Search,
   Ticket,
 } from "lucide-react";
+import { CadScrambleText } from "@/components/CadPrimitives";
 import { ScienceConstellation } from "@/components/ScienceConstellation";
 import { ScrollReveal } from "@/components/ScrollReveal";
 import { ServiceStatus, ServiceWebsite } from "@/types/hub";
@@ -262,7 +263,7 @@ export function ServicesSection({ services }: ServicesSectionProps) {
                   key={service.id}
                   onPointerMove={handleTilePointerMove}
                   style={{ animationDelay: `${Math.min(index, 5) * 50}ms` }}
-                  className={`group relative min-w-0 flex flex-col border border-[var(--border-dark)] bg-[var(--bg-surface)] hover:border-white/30 transition-colors duration-200 animate-card-swap ${
+                  className={`cad-lock-card group relative min-w-0 flex flex-col border border-[var(--border-dark)] bg-[var(--bg-surface)] hover:border-white/30 transition-colors duration-200 animate-card-swap ${
                     service.featured ? "border-t-2 border-t-[var(--accent)]" : ""
                   }`}
                 >
@@ -270,6 +271,16 @@ export function ServicesSection({ services }: ServicesSectionProps) {
                     aria-hidden="true"
                     className="pointer-events-none absolute inset-0 opacity-0 group-hover:opacity-100 service-spotlight"
                   />
+                  <span
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-0 overflow-hidden"
+                  >
+                    <span className="cad-scan-bar" />
+                  </span>
+                  <span aria-hidden="true" className="cad-corner cad-corner-tl" />
+                  <span aria-hidden="true" className="cad-corner cad-corner-tr" />
+                  <span aria-hidden="true" className="cad-corner cad-corner-bl" />
+                  <span aria-hidden="true" className="cad-corner cad-corner-br" />
                   {service.featured && (
                     <span
                       aria-hidden="true"
@@ -309,7 +320,10 @@ export function ServicesSection({ services }: ServicesSectionProps) {
                             {renderCategoryIcon(service.category)}
                           </div>
                           <span className="font-mono text-xs font-semibold text-slate-400">
-                            {String(index + 1).padStart(2, "0")}
+                            <CadScrambleText
+                              text={String(index + 1).padStart(2, "0")}
+                              durationMs={360}
+                            />
                           </span>
                         </div>
 

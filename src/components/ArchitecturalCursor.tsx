@@ -116,9 +116,36 @@ export function ArchitecturalCursor() {
       }
     };
 
-    const onPointerDown = () => {
+    const onPointerDown = (e: PointerEvent) => {
       isPressed = true;
       applyFrameTransform();
+
+      if (
+        (e.pointerType === "mouse" || e.pointerType === "pen") &&
+        typeof document !== "undefined"
+      ) {
+        const ping = document.createElement("span");
+        ping.setAttribute("aria-hidden", "true");
+        ping.style.cssText =
+          "position:fixed;top:0;left:0;width:28px;height:28px;margin:-14px 0 0 -14px;border:1.5px solid #FFE600;box-shadow:0 0 0 1px rgba(8,11,17,0.45);pointer-events:none;z-index:69;will-change:transform,opacity;";
+        ping.style.left = `${e.clientX}px`;
+        ping.style.top = `${e.clientY}px`;
+        document.body.appendChild(ping);
+
+        const anim = ping.animate(
+          [
+            { transform: "scale(0.45) rotate(0deg)", opacity: 0.9 },
+            { transform: "scale(1.65) rotate(45deg)", opacity: 0 },
+          ],
+          {
+            duration: 450,
+            easing: "cubic-bezier(0.16, 1, 0.3, 1)",
+            fill: "forwards",
+          }
+        );
+        anim.addEventListener("finish", () => ping.remove());
+        anim.addEventListener("cancel", () => ping.remove());
+      }
     };
 
     const onPointerUp = () => {

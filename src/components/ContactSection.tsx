@@ -13,6 +13,7 @@ import {
   ShieldCheck,
   Zap,
 } from "lucide-react";
+import { CadSectionRule } from "@/components/CadPrimitives";
 import { ScrollReveal } from "@/components/ScrollReveal";
 import { triggerSparkBurst } from "@/lib/spark-burst";
 import { SiteConfig } from "@/types/hub";
@@ -159,11 +160,17 @@ export function ContactSection({ config }: ContactSectionProps) {
           </p>
         </ScrollReveal>
 
+        <CadSectionRule label="CONTACT // 05" tone="light" />
+
         {/* Balanced 6:6 Light Editorial Grid */}
         <ScrollReveal variant="shutter" delayMs={80}>
           <div className="grid grid-cols-1 lg:grid-cols-2 border border-[var(--border-light)] bg-[var(--bg-card)] divide-y lg:divide-y-0 lg:divide-x divide-[var(--border-light)] select-text">
           {/* 1. LINE : SCI PSU XX */}
-          <div className="relative flex flex-col justify-between p-6 sm:p-8 border-t-4 border-t-[var(--accent)]">
+          <div className="cad-lock-card relative flex flex-col justify-between p-6 sm:p-8 border-t-4 border-t-[var(--accent)]">
+            <span aria-hidden="true" className="cad-corner cad-corner-tl" />
+            <span aria-hidden="true" className="cad-corner cad-corner-tr" />
+            <span aria-hidden="true" className="cad-corner cad-corner-bl" />
+            <span aria-hidden="true" className="cad-corner cad-corner-br" />
             <div className="space-y-5">
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div className="flex items-center gap-3">
@@ -319,7 +326,11 @@ export function ContactSection({ config }: ContactSectionProps) {
           </div>
 
           {/* Right Column: Instagram & Facebook */}
-          <div className="grid grid-cols-1 divide-y divide-[var(--border-light)]">
+          <div className="cad-lock-card relative grid grid-cols-1 divide-y divide-[var(--border-light)]">
+            <span aria-hidden="true" className="cad-corner cad-corner-tl" />
+            <span aria-hidden="true" className="cad-corner cad-corner-tr" />
+            <span aria-hidden="true" className="cad-corner cad-corner-bl" />
+            <span aria-hidden="true" className="cad-corner cad-corner-br" />
             {/* 2. Instagram : samosci.psu_official */}
             <div className="group/tile relative flex flex-col justify-between p-6 sm:p-8 hover:bg-[#F4F4F0]/60 transition-colors duration-200">
               <span

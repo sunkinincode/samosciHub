@@ -2,6 +2,7 @@
 
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { ChevronLeft, ChevronRight, Compass, Pause, Play } from "lucide-react";
+import { CadScrambleText } from "@/components/CadPrimitives";
 
 export interface PlazaLandmark {
   id: string;
@@ -156,10 +157,17 @@ export function PlazaBlueprintMap({
 
       {/* Top HUD Metadata Strip */}
       <div className="flex items-center justify-between gap-3 border-b border-[var(--border-dark)] bg-[var(--bg-surface)] px-3.5 py-2">
-        <div className="flex items-center gap-2 min-w-0">
+        <div className="flex items-center gap-2.5 min-w-0">
           <Compass className="h-3.5 w-3.5 shrink-0 text-[var(--accent)]" />
           <span className="font-mono text-[11px] font-medium tracking-wider text-slate-300 truncate">
             SITE PLAN · FACULTY OF SCIENCE PSU
+          </span>
+          <span className="hidden sm:inline-flex items-center font-mono text-[10px] tabular-nums text-[#FFE600]/80 shrink-0">
+            <CadScrambleText
+              text={`X ${activeLandmark.x.toFixed(1)} · Y ${activeLandmark.y.toFixed(1)}`}
+              triggerKey={activeLandmark.id}
+              durationMs={340}
+            />
           </span>
         </div>
 
@@ -185,7 +193,11 @@ export function PlazaBlueprintMap({
           </button>
 
           <span className="shrink-0 bg-[var(--accent)] px-2 py-0.5 font-mono text-[11px] font-bold text-[var(--ink-primary)]">
-            {activeLandmark.code}
+            <CadScrambleText
+              text={activeLandmark.code}
+              triggerKey={activeLandmark.id}
+              durationMs={320}
+            />
           </span>
         </div>
       </div>
@@ -207,6 +219,20 @@ export function PlazaBlueprintMap({
           decoding="async"
           className="h-full w-full object-contain mix-blend-screen opacity-90 select-none pointer-events-none"
         />
+
+        {/* Rotating CAD Radar Sweep Overlay */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 flex items-center justify-center overflow-hidden"
+        >
+          <div
+            className="h-[140%] aspect-square rounded-full animate-cad-radar opacity-80"
+            style={{
+              background:
+                "conic-gradient(from 0deg, rgba(255,230,0,0.14) 0deg, rgba(255,230,0,0.03) 40deg, transparent 70deg)",
+            }}
+          />
+        </div>
 
         {/* Subtle Horizontal Blueprint Scan Sweep (GPU-only transform + opacity) */}
         <div
@@ -245,10 +271,16 @@ export function PlazaBlueprintMap({
               className="group absolute -translate-x-1/2 -translate-y-1/2 flex h-11 w-11 items-center justify-center focus-visible:z-30"
             >
               {isActive && (
-                <span
-                  aria-hidden="true"
-                  className="absolute h-5 w-5 border border-[var(--accent)] animate-hotspot-ping"
-                />
+                <>
+                  <span
+                    aria-hidden="true"
+                    className="absolute h-5 w-5 border border-[var(--accent)] animate-hotspot-ping"
+                  />
+                  <span
+                    aria-hidden="true"
+                    className="absolute h-7 w-7 border border-[#FFE600]/45 rotate-45 animate-pulse"
+                  />
+                </>
               )}
               <span
                 className={`relative flex items-center justify-center border transition-[transform,background-color,border-color] duration-200 ${

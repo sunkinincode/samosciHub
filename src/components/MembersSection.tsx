@@ -17,6 +17,7 @@ import {
   Share2,
   X,
 } from "lucide-react";
+import { KineticHeading } from "@/components/MotionPrimitives";
 import { ScrollReveal } from "@/components/ScrollReveal";
 import { triggerSparkBurst } from "@/lib/spark-burst";
 import { Member, MemberGroup } from "@/types/hub";
@@ -55,6 +56,52 @@ export function MembersSection({
   const closeBtnRef = useRef<HTMLButtonElement | null>(null);
   const triggerRef = useRef<HTMLElement | null>(null);
   const wasModalOpenRef = useRef(false);
+  const sectionRef = useRef<HTMLElement | null>(null);
+
+  // Desktop alternating column parallax driven by viewport scroll offset
+  useEffect(() => {
+    const sectionEl = sectionRef.current;
+    if (!sectionEl) return;
+
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      sectionEl.style.setProperty("--col-shift-even", "0px");
+      sectionEl.style.setProperty("--col-shift-odd", "0px");
+      return;
+    }
+
+    let rafId = 0;
+
+    const updateParallax = () => {
+      rafId = 0;
+      if (window.innerWidth < 1024) {
+        sectionEl.style.setProperty("--col-shift-even", "0px");
+        sectionEl.style.setProperty("--col-shift-odd", "0px");
+        return;
+      }
+      const rect = sectionEl.getBoundingClientRect();
+      const vh = window.innerHeight || 1;
+      const centerOffset = rect.top + rect.height / 2 - vh / 2;
+      const norm = Math.max(-1, Math.min(1, centerOffset / vh));
+      const shift = norm * 14;
+      sectionEl.style.setProperty("--col-shift-even", `${(-shift).toFixed(1)}px`);
+      sectionEl.style.setProperty("--col-shift-odd", `${shift.toFixed(1)}px`);
+    };
+
+    const onScrollOrResize = () => {
+      if (!rafId) {
+        rafId = window.requestAnimationFrame(updateParallax);
+      }
+    };
+
+    updateParallax();
+    window.addEventListener("scroll", onScrollOrResize, { passive: true });
+    window.addEventListener("resize", onScrollOrResize, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", onScrollOrResize);
+      window.removeEventListener("resize", onScrollOrResize);
+      if (rafId) window.cancelAnimationFrame(rafId);
+    };
+  }, []);
 
   const handlePortraitMove = useCallback(
     (e: React.PointerEvent<HTMLButtonElement>) => {
@@ -326,6 +373,7 @@ export function MembersSection({
 
   return (
     <section
+      ref={sectionRef}
       id="members"
       aria-label="ทำเนียบสโมสรนักศึกษา กรรมการและอนุกรรมการ"
       className="scroll-mt-16 w-full bg-[var(--bg-paper)] bg-architectural-grid text-[var(--ink-primary)] py-20 sm:py-28 border-t border-[var(--border-light)]"
@@ -333,11 +381,11 @@ export function MembersSection({
       <div className="mx-auto max-w-[1280px] w-full px-5 sm:px-8 lg:px-12 space-y-8 sm:space-y-10">
         <div className="space-y-5">
           <ScrollReveal className="max-w-2xl space-y-2.5">
-            <ScrollReveal variant="clip-up">
-              <h2 className="font-display text-3xl sm:text-4xl lg:text-[2.75rem] font-bold tracking-[-0.025em] text-[var(--ink-primary)]">
-                ทำเนียบสโมสรนักศึกษา
-              </h2>
-            </ScrollReveal>
+            <KineticHeading
+              as="h2"
+              text="ทำเนียบสโมสรนักศึกษา"
+              className="font-display text-3xl sm:text-4xl lg:text-[2.75rem] font-bold tracking-[-0.025em] text-[var(--ink-primary)]"
+            />
             <p className="text-sm sm:text-base text-[var(--ink-secondary)]">
               รู้จัก{" "}
               <strong className="font-semibold text-[var(--ink-primary)]">
@@ -519,11 +567,20 @@ export function MembersSection({
                   {/* Clean 4-Column Portrait Grid */}
                   <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-x-5 gap-y-8 sm:gap-x-6 sm:gap-y-10">
                     {group.list.map((member, index) => (
-                      <article
+                      <div
                         key={member.id}
-                        style={{ animationDelay: `${Math.min(index, 7) * 40}ms` }}
-                        className="group min-w-0 flex flex-col animate-card-swap"
+                        style={{
+                          transform:
+                            index % 2 === 0
+                              ? "translate3d(0, var(--col-shift-even, 0px), 0)"
+                              : "translate3d(0, var(--col-shift-odd, 0px), 0)",
+                        }}
+                        className="min-w-0 will-change-transform"
                       >
+                        <article
+                          style={{ animationDelay: `${Math.min(index, 7) * 40}ms` }}
+                          className="group min-w-0 flex flex-col animate-card-swap"
+                        >
                         <ScrollReveal
                           variant="shutter"
                           delayMs={Math.min(index % 4, 3) * 65}
@@ -621,7 +678,8 @@ export function MembersSection({
                             {member.yearAndMajor}
                           </p>
                         </div>
-                      </article>
+                        </article>
+                      </div>
                     ))}
                   </div>
 

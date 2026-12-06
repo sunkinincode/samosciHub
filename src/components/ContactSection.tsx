@@ -13,6 +13,7 @@ import {
   ShieldCheck,
   Zap,
 } from "lucide-react";
+import { KineticHeading, RollUpText } from "@/components/MotionPrimitives";
 import { ScrollReveal } from "@/components/ScrollReveal";
 import { triggerSparkBurst } from "@/lib/spark-burst";
 import { SiteConfig } from "@/types/hub";
@@ -148,11 +149,11 @@ export function ContactSection({ config }: ContactSectionProps) {
       {/* Light Architectural Contact Finale */}
       <div className="relative z-10 mx-auto max-w-[1280px] w-full px-5 sm:px-8 lg:px-12 pt-20 sm:pt-24 pb-16 sm:pb-20 space-y-8">
         <ScrollReveal className="max-w-2xl space-y-2.5">
-          <ScrollReveal variant="clip-up">
-            <h2 className="font-display text-3xl sm:text-4xl lg:text-[2.75rem] font-bold tracking-[-0.025em] text-[var(--ink-primary)]">
-              ช่องทางติดต่อสโมสรนักศึกษา
-            </h2>
-          </ScrollReveal>
+          <KineticHeading
+            as="h2"
+            text="ช่องทางติดต่อสโมสรนักศึกษา"
+            className="font-display text-3xl sm:text-4xl lg:text-[2.75rem] font-bold tracking-[-0.025em] text-[var(--ink-primary)]"
+          />
           <p className="text-sm sm:text-base text-[var(--ink-secondary)]">
             เลือกติดต่อผ่านช่องทางที่สะดวก เรียงลำดับตามความเร็วในการตอบกลับ
             เพื่อการประสานงานและช่วยเหลือที่รวดเร็วที่สุด
@@ -268,7 +269,7 @@ export function ContactSection({ config }: ContactSectionProps) {
                         rel="noopener noreferrer"
                         className="group inline-flex h-10 items-center justify-center gap-2 bg-[var(--accent)] px-5 font-display text-xs sm:text-sm font-semibold text-[var(--ink-primary)] hover:bg-[var(--bg-ink)] hover:text-[var(--accent)] active:scale-[0.98] transition-[transform,background-color,color] duration-150"
                       >
-                        <span>ติดต่อทาง LINE</span>
+                        <span><RollUpText text="ติดต่อทาง LINE" /></span>
                         <ArrowUpRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
                       </a>
                     </>

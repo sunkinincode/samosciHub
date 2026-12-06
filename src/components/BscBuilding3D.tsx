@@ -1044,6 +1044,19 @@ export function BscBuilding3D({ introDone }: BscBuilding3DProps) {
     };
     document.addEventListener("visibilitychange", onVisibilityChange);
 
+    let targetScrollRatio = Math.max(
+      0,
+      Math.min(1.2, window.scrollY / Math.max(1, window.innerHeight))
+    );
+    let smoothScrollRatio = targetScrollRatio;
+    const onScroll = () => {
+      targetScrollRatio = Math.max(
+        0,
+        Math.min(1.2, window.scrollY / Math.max(1, window.innerHeight))
+      );
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+
     // ------------------------------------------------------------------
     // Animation Loop
     // ------------------------------------------------------------------
@@ -1101,13 +1114,21 @@ export function BscBuilding3D({ introDone }: BscBuilding3DProps) {
         a.group.position.z += (targetZ - a.group.position.z) * lerpFactor;
       }
 
-      // Smooth Zoom Interpolation + Responsive Aspect Fit & Exploded Pullback
+      // Smooth Zoom Interpolation + Responsive Aspect Fit & Exploded Pullback + Scroll Orbit
+      const scrollLerp = prefersReducedMotion ? 1 : Math.min(1, dt * 7);
+      if (!prefersReducedMotion) {
+        smoothScrollRatio +=
+          (targetScrollRatio - smoothScrollRatio) * scrollLerp;
+      } else {
+        smoothScrollRatio = 0;
+      }
+
       const zoomLerp = prefersReducedMotion ? 1 : Math.min(1, dt * 8);
       currentZoom += (targetZoomRef.current - currentZoom) * zoomLerp;
       const targetExplodeZoom = explodedRef.current ? 0.86 : 1.0;
       currentExplodeZoom +=
         (targetExplodeZoom - currentExplodeZoom) * zoomLerp;
-      camera.position.y = 2.65;
+      camera.position.y = 2.65 + smoothScrollRatio * 0.85;
       camera.position.z =
         (BASE_CAM_Z * getAspectScale()) / (currentZoom * currentExplodeZoom);
       camera.lookAt(0, 2.05, 0);
@@ -1145,7 +1166,7 @@ export function BscBuilding3D({ introDone }: BscBuilding3DProps) {
         }
       }
 
-      worldPivot.rotation.y = rot.rotY;
+      worldPivot.rotation.y = rot.rotY + smoothScrollRatio * 0.95;
       worldPivot.rotation.x = rot.rotX;
 
       if (!prefersReducedMotion) {
@@ -1167,6 +1188,7 @@ export function BscBuilding3D({ introDone }: BscBuilding3DProps) {
       window.cancelAnimationFrame(rafId);
       resizeObserver.disconnect();
       io.disconnect();
+      window.removeEventListener("scroll", onScroll);
       document.removeEventListener("visibilitychange", onVisibilityChange);
       if (renderer.domElement.parentNode === container) {
         container.removeChild(renderer.domElement);

@@ -2,6 +2,7 @@
 
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { Menu, X } from "lucide-react";
+import { RollUpText } from "@/components/MotionPrimitives";
 
 export interface EditorialNavItem {
   id: string;
@@ -49,6 +50,35 @@ export function Navbar({
   );
   const [hoverPct, setHoverPct] = useState<number | null>(null);
   const [isDragging, setIsDragging] = useState(false);
+  const navRef = useRef<HTMLElement | null>(null);
+  const linkRefs = useRef<Record<string, HTMLAnchorElement | null>>({});
+  const [hoveredNavId, setHoveredNavId] = useState<string | null>(null);
+  const [indicator, setIndicator] = useState<{
+    left: number;
+    width: number;
+    visible: boolean;
+  }>({ left: 0, width: 0, visible: false });
+
+  useEffect(() => {
+    const updateIndicator = () => {
+      const targetId = hoveredNavId ?? activeSectionId;
+      const targetEl = linkRefs.current[targetId];
+      if (!targetEl || targetEl.offsetWidth === 0) {
+        setIndicator((prev) => (prev.visible ? { ...prev, visible: false } : prev));
+        return;
+      }
+      setIndicator({
+        left: targetEl.offsetLeft,
+        width: targetEl.offsetWidth,
+        visible: true,
+      });
+    };
+
+    updateIndicator();
+    window.addEventListener("resize", updateIndicator, { passive: true });
+    document.fonts?.ready.then(updateIndicator).catch(() => {});
+    return () => window.removeEventListener("resize", updateIndicator);
+  }, [activeSectionId, hoveredNavId]);
 
   useEffect(() => {
     if (!mobileOpen) return;
@@ -251,16 +281,24 @@ export function Navbar({
           {/* Zone 2: Right-Aligned 4-Chapter Editorial Links & Mobile Toggle */}
           <div className="flex items-center justify-end">
             <nav
+              ref={navRef}
               aria-label="เมนูหลัก"
-              className="hidden md:flex items-center gap-7 lg:gap-9"
+              onMouseLeave={() => setHoveredNavId(null)}
+              className="relative hidden md:flex items-center gap-7 lg:gap-9"
             >
               {navLinks.map((item) => {
                 const isActive = item.id === activeSectionId;
                 return (
                   <a
                     key={item.href}
+                    ref={(el) => {
+                      linkRefs.current[item.id] = el;
+                    }}
                     href={item.href}
                     aria-current={isActive ? "page" : undefined}
+                    onMouseEnter={() => setHoveredNavId(item.id)}
+                    onFocus={() => setHoveredNavId(item.id)}
+                    onBlur={() => setHoveredNavId(null)}
                     onClick={(e) => handleNavClick(e, item.href)}
                     className={`group relative py-2 font-display text-sm transition-colors duration-150 ${
                       isActive
@@ -268,18 +306,21 @@ export function Navbar({
                         : "font-medium text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]"
                     }`}
                   >
-                    <span>{item.label}</span>
-                    <span
-                      aria-hidden="true"
-                      className={`pointer-events-none absolute inset-x-0 bottom-0 h-[2px] origin-left bg-[var(--ink-primary)] transition-transform duration-200 ease-out ${
-                        isActive
-                          ? "scale-x-100"
-                          : "scale-x-0 group-hover:scale-x-100"
-                      }`}
-                    />
+                    <RollUpText text={item.label} />
                   </a>
                 );
               })}
+
+              <span
+                aria-hidden="true"
+                style={{
+                  transform: `translate3d(${indicator.left}px, 0, 0)`,
+                  width: `${indicator.width}px`,
+                }}
+                className={`pointer-events-none absolute bottom-0 left-0 h-[2px] bg-[var(--ink-primary)] transition-[transform,width,opacity] duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] will-change-transform ${
+                  indicator.visible ? "opacity-100" : "opacity-0"
+                }`}
+              />
             </nav>
 
             <button

@@ -11,6 +11,7 @@ import {
   Ticket,
 } from "lucide-react";
 import { CadScrambleText } from "@/components/CadPrimitives";
+import { KineticHeading } from "@/components/MotionPrimitives";
 import { ScienceConstellation } from "@/components/ScienceConstellation";
 import { ScrollReveal } from "@/components/ScrollReveal";
 import { ServiceStatus, ServiceWebsite } from "@/types/hub";
@@ -100,9 +101,31 @@ export function ServicesSection({ services }: ServicesSectionProps) {
   }, []);
 
   const handleTilePointerMove = (e: React.PointerEvent<HTMLElement>) => {
-    const rect = e.currentTarget.getBoundingClientRect();
-    e.currentTarget.style.setProperty("--mx", `${e.clientX - rect.left}px`);
-    e.currentTarget.style.setProperty("--my", `${e.clientY - rect.top}px`);
+    const el = e.currentTarget;
+    const rect = el.getBoundingClientRect();
+    const x = e.clientX - rect.left;
+    const y = e.clientY - rect.top;
+    el.style.setProperty("--mx", `${x}px`);
+    el.style.setProperty("--my", `${y}px`);
+
+    if (
+      e.pointerType !== "mouse" ||
+      !window.matchMedia("(pointer: fine)").matches ||
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches ||
+      rect.width <= 0 ||
+      rect.height <= 0
+    ) {
+      return;
+    }
+
+    const nx = x / rect.width - 0.5;
+    const ny = y / rect.height - 0.5;
+    el.style.transform = `perspective(900px) rotateX(${(-ny * 5.5).toFixed(2)}deg) rotateY(${(nx * 5.5).toFixed(2)}deg) translate3d(0, -3px, 0)`;
+  };
+
+  const handleTilePointerLeave = (e: React.PointerEvent<HTMLElement>) => {
+    e.currentTarget.style.transform =
+      "perspective(900px) rotateX(0deg) rotateY(0deg) translate3d(0, 0, 0)";
   };
 
   const categoryOptions = useMemo(() => {
@@ -161,11 +184,11 @@ export function ServicesSection({ services }: ServicesSectionProps) {
         {/* Header & Clean Single-Row Filter Bar */}
         <div className="space-y-5">
           <ScrollReveal className="max-w-2xl space-y-2.5">
-            <ScrollReveal variant="clip-up">
-              <h2 className="font-display text-3xl sm:text-4xl lg:text-[2.75rem] font-bold tracking-[-0.025em] text-white">
-                เว็บไซต์บริการของทางสโมสร
-              </h2>
-            </ScrollReveal>
+            <KineticHeading
+              as="h2"
+              text="เว็บไซต์บริการของทางสโมสร"
+              className="font-display text-3xl sm:text-4xl lg:text-[2.75rem] font-bold tracking-[-0.025em] text-white"
+            />
             <p className="text-sm sm:text-base text-[var(--ink-on-dark-muted)]">
               ศูนย์รวมเว็บแอปและระบบบริการออนไลน์สำหรับนักศึกษาคณะวิทยาศาสตร์ ม.อ.
               ใช้งานสะดวกในที่เดียว
@@ -259,14 +282,18 @@ export function ServicesSection({ services }: ServicesSectionProps) {
                 !failedImages[service.id];
 
               return (
-                <article
+                <div
                   key={service.id}
-                  onPointerMove={handleTilePointerMove}
                   style={{ animationDelay: `${Math.min(index, 5) * 50}ms` }}
-                  className={`cad-lock-card group relative min-w-0 flex flex-col border border-[var(--border-dark)] bg-[var(--bg-surface)] hover:border-white/30 transition-colors duration-200 animate-card-swap ${
-                    service.featured ? "border-t-2 border-t-[var(--accent)]" : ""
-                  }`}
+                  className="min-w-0 flex animate-card-swap"
                 >
+                  <article
+                    onPointerMove={handleTilePointerMove}
+                    onPointerLeave={handleTilePointerLeave}
+                    className={`cad-lock-card group relative min-w-0 w-full flex flex-col border border-[var(--border-dark)] bg-[var(--bg-surface)] hover:border-white/30 transition-[transform,border-color] duration-200 ease-out will-change-transform ${
+                      service.featured ? "border-t-2 border-t-[var(--accent)]" : ""
+                    }`}
+                  >
                   <span
                     aria-hidden="true"
                     className="pointer-events-none absolute inset-0 opacity-0 group-hover:opacity-100 service-spotlight"
@@ -384,7 +411,8 @@ export function ServicesSection({ services }: ServicesSectionProps) {
                       )}
                     </div>
                   </div>
-                </article>
+                  </article>
+                </div>
               );
             })}
           </div>

@@ -13,6 +13,7 @@ import {
   Shield,
   Sparkles,
 } from "lucide-react";
+import { KineticHeading, RollUpText } from "@/components/MotionPrimitives";
 import {
   PLAZA_LANDMARKS,
   PlazaBlueprintMap,
@@ -187,7 +188,7 @@ export function CoverSlide({
                 className="group inline-flex items-stretch border border-[var(--bg-ink)] bg-[var(--accent)] text-[var(--ink-primary)] hover:bg-[var(--bg-ink)] hover:text-[var(--accent)] active:scale-[0.98] transition-[transform,background-color,color] duration-150"
               >
                 <span className="inline-flex items-center px-5 py-3 font-display text-sm font-semibold">
-                  เข้าดูเว็บไซต์บริการ
+                  <RollUpText text="เข้าดูเว็บไซต์บริการ" />
                 </span>
                 <span className="inline-flex items-center justify-center border-l border-[#080B11]/20 group-hover:border-[#FFE600]/30 px-3.5 py-3 transition-colors duration-150">
                   <ArrowUpRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
@@ -198,9 +199,9 @@ export function CoverSlide({
                 type="button"
                 data-magnetic="true"
                 onClick={() => onSelectSection("#contact")}
-                className="inline-flex items-center gap-2 border border-[#080B11]/25 bg-[var(--bg-card)] px-5 py-3 font-display text-sm font-medium text-[var(--ink-primary)] hover:border-[var(--ink-primary)] active:scale-[0.98] transition-[transform,border-color,color] duration-150"
+                className="group inline-flex items-center gap-2 border border-[#080B11]/25 bg-[var(--bg-card)] px-5 py-3 font-display text-sm font-medium text-[var(--ink-primary)] hover:border-[var(--ink-primary)] active:scale-[0.98] transition-[transform,border-color,color] duration-150"
               >
-                <span>ติดต่อสโมสรฯ</span>
+                <RollUpText text="ติดต่อสโมสรฯ" />
               </button>
 
               <button
@@ -327,11 +328,11 @@ export function WhoWeAreSlide({
       <div className="relative z-10 mx-auto max-w-[1280px] w-full px-5 sm:px-8 lg:px-12 py-20 sm:py-28 space-y-16 sm:space-y-20">
         <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,0.95fr)_minmax(0,1.05fr)] gap-10 lg:gap-14 items-center">
           <div className="space-y-5 min-w-0">
-            <ScrollReveal variant="clip-up">
-              <h2 className="font-display text-3xl sm:text-4xl lg:text-[2.75rem] font-bold tracking-[-0.025em] text-white leading-[1.15]">
-                {config.whoWeAreTitle}
-              </h2>
-            </ScrollReveal>
+            <KineticHeading
+              as="h2"
+              text={config.whoWeAreTitle}
+              className="font-display text-3xl sm:text-4xl lg:text-[2.75rem] font-bold tracking-[-0.025em] text-white leading-[1.15]"
+            />
 
             <ScrollReveal delayMs={80}>
               <p className="font-display text-lg sm:text-xl font-medium text-[var(--accent)] leading-snug [text-wrap:balance]">
@@ -431,11 +432,11 @@ export function WhoWeAreSlide({
         {/* Core Missions Interactive Expanding Columns */}
         <div id="what-we-do" className="space-y-8 sm:space-y-10">
           <div className="max-w-2xl space-y-2">
-            <ScrollReveal variant="clip-up">
-              <h3 className="font-display text-2xl sm:text-3xl lg:text-4xl font-bold tracking-[-0.025em] text-white">
-                {config.whatWeDoTitle}
-              </h3>
-            </ScrollReveal>
+            <KineticHeading
+              as="h3"
+              text={config.whatWeDoTitle}
+              className="font-display text-2xl sm:text-3xl lg:text-4xl font-bold tracking-[-0.025em] text-white"
+            />
             <ScrollReveal delayMs={80}>
               <p className="text-base text-[var(--ink-on-dark-muted)]">
                 {config.whatWeDoSubtitle}

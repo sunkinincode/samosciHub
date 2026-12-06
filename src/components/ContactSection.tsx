@@ -162,9 +162,9 @@ export function ContactSection({ config }: ContactSectionProps) {
 
         <CadSectionRule label="CONTACT // 05" tone="light" />
 
-        {/* Balanced 6:6 Light Editorial Grid */}
+        {/* Balanced 6:6 Light Editorial Grid with Perforated Ticket-Stub Seam */}
         <ScrollReveal variant="shutter" delayMs={80}>
-          <div className="grid grid-cols-1 lg:grid-cols-2 border border-[var(--border-light)] bg-[var(--bg-card)] divide-y lg:divide-y-0 lg:divide-x divide-[var(--border-light)] select-text">
+          <div className="grid grid-cols-1 lg:grid-cols-2 border border-[var(--border-light)] bg-[var(--bg-card)] divide-y lg:divide-y-0 lg:divide-x-0 select-text">
           {/* 1. LINE : SCI PSU XX */}
           <div className="cad-lock-card relative flex flex-col justify-between p-6 sm:p-8 border-t-4 border-t-[var(--accent)]">
             <span aria-hidden="true" className="cad-corner cad-corner-tl" />
@@ -294,10 +294,12 @@ export function ContactSection({ config }: ContactSectionProps) {
                     href={effectiveLineUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="group inline-flex h-10 flex-1 sm:flex-none items-center justify-center gap-2 bg-[var(--accent)] px-5 font-display text-xs sm:text-sm font-semibold text-[var(--ink-primary)] hover:bg-[var(--bg-ink)] hover:text-[var(--accent)] active:scale-[0.98] transition-[transform,background-color,color] duration-150"
+                    className="group inline-flex h-10 flex-1 sm:flex-none items-center justify-center gap-2.5 bg-[var(--accent)] px-4 font-display text-xs sm:text-sm font-semibold text-[var(--ink-primary)] hover:bg-[var(--bg-ink)] hover:text-[var(--accent)] active:scale-[0.98] transition-[transform,background-color,color] duration-150"
                   >
                     <span>ติดต่อทาง LINE</span>
-                    <ArrowUpRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                    <span className="border-l border-dashed border-[#080B11]/30 group-hover:border-[#FFE600]/40 pl-2.5">
+                      <ArrowUpRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                    </span>
                   </a>
                 </>
               ) : (
@@ -326,7 +328,15 @@ export function ContactSection({ config }: ContactSectionProps) {
           </div>
 
           {/* Right Column: Instagram & Facebook */}
-          <div className="cad-lock-card relative grid grid-cols-1 divide-y divide-[var(--border-light)]">
+          <div className="cad-lock-card relative grid grid-cols-1 divide-y divide-[var(--border-light)] lg:border-l lg:border-dashed lg:border-[#080B11]/25">
+            <span
+              aria-hidden="true"
+              className="hidden lg:block pointer-events-none absolute -top-2.5 -left-2.5 z-20 h-5 w-5 rounded-full bg-[var(--bg-paper)] border border-[var(--border-light)]"
+            />
+            <span
+              aria-hidden="true"
+              className="hidden lg:block pointer-events-none absolute -bottom-2.5 -left-2.5 z-20 h-5 w-5 rounded-full bg-[var(--bg-paper)] border border-[var(--border-light)]"
+            />
             <span aria-hidden="true" className="cad-corner cad-corner-tl" />
             <span aria-hidden="true" className="cad-corner cad-corner-tr" />
             <span aria-hidden="true" className="cad-corner cad-corner-bl" />

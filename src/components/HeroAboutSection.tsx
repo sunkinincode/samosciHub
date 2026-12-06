@@ -253,10 +253,26 @@ export function CoverSlide({
                 type="button"
                 data-magnetic="true"
                 onClick={() => onSelectSection("#services")}
-                className="group inline-flex items-center gap-2 bg-[var(--accent)] px-5 py-3 font-display text-sm font-semibold text-[var(--ink-primary)] hover:bg-[var(--bg-ink)] hover:text-[var(--accent)] active:scale-[0.98] transition-[transform,background-color,color] duration-150"
+                className="group relative inline-flex items-stretch border border-[var(--bg-ink)] bg-[var(--bg-ink)] text-white hover:bg-[var(--accent)] hover:text-[var(--ink-primary)] active:scale-[0.98] transition-[transform,background-color,color] duration-150 overflow-hidden"
               >
-                <span>เข้าดูเว็บไซต์บริการ</span>
-                <ArrowUpRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                <span className="inline-flex items-center gap-2.5 pl-4 pr-3.5 py-3 font-display text-sm font-semibold">
+                  <span
+                    aria-hidden="true"
+                    className="h-2 w-2 bg-[var(--accent)] group-hover:bg-[var(--bg-ink)] transition-colors duration-150 shrink-0"
+                  />
+                  <span>เข้าดูเว็บไซต์บริการ</span>
+                </span>
+                <span className="relative inline-flex items-center justify-center border-l border-dashed border-white/30 group-hover:border-[#080B11]/30 px-3 py-3 text-[var(--accent)] group-hover:text-[var(--ink-primary)] transition-colors duration-150">
+                  <span
+                    aria-hidden="true"
+                    className="pointer-events-none absolute -top-1 -left-1 h-2 w-2 rounded-full bg-[var(--bg-paper)]"
+                  />
+                  <span
+                    aria-hidden="true"
+                    className="pointer-events-none absolute -bottom-1 -left-1 h-2 w-2 rounded-full bg-[var(--bg-paper)]"
+                  />
+                  <ArrowUpRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                </span>
               </button>
 
               <button
@@ -280,11 +296,51 @@ export function CoverSlide({
           </div>
 
           <div
-            className={`min-w-0 w-full flex items-center justify-center lg:justify-end transition-opacity duration-700 ease-out delay-200 ${
+            className={`relative min-w-0 w-full flex items-center justify-center lg:justify-end transition-opacity duration-700 ease-out delay-200 ${
               introDone ? "opacity-100" : "opacity-0"
             }`}
           >
-            <BscBuilding3D introDone={introDone} />
+            {/* Concentric Rotating Architectural Typography Vortex */}
+            <svg
+              aria-hidden="true"
+              viewBox="0 0 460 460"
+              className="pointer-events-none select-none absolute inset-0 m-auto lg:ml-auto lg:mr-4 w-[320px] sm:w-[420px] lg:w-[490px] max-w-full aspect-square"
+            >
+              <defs>
+                <path
+                  id="vortex-outer-ring"
+                  d="M 230,230 m -208,0 a 208,208 0 1,1 416,0 a 208,208 0 1,1 -416,0"
+                />
+                <path
+                  id="vortex-inner-ring"
+                  d="M 230,230 m -166,0 a 166,166 0 1,1 332,0 a 166,166 0 1,1 -332,0"
+                />
+              </defs>
+              <g className="animate-vortex-cw">
+                <text
+                  fill="rgba(8, 11, 17, 0.14)"
+                  className="font-mono text-[10px] font-semibold tracking-[0.26em] uppercase"
+                >
+                  <textPath href="#vortex-outer-ring" startOffset="0%">
+                    SAMO SCI 69 · FACULTY OF SCIENCE · PRINCE OF SONGKLA UNIVERSITY · HAT YAI ·{" "}
+                  </textPath>
+                </text>
+              </g>
+              <g className="animate-vortex-ccw">
+                <text
+                  fill="rgba(8, 11, 17, 0.10)"
+                  className="font-mono text-[9.5px] font-medium tracking-[0.24em] uppercase"
+                >
+                  <textPath href="#vortex-inner-ring" startOffset="0%">
+                    01 PUMPKIN BUILDING · 02 OCTAGON PLAZA · 03 SCIENCE HUB · SAMO SCI 69 ·{" "}
+                  </textPath>
+                </text>
+              </g>
+            </svg>
+
+            <div className="relative z-10 w-full">
+              <BscBuilding3D introDone={introDone} />
+            </div>
           </div>
         </div>
       </div>

@@ -504,6 +504,51 @@ p {
   animation: cadScanSweep 560ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
+@keyframes vortexSpinCW {
+  0% {
+    transform: rotate(0deg);
+  }
+  100% {
+    transform: rotate(360deg);
+  }
+}
+
+.animate-vortex-cw {
+  transform-origin: center;
+  animation: vortexSpinCW 36s linear infinite;
+  will-change: transform;
+}
+
+@keyframes vortexSpinCCW {
+  0% {
+    transform: rotate(360deg);
+  }
+  100% {
+    transform: rotate(0deg);
+  }
+}
+
+.animate-vortex-ccw {
+  transform-origin: center;
+  animation: vortexSpinCCW 28s linear infinite;
+  will-change: transform;
+}
+
+@keyframes drawerSlideIn {
+  0% {
+    opacity: 0;
+    transform: translate3d(24px, 0, 0);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.animate-drawer-in {
+  animation: drawerSlideIn 260ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
@@ -530,7 +575,10 @@ p {
   .animate-cad-radar,
   .animate-cad-bracket-draw,
   .animate-cad-intro-scan,
-  .cad-lock-card .cad-scan-bar {
+  .cad-lock-card .cad-scan-bar,
+  .animate-vortex-cw,
+  .animate-vortex-ccw,
+  .animate-drawer-in {
     animation: none !important;
     opacity: 1 !important;
     transform: none !important;

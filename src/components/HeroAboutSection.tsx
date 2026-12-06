@@ -17,6 +17,7 @@ import {
   PLAZA_LANDMARKS,
   PlazaBlueprintMap,
 } from "@/components/PlazaBlueprintMap";
+import { ScienceConstellation } from "@/components/ScienceConstellation";
 import { AnimatedCounter, ScrollReveal } from "@/components/ScrollReveal";
 import { SiteConfig } from "@/types/hub";
 
@@ -282,12 +283,14 @@ export function WhoWeAreSlide({
     <section
       id="about"
       aria-label="เราคือใครและพันธกิจสโมสรนักศึกษา"
-      className="scroll-mt-16 w-full bg-[var(--bg-ink)] bg-architectural-grid-dark text-[var(--ink-on-dark)]"
+      className="scroll-mt-16 relative overflow-hidden w-full bg-[var(--bg-ink)] bg-architectural-grid-dark text-[var(--ink-on-dark)]"
     >
+      <ScienceConstellation className="opacity-65" />
+
       {/* Architectural #FFE600 Marquee Strip */}
       <div
         aria-hidden="true"
-        className="w-full bg-[var(--accent)] text-[var(--ink-primary)] border-y border-black/15 py-2.5 overflow-hidden marquee-group select-none"
+        className="relative z-10 w-full bg-[var(--accent)] text-[var(--ink-primary)] border-y border-black/15 py-2.5 overflow-hidden marquee-group select-none"
       >
         <div className="flex w-max items-center animate-marquee">
           {[0, 1].map((dup) => (
@@ -307,7 +310,7 @@ export function WhoWeAreSlide({
       </div>
 
       {/* Dark Contrast Chapter: Who We Are + What We Do Bento */}
-      <div className="mx-auto max-w-[1280px] w-full px-5 sm:px-8 lg:px-12 py-20 sm:py-28 space-y-16 sm:space-y-20">
+      <div className="relative z-10 mx-auto max-w-[1280px] w-full px-5 sm:px-8 lg:px-12 py-20 sm:py-28 space-y-16 sm:space-y-20">
         <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,0.95fr)_minmax(0,1.05fr)] gap-10 lg:gap-14 items-center">
           <div className="space-y-5 min-w-0">
             <ScrollReveal variant="clip-up">
@@ -445,6 +448,14 @@ export function WhoWeAreSlide({
                         : "bg-[var(--bg-surface)] text-white hover:bg-[#111A2B]"
                     }`}
                   >
+                    {isPrimary && (
+                      <span
+                        aria-hidden="true"
+                        className="pointer-events-none absolute top-0 inset-x-0 h-[2px] overflow-hidden"
+                      >
+                        <span className="block h-full w-1/2 bg-gradient-to-r from-transparent via-[#080B11] to-transparent animate-border-beam" />
+                      </span>
+                    )}
                     <span
                       aria-hidden="true"
                       className={`pointer-events-none absolute top-0 inset-x-0 h-[2px] origin-left scale-x-0 group-hover:scale-x-100 transition-transform duration-300 ease-out ${

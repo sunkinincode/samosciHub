@@ -18,6 +18,7 @@ import {
   X,
 } from "lucide-react";
 import { ScrollReveal } from "@/components/ScrollReveal";
+import { triggerSparkBurst } from "@/lib/spark-burst";
 import { Member, MemberGroup } from "@/types/hub";
 
 const FALLBACK_MEMBER_IMG = "/assets/members/member-1.svg";
@@ -788,9 +789,10 @@ export function MembersSection({
                     {selectedMember.contacts.line && (
                       <button
                         type="button"
-                        onClick={() =>
-                          handleCopy(selectedMember.contacts.line!, "line")
-                        }
+                        onClick={(e) => {
+                          triggerSparkBurst(e);
+                          handleCopy(selectedMember.contacts.line!, "line");
+                        }}
                         className="group sm:col-span-2 flex items-center justify-between gap-3 border border-[#FFE600]/50 bg-[#FFE600]/10 px-3.5 py-2.5 text-left text-xs sm:text-sm text-[var(--accent)] hover:bg-[var(--accent)] hover:text-[var(--ink-primary)] active:scale-[0.98] transition-[transform,background-color,color] duration-150"
                       >
                         <span className="flex items-center gap-2 min-w-0">

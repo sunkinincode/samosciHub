@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import {
   ArrowUpRight,
   BookOpen,
@@ -10,6 +10,7 @@ import {
   Search,
   Ticket,
 } from "lucide-react";
+import { ScienceConstellation } from "@/components/ScienceConstellation";
 import { ScrollReveal } from "@/components/ScrollReveal";
 import { ServiceStatus, ServiceWebsite } from "@/types/hub";
 
@@ -63,6 +64,39 @@ export function ServicesSection({ services }: ServicesSectionProps) {
   const [selectedCategory, setSelectedCategory] = useState<string>("ทั้งหมด");
   const [searchQuery, setSearchQuery] = useState("");
   const [failedImages, setFailedImages] = useState<Record<string, boolean>>({});
+  const sectionRef = useRef<HTMLElement | null>(null);
+  const parallaxRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    let rafId = 0;
+
+    const updateParallax = () => {
+      const sectionEl = sectionRef.current;
+      const targetEl = parallaxRef.current;
+      if (sectionEl && targetEl) {
+        const rect = sectionEl.getBoundingClientRect();
+        const vh = window.innerHeight || 1;
+        const centerOffset = rect.top + rect.height / 2 - vh / 2;
+        const norm = Math.max(-1, Math.min(1, centerOffset / vh));
+        targetEl.style.transform = `translate3d(0, ${(norm * 42).toFixed(1)}px, 0)`;
+      }
+      rafId = 0;
+    };
+
+    const onScroll = () => {
+      if (!rafId) {
+        rafId = window.requestAnimationFrame(updateParallax);
+      }
+    };
+
+    updateParallax();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      if (rafId) window.cancelAnimationFrame(rafId);
+    };
+  }, []);
 
   const handleTilePointerMove = (e: React.PointerEvent<HTMLElement>) => {
     const rect = e.currentTarget.getBoundingClientRect();
@@ -100,14 +134,18 @@ export function ServicesSection({ services }: ServicesSectionProps) {
 
   return (
     <section
+      ref={sectionRef}
       id="services"
       aria-label="เว็บไซต์บริการของทางสโมสร"
       className="scroll-mt-16 relative overflow-hidden w-full bg-[var(--bg-ink)] bg-architectural-grid-dark text-[var(--ink-on-dark)] py-20 sm:py-28 border-t border-[var(--border-dark)]"
     >
-      {/* Subtle Dome Pavilion Architectural Backdrop */}
+      <ScienceConstellation className="opacity-55" />
+
+      {/* Subtle Dome Pavilion Architectural Backdrop (Scroll Parallax) */}
       <div
+        ref={parallaxRef}
         aria-hidden="true"
-        className="pointer-events-none select-none absolute -top-6 right-0 w-[420px] sm:w-[560px] lg:w-[680px] opacity-[0.06]"
+        className="pointer-events-none select-none absolute -top-6 right-0 w-[420px] sm:w-[560px] lg:w-[680px] opacity-[0.07] will-change-transform"
       >
         <img
           src="/assets/dome-blueprint.png"
@@ -232,6 +270,14 @@ export function ServicesSection({ services }: ServicesSectionProps) {
                     aria-hidden="true"
                     className="pointer-events-none absolute inset-0 opacity-0 group-hover:opacity-100 service-spotlight"
                   />
+                  {service.featured && (
+                    <span
+                      aria-hidden="true"
+                      className="pointer-events-none absolute -top-[2px] inset-x-0 z-10 h-[2px] overflow-hidden"
+                    >
+                      <span className="block h-full w-1/2 bg-gradient-to-r from-transparent via-white to-transparent animate-border-beam" />
+                    </span>
+                  )}
                   <span
                     aria-hidden="true"
                     className="pointer-events-none absolute top-0 inset-x-0 z-10 h-[2px] bg-[var(--accent)] origin-left scale-x-0 group-hover:scale-x-100 transition-transform duration-300 ease-out"

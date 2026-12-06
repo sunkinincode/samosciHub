@@ -14,6 +14,7 @@ import {
   Zap,
 } from "lucide-react";
 import { ScrollReveal } from "@/components/ScrollReveal";
+import { triggerSparkBurst } from "@/lib/spark-burst";
 import { SiteConfig } from "@/types/hub";
 
 interface ContactSectionProps {
@@ -27,6 +28,39 @@ export function ContactSection({ config }: ContactSectionProps) {
   const [customBatchXX, setCustomBatchXX] = useState<string>("");
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const copyTimerRef = useRef<number | null>(null);
+  const sectionRef = useRef<HTMLElement | null>(null);
+  const watermarkRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    let rafId = 0;
+
+    const updateParallax = () => {
+      const sectionEl = sectionRef.current;
+      const targetEl = watermarkRef.current;
+      if (sectionEl && targetEl) {
+        const rect = sectionEl.getBoundingClientRect();
+        const vh = window.innerHeight || 1;
+        const centerOffset = rect.top + rect.height / 2 - vh / 2;
+        const norm = Math.max(-1, Math.min(1, centerOffset / vh));
+        targetEl.style.transform = `translate3d(${(norm * -36).toFixed(1)}px, ${(norm * 24).toFixed(1)}px, 0)`;
+      }
+      rafId = 0;
+    };
+
+    const onScroll = () => {
+      if (!rafId) {
+        rafId = window.requestAnimationFrame(updateParallax);
+      }
+    };
+
+    updateParallax();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      if (rafId) window.cancelAnimationFrame(rafId);
+    };
+  }, []);
 
   useEffect(() => {
     return () => {
@@ -97,12 +131,22 @@ export function ContactSection({ config }: ContactSectionProps) {
 
   return (
     <footer
+      ref={sectionRef}
       id="contact"
       aria-label="ช่องทางติดต่อสโมสรนักศึกษาและส่วนท้ายเว็บไซต์"
-      className="scroll-mt-16 w-full bg-[var(--bg-paper)] bg-architectural-grid text-[var(--ink-primary)] border-t border-[var(--border-light)]"
+      className="scroll-mt-16 relative overflow-hidden w-full bg-[var(--bg-paper)] bg-architectural-grid text-[var(--ink-primary)] border-t border-[var(--border-light)]"
     >
+      {/* Scroll-Parallax Architectural Typography Watermark */}
+      <div
+        ref={watermarkRef}
+        aria-hidden="true"
+        className="pointer-events-none select-none absolute top-14 -right-8 font-display text-[5.5rem] sm:text-[9rem] lg:text-[12rem] font-bold tracking-[-0.04em] leading-none text-[#080B11]/[0.035] whitespace-nowrap will-change-transform"
+      >
+        SAMO SCI 69
+      </div>
+
       {/* Light Architectural Contact Finale */}
-      <div className="mx-auto max-w-[1280px] w-full px-5 sm:px-8 lg:px-12 pt-20 sm:pt-24 pb-16 sm:pb-20 space-y-8">
+      <div className="relative z-10 mx-auto max-w-[1280px] w-full px-5 sm:px-8 lg:px-12 pt-20 sm:pt-24 pb-16 sm:pb-20 space-y-8">
         <ScrollReveal className="max-w-2xl space-y-2.5">
           <ScrollReveal variant="clip-up">
             <h2 className="font-display text-3xl sm:text-4xl lg:text-[2.75rem] font-bold tracking-[-0.025em] text-[var(--ink-primary)]">
@@ -181,7 +225,8 @@ export function ContactSection({ config }: ContactSectionProps) {
                         key={batch.id}
                         type="button"
                         aria-pressed={active}
-                        onClick={() => {
+                        onClick={(e) => {
+                          triggerSparkBurst(e);
                           setCustomBatchXX("");
                           setSelectedBatchId(batch.id);
                         }}
@@ -219,7 +264,10 @@ export function ContactSection({ config }: ContactSectionProps) {
                 <>
                   <button
                     type="button"
-                    onClick={() => copyText(effectiveLineLabel, "line-batch")}
+                    onClick={(e) => {
+                      triggerSparkBurst(e);
+                      copyText(effectiveLineLabel, "line-batch");
+                    }}
                     className="inline-flex h-10 items-center gap-1.5 border border-[var(--border-light)] bg-[var(--bg-paper)] px-3.5 font-display text-xs font-medium text-[var(--ink-primary)] hover:border-[var(--ink-primary)] active:scale-[0.97] transition-[transform,border-color,color] duration-150"
                   >
                     {copiedId === "line-batch" ? (
@@ -248,7 +296,10 @@ export function ContactSection({ config }: ContactSectionProps) {
               ) : (
                 <button
                   type="button"
-                  onClick={() => copyText(effectiveLineLabel, "line-batch")}
+                  onClick={(e) => {
+                    triggerSparkBurst(e);
+                    copyText(effectiveLineLabel, "line-batch");
+                  }}
                   className="group inline-flex h-10 flex-1 sm:flex-none items-center justify-center gap-2 bg-[var(--accent)] px-5 font-display text-xs sm:text-sm font-semibold text-[var(--ink-primary)] hover:bg-[var(--bg-ink)] hover:text-[var(--accent)] active:scale-[0.98] transition-[transform,background-color,color] duration-150"
                 >
                   {copiedId === "line-batch" ? (
@@ -306,7 +357,10 @@ export function ContactSection({ config }: ContactSectionProps) {
               <div className="mt-6 pt-5 border-t border-[var(--border-light)] flex items-center justify-end gap-2.5">
                 <button
                   type="button"
-                  onClick={() => copyText(config.igHandle, "ig-handle")}
+                  onClick={(e) => {
+                    triggerSparkBurst(e);
+                    copyText(config.igHandle, "ig-handle");
+                  }}
                   aria-label="คัดลอกชื่อ Instagram"
                   className="inline-flex h-10 shrink-0 items-center gap-1.5 border border-[var(--border-light)] bg-[var(--bg-paper)] px-3 font-display text-xs font-medium text-[var(--ink-primary)] hover:border-[var(--ink-primary)] active:scale-[0.97] transition-[transform,border-color,color] duration-150"
                 >
@@ -372,7 +426,10 @@ export function ContactSection({ config }: ContactSectionProps) {
               <div className="mt-6 pt-5 border-t border-[var(--border-light)] flex items-center justify-end gap-2.5">
                 <button
                   type="button"
-                  onClick={() => copyText(config.fbName, "fb-name")}
+                  onClick={(e) => {
+                    triggerSparkBurst(e);
+                    copyText(config.fbName, "fb-name");
+                  }}
                   aria-label="คัดลอกชื่อ Facebook"
                   className="inline-flex h-10 shrink-0 items-center gap-1.5 border border-[var(--border-light)] bg-[var(--bg-paper)] px-3 font-display text-xs font-medium text-[var(--ink-primary)] hover:border-[var(--ink-primary)] active:scale-[0.97] transition-[transform,border-color,color] duration-150"
                 >

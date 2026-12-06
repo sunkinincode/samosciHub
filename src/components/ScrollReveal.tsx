@@ -8,6 +8,7 @@ interface ScrollRevealProps {
   delayMs?: number;
   direction?: "up" | "down" | "left" | "right" | "none";
   variant?: "fade-up" | "clip-up" | "line-x" | "shutter";
+  once?: boolean;
 }
 
 export function ScrollReveal({
@@ -16,6 +17,7 @@ export function ScrollReveal({
   delayMs = 0,
   direction = "up",
   variant = "fade-up",
+  once = false,
 }: ScrollRevealProps) {
   const ref = useRef<HTMLDivElement | null>(null);
   const [visible, setVisible] = useState(false);
@@ -30,9 +32,9 @@ export function ScrollReveal({
     }
 
     const rect = node.getBoundingClientRect();
-    if (rect.top < window.innerHeight + 40 && rect.bottom > -40) {
+    if (rect.top < window.innerHeight + 24 && rect.bottom > -24) {
       setVisible(true);
-      return;
+      if (once) return;
     }
 
     const observer = new IntersectionObserver(
@@ -40,19 +42,23 @@ export function ScrollReveal({
         for (const entry of entries) {
           if (entry.isIntersecting) {
             setVisible(true);
-            observer.unobserve(entry.target);
+            if (once) {
+              observer.unobserve(entry.target);
+            }
+          } else if (!once) {
+            setVisible(false);
           }
         }
       },
       {
         threshold: 0.01,
-        rootMargin: "0px 0px 40px 0px",
+        rootMargin: "0px 0px 24px 0px",
       }
     );
 
     observer.observe(node);
     return () => observer.disconnect();
-  }, []);
+  }, [once]);
 
   if (variant === "line-x") {
     return (
@@ -123,12 +129,14 @@ interface AnimatedCounterProps {
   target: number;
   durationMs?: number;
   className?: string;
+  once?: boolean;
 }
 
 export function AnimatedCounter({
   target,
   durationMs = 800,
   className = "",
+  once = false,
 }: AnimatedCounterProps) {
   const ref = useRef<HTMLSpanElement | null>(null);
   const [displayValue, setDisplayValue] = useState<number>(0);
@@ -143,11 +151,9 @@ export function AnimatedCounter({
     }
 
     let rafId = 0;
-    let started = false;
 
     const runAnimation = () => {
-      if (started) return;
-      started = true;
+      if (rafId) window.cancelAnimationFrame(rafId);
       const startTime = performance.now();
 
       const step = (now: number) => {
@@ -159,6 +165,7 @@ export function AnimatedCounter({
           rafId = window.requestAnimationFrame(step);
         } else {
           setDisplayValue(target);
+          rafId = 0;
         }
       };
 
@@ -170,7 +177,15 @@ export function AnimatedCounter({
         for (const entry of entries) {
           if (entry.isIntersecting) {
             runAnimation();
-            observer.unobserve(entry.target);
+            if (once) {
+              observer.unobserve(entry.target);
+            }
+          } else if (!once) {
+            if (rafId) {
+              window.cancelAnimationFrame(rafId);
+              rafId = 0;
+            }
+            setDisplayValue(0);
           }
         }
       },
@@ -182,7 +197,7 @@ export function AnimatedCounter({
       observer.disconnect();
       if (rafId) window.cancelAnimationFrame(rafId);
     };
-  }, [target, durationMs]);
+  }, [target, durationMs, once]);
 
   return (
     <span ref={ref} className={`tabular-nums ${className}`}>

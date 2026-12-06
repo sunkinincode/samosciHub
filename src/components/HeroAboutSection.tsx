@@ -346,31 +346,21 @@ export function WhoWeAreSlide({
     >
       <ScienceConstellation className="opacity-65" />
 
-      {/* Architectural Navy-Slate Royal Motto Ribbon */}
+      {/* Architectural #FFE600 Marquee Strip */}
       <div
         aria-hidden="true"
-        className="relative z-10 w-full bg-[var(--bg-surface)] text-slate-100 border-y border-[#FFE600]/45 py-3.5 overflow-hidden marquee-group select-none"
+        className="relative z-10 w-full bg-[var(--accent)] text-[var(--ink-primary)] border-y border-black/15 py-2.5 overflow-hidden marquee-group select-none"
       >
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-y-0 left-0 z-10 w-12 sm:w-24 bg-gradient-to-r from-[#0D131F] to-transparent"
-        />
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-y-0 right-0 z-10 w-12 sm:w-24 bg-gradient-to-l from-[#0D131F] to-transparent"
-        />
         <div className="flex w-max items-center animate-marquee">
           {[0, 1].map((dup) => (
             <div key={dup} className="flex items-center shrink-0">
               {[0, 1].map((rep) => (
                 <span
                   key={`${dup}-${rep}`}
-                  className="inline-flex items-center gap-8 px-8 font-display text-xs sm:text-sm font-medium tracking-[0.01em] text-slate-100 whitespace-nowrap"
+                  className="inline-flex items-center gap-6 px-6 font-display text-xs sm:text-sm font-semibold whitespace-nowrap"
                 >
                   <span>{PSU_MOTTO}</span>
-                  <span className="text-[#FFE600]/70 font-normal shrink-0">
-                    —
-                  </span>
+                  <span className="text-[#080B11]/45 font-normal shrink-0">—</span>
                 </span>
               ))}
             </div>

@@ -715,46 +715,32 @@ export function MembersSection({
           role="dialog"
           aria-modal="true"
           aria-labelledby="member-modal-title"
-          className={`fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 bg-[#080B11]/85 ${
+          className={`fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 bg-[#080B11]/60 backdrop-blur-[3px] ${
             closingModal ? "animate-modal-backdrop-out" : "animate-modal-backdrop"
           }`}
           onClick={closeModal}
         >
           <div
             ref={modalPanelRef}
-            className={`relative w-full max-w-4xl max-h-[90vh] flex flex-col border border-white/20 bg-[var(--bg-ink)] text-[var(--ink-on-dark)] shadow-[0_32px_90px_rgba(0,0,0,0.8)] select-text ${
+            className={`relative w-full max-w-4xl max-h-[90vh] flex flex-col border border-[#080B11]/15 bg-[var(--bg-card)] text-[var(--ink-primary)] shadow-[0_32px_90px_rgba(8,11,17,0.28)] select-text ${
               closingModal ? "animate-modal-panel-out" : "animate-modal-panel"
             }`}
             onClick={(e) => e.stopPropagation()}
           >
-            {/* Architectural #FFE600 Corner Ticks */}
-            <span
-              aria-hidden="true"
-              className="pointer-events-none absolute -top-[1px] -left-[1px] z-20 h-3 w-3 border-t-2 border-l-2 border-[var(--accent)]"
-            />
-            <span
-              aria-hidden="true"
-              className="pointer-events-none absolute -bottom-[1px] -left-[1px] z-20 h-3 w-3 border-b-2 border-l-2 border-[var(--accent)]"
-            />
-            <span
-              aria-hidden="true"
-              className="pointer-events-none absolute -bottom-[1px] -right-[1px] z-20 h-3 w-3 border-b-2 border-r-2 border-[var(--accent)]"
-            />
-
             <button
               ref={closeBtnRef}
               type="button"
               onClick={closeModal}
               aria-label="ปิดหน้าต่าง"
-              className="group absolute top-0 right-0 z-20 flex h-11 w-11 items-center justify-center bg-[var(--accent)] text-[var(--ink-primary)] hover:bg-white active:scale-95 transition-[transform,background-color] duration-150"
+              className="group absolute top-3 right-3 z-20 flex h-10 w-10 items-center justify-center border border-[var(--border-light)] bg-[var(--bg-paper)] text-[var(--ink-primary)] hover:bg-[var(--bg-ink)] hover:text-[var(--accent)] hover:border-[var(--bg-ink)] active:scale-95 transition-[transform,background-color,color,border-color] duration-150"
             >
-              <X className="h-5 w-5 transition-transform duration-200 group-hover:rotate-90" />
+              <X className="h-4 w-4 transition-transform duration-200 group-hover:rotate-90" />
             </button>
 
             <div data-modal-scroll="true" className="overflow-y-auto flex-1">
               <div className="grid grid-cols-1 md:grid-cols-12">
-              <div className="md:col-span-5 bg-[#06080D] border-b md:border-b-0 md:border-r border-[var(--border-dark)] flex items-center justify-center p-4 sm:p-5 md:p-6">
-                <div className="aspect-[4/5] w-full max-w-[290px] md:max-w-none overflow-hidden border border-[var(--border-dark)] bg-[var(--bg-surface)]">
+                {/* Full-Bleed Left Portrait Column */}
+                <div className="md:col-span-5 bg-[var(--bg-ink)] border-b md:border-b-0 md:border-r border-[var(--border-light)] flex items-center justify-center overflow-hidden min-h-[260px] sm:min-h-[320px] md:min-h-full">
                   <img
                     src={selectedMember.imageUrl || FALLBACK_MEMBER_IMG}
                     alt={selectedMember.name}
@@ -772,209 +758,207 @@ export function MembersSection({
                     }`}
                   />
                 </div>
-              </div>
 
-              <div className="md:col-span-7 p-6 sm:p-8 space-y-5">
-                <div
-                  style={{ animationDelay: "60ms" }}
-                  className="pr-10 animate-modal-content"
-                >
-                  <div className="flex flex-wrap items-center gap-2">
-                    <span className="bg-[var(--accent)] px-2.5 py-1 font-display text-xs font-bold text-[var(--ink-primary)]">
-                      {selectedMember.role}
-                    </span>
-                    <span className="border border-white/25 bg-[var(--bg-ink)] px-2.5 py-1 font-display text-xs font-semibold text-[var(--accent)]">
-                      {getMemberGroup(selectedMember) === "subcommittee"
-                        ? "อนุกรรมการ"
-                        : "กรรมการสโมสรฯ"}
-                    </span>
-                    <span className="border border-[var(--border-dark)] bg-[var(--bg-surface)] px-2.5 py-1 text-xs text-slate-200">
-                      {selectedMember.department}
-                    </span>
-                  </div>
-
-                  <h3
-                    id="member-modal-title"
-                    className="mt-4 font-display text-2xl font-bold text-white"
+                {/* Right Editorial Content Column */}
+                <div className="md:col-span-7 p-6 sm:p-8 space-y-5">
+                  <div
+                    style={{ animationDelay: "60ms" }}
+                    className="pr-12 animate-modal-content"
                   >
-                    {selectedMember.name}
-                    {selectedMember.nickname && (
-                      <span className="ml-2 text-lg font-medium text-[var(--accent)]">
-                        ({selectedMember.nickname})
-                      </span>
-                    )}
-                  </h3>
-                  <p className="mt-1 text-sm text-slate-400">
-                    {selectedMember.yearAndMajor}
-                  </p>
-                </div>
-
-                <div
-                  style={{ animationDelay: "120ms" }}
-                  className="space-y-1.5 border-t border-[var(--border-dark)] pt-4 animate-modal-content"
-                >
-                  <h4 className="font-display text-xs font-semibold text-[var(--accent)]">
-                    หน้าที่ความรับผิดชอบ
-                  </h4>
-                  <p className="text-sm sm:text-base text-slate-200 leading-relaxed">
-                    {selectedMember.bio ||
-                      "ปฏิบัติหน้าที่ร่วมขับเคลื่อนกิจกรรมและสวัสดิการนักศึกษาคณะวิทยาศาสตร์ ม.อ."}
-                  </p>
-                </div>
-
-                {selectedMember.quote && (
-                  <blockquote
-                    style={{ animationDelay: "170ms" }}
-                    className="border-t border-b border-[var(--border-dark)] py-3.5 text-sm italic text-slate-300 flex gap-3 animate-modal-content"
-                  >
-                    <Quote className="h-4 w-4 shrink-0 text-[var(--accent)] mt-0.5" />
-                    <span>“{selectedMember.quote}”</span>
-                  </blockquote>
-                )}
-
-                <div
-                  style={{ animationDelay: "220ms" }}
-                  className="pt-2 space-y-3 animate-modal-content"
-                >
-                  <h4 className="font-display text-xs font-semibold text-slate-300">
-                    ช่องทางติดต่อส่วนตัว
-                  </h4>
-
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                    {selectedMember.contacts.line && (
-                      <button
-                        type="button"
-                        onClick={(e) => {
-                          triggerSparkBurst(e);
-                          handleCopy(selectedMember.contacts.line!, "line");
-                        }}
-                        className="group sm:col-span-2 flex items-center justify-between gap-3 border border-[#FFE600]/50 bg-[#FFE600]/10 px-3.5 py-2.5 text-left text-xs sm:text-sm text-[var(--accent)] hover:bg-[var(--accent)] hover:text-[var(--ink-primary)] active:scale-[0.98] transition-[transform,background-color,color] duration-150"
-                      >
-                        <span className="flex items-center gap-2 min-w-0">
-                          <MessageCircle className="h-4 w-4 shrink-0" />
-                          <span className="font-mono break-all">
-                            LINE: {selectedMember.contacts.line}
-                          </span>
-                        </span>
-                        <span className="inline-flex items-center gap-1.5 shrink-0 font-display text-xs font-semibold">
-                          {copiedKey === "line" ? (
-                            <>
-                              <Check className="h-4 w-4 animate-copy-pop" />
-                              <span>คัดลอกแล้ว</span>
-                            </>
-                          ) : (
-                            <>
-                              <Copy className="h-3.5 w-3.5 opacity-80" />
-                              <span>คัดลอก</span>
-                            </>
-                          )}
-                        </span>
-                      </button>
-                    )}
-
-                    {selectedMember.contacts.instagram && (
-                      <a
-                        href={
-                          selectedMember.contacts.instagram.startsWith("http")
-                            ? selectedMember.contacts.instagram
-                            : `https://instagram.com/${selectedMember.contacts.instagram.replace(
-                                /^@/,
-                                ""
-                              )}`
-                        }
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="group flex items-center justify-between gap-2 border border-[var(--border-dark)] bg-[var(--bg-surface)] px-3.5 py-2.5 text-xs sm:text-sm text-white hover:border-[var(--accent)] hover:text-[var(--accent)] active:scale-[0.98] transition-[transform,border-color,color] duration-150"
-                      >
-                        <span className="flex items-center gap-2 truncate">
-                          <Instagram className="h-4 w-4 shrink-0" />
-                          <span className="truncate">Instagram</span>
-                        </span>
-                        <ExternalLink className="h-3.5 w-3.5 shrink-0 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-                      </a>
-                    )}
-
-                    {selectedMember.contacts.facebook && (
-                      <a
-                        href={
-                          selectedMember.contacts.facebook.startsWith("http")
-                            ? selectedMember.contacts.facebook
-                            : `https://facebook.com/${selectedMember.contacts.facebook}`
-                        }
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="group flex items-center justify-between gap-2 border border-[var(--border-dark)] bg-[var(--bg-surface)] px-3.5 py-2.5 text-xs sm:text-sm text-white hover:border-[var(--accent)] hover:text-[var(--accent)] active:scale-[0.98] transition-[transform,border-color,color] duration-150"
-                      >
-                        <span className="flex items-center gap-2 truncate">
-                          <Share2 className="h-4 w-4 shrink-0" />
-                          <span className="truncate">Facebook</span>
-                        </span>
-                        <ExternalLink className="h-3.5 w-3.5 shrink-0 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-                      </a>
-                    )}
-
-                    {selectedMember.contacts.email && (
-                      <a
-                        href={`mailto:${selectedMember.contacts.email}`}
-                        className="group sm:col-span-2 flex items-center justify-between gap-2 border border-[var(--border-dark)] bg-[var(--bg-surface)] px-3.5 py-2.5 text-xs sm:text-sm text-white hover:border-[var(--accent)] hover:text-[var(--accent)] active:scale-[0.98] transition-[transform,border-color,color] duration-150"
-                      >
-                        <span className="flex items-center gap-2 min-w-0">
-                          <Mail className="h-4 w-4 shrink-0" />
-                          <span className="font-mono text-xs sm:text-sm break-all">
-                            {selectedMember.contacts.email}
-                          </span>
-                        </span>
-                        <ExternalLink className="h-3.5 w-3.5 shrink-0 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-                      </a>
-                    )}
-                  </div>
-
-                  {!selectedMember.contacts.line &&
-                    !selectedMember.contacts.instagram &&
-                    !selectedMember.contacts.facebook &&
-                    !selectedMember.contacts.email && (
-                      <p className="text-xs text-slate-400">
-                        ยังไม่ได้ระบุช่องทางติดต่อส่วนตัว สามารถติดต่อผ่านช่องทางกลางของสโมสรในส่วนท้ายได้
+                    <div className="border-l-[3px] border-[var(--accent)] pl-3">
+                      <p className="text-xs font-medium text-[var(--ink-secondary)]">
+                        {getMemberGroup(selectedMember) === "subcommittee"
+                          ? "อนุกรรมการ"
+                          : "กรรมการสโมสรฯ"}{" "}
+                        · {selectedMember.department}
                       </p>
-                    )}
-                  <span className="sr-only" role="status" aria-live="polite">
-                    {copiedKey ? "คัดลอกข้อมูลติดต่อเรียบร้อยแล้ว" : ""}
-                  </span>
-                </div>
-
-                {orderedVisibleMembers.length > 1 && selectedIndex >= 0 && (
-                  <div className="pt-4 border-t border-[var(--border-dark)] space-y-2">
-                    <div className="flex items-center justify-between gap-2">
-                      <button
-                        type="button"
-                        onClick={goPrevMember}
-                        className="group inline-flex shrink-0 whitespace-nowrap items-center gap-1.5 border border-[var(--border-dark)] bg-[var(--bg-surface)] px-3 py-2 font-display text-xs font-medium text-slate-200 hover:border-[var(--accent)] hover:text-[var(--accent)] active:scale-[0.97] transition-[transform,border-color,color] duration-150"
-                      >
-                        <ArrowLeft className="h-3.5 w-3.5 transition-transform duration-150 group-hover:-translate-x-0.5" />
-                        <span>คนก่อนหน้า</span>
-                      </button>
-
-                      <span className="font-mono text-xs font-medium text-slate-300 shrink-0">
-                        {selectedIndex + 1} / {orderedVisibleMembers.length}
-                      </span>
-
-                      <button
-                        type="button"
-                        onClick={goNextMember}
-                        className="group inline-flex shrink-0 whitespace-nowrap items-center gap-1.5 border border-[var(--border-dark)] bg-[var(--bg-surface)] px-3 py-2 font-display text-xs font-medium text-slate-200 hover:border-[var(--accent)] hover:text-[var(--accent)] active:scale-[0.97] transition-[transform,border-color,color] duration-150"
-                      >
-                        <span>คนถัดไป</span>
-                        <ArrowRight className="h-3.5 w-3.5 transition-transform duration-150 group-hover:translate-x-0.5" />
-                      </button>
+                      <p className="mt-0.5 font-display text-sm font-bold text-[var(--ink-primary)]">
+                        {selectedMember.role}
+                      </p>
                     </div>
 
-                    <p className="hidden sm:block text-center font-mono text-[11px] text-slate-500">
-                      ใช้ปุ่ม ← / → เพื่อเปลี่ยนคน · กด ESC เพื่อปิด
+                    <h3
+                      id="member-modal-title"
+                      className="mt-3 font-display text-2xl sm:text-[1.65rem] font-bold text-[var(--ink-primary)] leading-snug"
+                    >
+                      {selectedMember.name}
+                      {selectedMember.nickname && (
+                        <span className="ml-2 text-lg font-medium text-[var(--ink-secondary)]">
+                          ({selectedMember.nickname})
+                        </span>
+                      )}
+                    </h3>
+                    <p className="mt-1 text-sm text-[var(--ink-secondary)]">
+                      {selectedMember.yearAndMajor}
                     </p>
                   </div>
-                )}
+
+                  <div
+                    style={{ animationDelay: "120ms" }}
+                    className="space-y-1.5 border-t border-[var(--border-light)] pt-4 animate-modal-content"
+                  >
+                    <h4 className="font-display text-xs font-semibold text-[var(--ink-primary)]">
+                      หน้าที่ความรับผิดชอบ
+                    </h4>
+                    <p className="text-sm sm:text-[15px] text-[var(--ink-secondary)] leading-relaxed">
+                      {selectedMember.bio ||
+                        "ปฏิบัติหน้าที่ร่วมขับเคลื่อนกิจกรรมและสวัสดิการนักศึกษาคณะวิทยาศาสตร์ ม.อ."}
+                    </p>
+                  </div>
+
+                  {selectedMember.quote && (
+                    <blockquote
+                      style={{ animationDelay: "170ms" }}
+                      className="border-l-2 border-[var(--accent)] bg-[var(--bg-paper)] px-4 py-3 text-sm italic text-[var(--ink-primary)] flex gap-2.5 animate-modal-content"
+                    >
+                      <Quote className="h-4 w-4 shrink-0 text-[#080B11]/40 mt-0.5" />
+                      <span>“{selectedMember.quote}”</span>
+                    </blockquote>
+                  )}
+
+                  <div
+                    style={{ animationDelay: "220ms" }}
+                    className="pt-1 space-y-2.5 animate-modal-content"
+                  >
+                    <h4 className="font-display text-xs font-semibold text-[var(--ink-primary)]">
+                      ช่องทางติดต่อส่วนตัว
+                    </h4>
+
+                    <div className="flex flex-col gap-2">
+                      {selectedMember.contacts.line && (
+                        <button
+                          type="button"
+                          onClick={(e) => {
+                            triggerSparkBurst(e);
+                            handleCopy(selectedMember.contacts.line!, "line");
+                          }}
+                          className="group w-full flex items-center justify-between gap-3 bg-[var(--bg-ink)] px-3.5 py-2.5 text-left text-xs sm:text-sm text-white hover:bg-[var(--accent)] hover:text-[var(--ink-primary)] active:scale-[0.99] transition-[transform,background-color,color] duration-150"
+                        >
+                          <span className="flex items-center gap-2 min-w-0">
+                            <MessageCircle className="h-4 w-4 shrink-0 text-[var(--accent)] group-hover:text-[var(--ink-primary)]" />
+                            <span className="font-mono break-all">
+                              LINE: {selectedMember.contacts.line}
+                            </span>
+                          </span>
+                          <span className="inline-flex items-center gap-1.5 shrink-0 font-display text-xs font-semibold">
+                            {copiedKey === "line" ? (
+                              <>
+                                <Check className="h-4 w-4 animate-copy-pop" />
+                                <span>คัดลอกแล้ว</span>
+                              </>
+                            ) : (
+                              <>
+                                <Copy className="h-3.5 w-3.5 opacity-80" />
+                                <span>คัดลอก</span>
+                              </>
+                            )}
+                          </span>
+                        </button>
+                      )}
+
+                      {selectedMember.contacts.instagram && (
+                        <a
+                          href={
+                            selectedMember.contacts.instagram.startsWith("http")
+                              ? selectedMember.contacts.instagram
+                              : `https://instagram.com/${selectedMember.contacts.instagram.replace(
+                                  /^@/,
+                                  ""
+                                )}`
+                          }
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="group w-full flex items-center justify-between gap-2 border border-[var(--border-light)] bg-[var(--bg-paper)] px-3.5 py-2.5 text-xs sm:text-sm text-[var(--ink-primary)] hover:border-[var(--ink-primary)] hover:bg-white active:scale-[0.99] transition-[transform,border-color,background-color] duration-150"
+                        >
+                          <span className="flex items-center gap-2 truncate">
+                            <Instagram className="h-4 w-4 shrink-0 text-[var(--ink-secondary)] group-hover:text-[var(--ink-primary)]" />
+                            <span className="truncate font-medium">Instagram</span>
+                          </span>
+                          <ExternalLink className="h-3.5 w-3.5 shrink-0 text-[var(--ink-secondary)] transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[var(--ink-primary)]" />
+                        </a>
+                      )}
+
+                      {selectedMember.contacts.facebook && (
+                        <a
+                          href={
+                            selectedMember.contacts.facebook.startsWith("http")
+                              ? selectedMember.contacts.facebook
+                              : `https://facebook.com/${selectedMember.contacts.facebook}`
+                          }
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="group w-full flex items-center justify-between gap-2 border border-[var(--border-light)] bg-[var(--bg-paper)] px-3.5 py-2.5 text-xs sm:text-sm text-[var(--ink-primary)] hover:border-[var(--ink-primary)] hover:bg-white active:scale-[0.99] transition-[transform,border-color,background-color] duration-150"
+                        >
+                          <span className="flex items-center gap-2 truncate">
+                            <Share2 className="h-4 w-4 shrink-0 text-[var(--ink-secondary)] group-hover:text-[var(--ink-primary)]" />
+                            <span className="truncate font-medium">Facebook</span>
+                          </span>
+                          <ExternalLink className="h-3.5 w-3.5 shrink-0 text-[var(--ink-secondary)] transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[var(--ink-primary)]" />
+                        </a>
+                      )}
+
+                      {selectedMember.contacts.email && (
+                        <a
+                          href={`mailto:${selectedMember.contacts.email}`}
+                          className="group w-full flex items-center justify-between gap-2 border border-[var(--border-light)] bg-[var(--bg-paper)] px-3.5 py-2.5 text-xs sm:text-sm text-[var(--ink-primary)] hover:border-[var(--ink-primary)] hover:bg-white active:scale-[0.99] transition-[transform,border-color,background-color] duration-150"
+                        >
+                          <span className="flex items-center gap-2 min-w-0">
+                            <Mail className="h-4 w-4 shrink-0 text-[var(--ink-secondary)] group-hover:text-[var(--ink-primary)]" />
+                            <span className="font-mono text-xs sm:text-sm break-all">
+                              {selectedMember.contacts.email}
+                            </span>
+                          </span>
+                          <ExternalLink className="h-3.5 w-3.5 shrink-0 text-[var(--ink-secondary)] transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[var(--ink-primary)]" />
+                        </a>
+                      )}
+                    </div>
+
+                    {!selectedMember.contacts.line &&
+                      !selectedMember.contacts.instagram &&
+                      !selectedMember.contacts.facebook &&
+                      !selectedMember.contacts.email && (
+                        <p className="text-xs text-[var(--ink-secondary)]">
+                          ยังไม่ได้ระบุช่องทางติดต่อส่วนตัว สามารถติดต่อผ่านช่องทางกลางของสโมสรในส่วนท้ายได้
+                        </p>
+                      )}
+                    <span className="sr-only" role="status" aria-live="polite">
+                      {copiedKey ? "คัดลอกข้อมูลติดต่อเรียบร้อยแล้ว" : ""}
+                    </span>
+                  </div>
+
+                  {orderedVisibleMembers.length > 1 && selectedIndex >= 0 && (
+                    <div className="pt-4 border-t border-[var(--border-light)] space-y-2">
+                      <div className="flex items-center justify-between gap-2">
+                        <button
+                          type="button"
+                          onClick={goPrevMember}
+                          className="group inline-flex shrink-0 whitespace-nowrap items-center gap-1.5 border border-[var(--border-light)] bg-[var(--bg-paper)] px-3 py-2 font-display text-xs font-medium text-[var(--ink-primary)] hover:bg-[var(--bg-ink)] hover:text-[var(--accent)] hover:border-[var(--bg-ink)] active:scale-[0.97] transition-[transform,background-color,color,border-color] duration-150"
+                        >
+                          <ArrowLeft className="h-3.5 w-3.5 transition-transform duration-150 group-hover:-translate-x-0.5" />
+                          <span>คนก่อนหน้า</span>
+                        </button>
+
+                        <span className="font-mono text-xs font-medium text-[var(--ink-secondary)] shrink-0">
+                          {selectedIndex + 1} / {orderedVisibleMembers.length}
+                        </span>
+
+                        <button
+                          type="button"
+                          onClick={goNextMember}
+                          className="group inline-flex shrink-0 whitespace-nowrap items-center gap-1.5 border border-[var(--border-light)] bg-[var(--bg-paper)] px-3 py-2 font-display text-xs font-medium text-[var(--ink-primary)] hover:bg-[var(--bg-ink)] hover:text-[var(--accent)] hover:border-[var(--bg-ink)] active:scale-[0.97] transition-[transform,background-color,color,border-color] duration-150"
+                        >
+                          <span>คนถัดไป</span>
+                          <ArrowRight className="h-3.5 w-3.5 transition-transform duration-150 group-hover:translate-x-0.5" />
+                        </button>
+                      </div>
+
+                      <p className="hidden sm:block text-center font-mono text-[11px] text-[#475569]/75">
+                        ใช้ปุ่ม ← / → เพื่อเปลี่ยนคน · กด ESC เพื่อปิด
+                      </p>
+                    </div>
+                  )}
+                </div>
               </div>
-            </div>
             </div>
           </div>
         </div>

@@ -4,6 +4,7 @@ import React, { useCallback, useEffect, useState } from "react";
 import { ArrowUp } from "lucide-react";
 import { ArchitecturalCursor } from "@/components/ArchitecturalCursor";
 import { ClubReadmeDrawer } from "@/components/ClubReadmeDrawer";
+import { CommandPalette } from "@/components/CommandPalette";
 import { ContactSection } from "@/components/ContactSection";
 import {
   CoverSlide,
@@ -13,6 +14,7 @@ import {
 import { MembersSection } from "@/components/MembersSection";
 import { NAV_ITEMS, Navbar } from "@/components/Navbar";
 import { PixelDissolveDivider } from "@/components/PixelDissolveDivider";
+import { ScrollMinimap } from "@/components/ScrollMinimap";
 import { ServicesSection } from "@/components/ServicesSection";
 import { Member, ServiceWebsite, SiteConfig } from "@/types/hub";
 
@@ -27,6 +29,7 @@ export function SlideDeck({ config, members, services }: SlideDeckProps) {
   const [introRunKey, setIntroRunKey] = useState(0);
   const [activeSectionId, setActiveSectionId] = useState<string>("top");
   const [scrollProgress, setScrollProgress] = useState(0);
+  const [commandOpen, setCommandOpen] = useState(false);
 
   // Opening full-screen SAMO SCI 69 Logo zoom & fade animation
   useEffect(() => {
@@ -152,6 +155,21 @@ export function SlideDeck({ config, members, services }: SlideDeckProps) {
 
       <ClubReadmeDrawer
         config={config}
+        services={services}
+        onNavigate={scrollToSection}
+      />
+
+      <ScrollMinimap
+        activeSectionId={activeSectionId}
+        scrollProgress={scrollProgress}
+        onNavigate={scrollToSection}
+        onOpenCommand={() => setCommandOpen(true)}
+      />
+
+      <CommandPalette
+        open={commandOpen}
+        onOpenChange={setCommandOpen}
+        members={members}
         services={services}
         onNavigate={scrollToSection}
       />

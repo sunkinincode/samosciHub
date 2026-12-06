@@ -326,13 +326,13 @@ export function Navbar({
 
         {/* Visual Track */}
         <div
-          className={`relative w-full bg-[#080B11]/12 transition-[height] duration-150 ${
+          className={`relative w-full bg-[#080B11]/10 transition-[height] duration-150 ${
             isRailActive ? "h-[5px]" : "h-[3px]"
           }`}
         >
           {/* Active GPU Fill Bar */}
           <div
-            className={`h-full w-full origin-left bg-[var(--bg-ink)] ${
+            className={`h-full w-full origin-left bg-gradient-to-r from-[#D9A800] via-[#F2C900] to-[#FFE600] ${
               isDragging
                 ? "transition-none"
                 : "transition-transform duration-75"
@@ -353,7 +353,7 @@ export function Navbar({
                   aria-hidden="true"
                   style={{ left: `${tick.pct}%` }}
                   className={`pointer-events-none absolute -top-[2px] h-[7px] w-[1px] transition-colors duration-150 ${
-                    isPassed ? "bg-[var(--bg-ink)]" : "bg-[#080B11]/25"
+                    isPassed ? "bg-[#9A7400]" : "bg-[#080B11]/20"
                   }`}
                 />
               );
@@ -364,17 +364,17 @@ export function Navbar({
             <span
               aria-hidden="true"
               style={{ left: `${hoverPct}%` }}
-              className="pointer-events-none absolute -top-[3px] h-[9px] w-[1px] bg-[#080B11]/70"
+              className="pointer-events-none absolute -top-[3px] h-[9px] w-[1px] bg-[#B88C00]/80"
             />
           )}
 
-          {/* Sharp #FFE600 Square Scan Head */}
+          {/* Sharp Black/Yellow Square Scan Head */}
           <span
             aria-hidden="true"
             style={{
               left: `clamp(4px, ${displayPct}%, calc(100% - 4px))`,
             }}
-            className={`pointer-events-none absolute top-1/2 -translate-x-1/2 -translate-y-1/2 rounded-none bg-[var(--accent)] border border-[var(--ink-primary)] transition-[width,height] duration-150 ${
+            className={`pointer-events-none absolute top-1/2 -translate-x-1/2 -translate-y-1/2 rounded-none bg-[var(--bg-ink)] border-[1.5px] border-[var(--accent)] shadow-[0_0_0_1px_rgba(8,11,17,0.35)] transition-[width,height] duration-150 ${
               isRailActive ? "h-[9px] w-[9px]" : "h-[7px] w-[7px]"
             }`}
           />

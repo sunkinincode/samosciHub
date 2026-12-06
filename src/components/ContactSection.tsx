@@ -8,7 +8,6 @@ import {
   Clock,
   Copy,
   Instagram,
-  MapPin,
   MessageCircle,
   Share2,
   ShieldCheck,
@@ -467,148 +466,33 @@ export function ContactSection({ config }: ContactSectionProps) {
         </span>
       </div>
 
-      {/* Editorial Architectural Masthead Footer (ONLY place with Admin Backend link) */}
-      <div className="relative z-10 w-full bg-[var(--bg-ink)] bg-architectural-grid-dark text-[var(--ink-on-dark)]">
-        <ScrollReveal
-          variant="line-x"
-          className="h-[2px] w-full bg-[var(--accent)]"
-        />
-
-        <div className="mx-auto max-w-[1280px] w-full px-5 sm:px-8 lg:px-12 pt-14 sm:pt-16 pb-10 space-y-10">
-          {/* Upper 3-Column Editorial Grid */}
-          <div className="grid grid-cols-1 md:grid-cols-12 gap-10">
-            {/* Col 1: Brand & Location */}
-            <div className="md:col-span-5 space-y-4">
-              <img
-                src="/assets/logo-text-white.svg"
-                alt="SAMO SCI PSU"
-                className="h-10 w-auto object-contain"
-              />
-              <div className="space-y-2">
-                <p className="font-display text-base font-bold text-white">
-                  สโมสรนักศึกษาคณะวิทยาศาสตร์
-                </p>
-                <p className="flex items-start gap-2 text-xs sm:text-sm text-slate-400 leading-relaxed max-w-sm">
-                  <MapPin className="h-4 w-4 shrink-0 text-[var(--accent)] mt-0.5" />
-                  <span>
-                    อาคารศูนย์วิทยาศาสตร์ (ตึกฟักทอง) คณะวิทยาศาสตร์
-                    มหาวิทยาลัยสงขลานครินทร์ วิทยาเขตหาดใหญ่
-                  </span>
-                </p>
-              </div>
-            </div>
-
-            {/* Col 2: Quick Navigation */}
-            <div className="md:col-span-3 space-y-3">
-              <h3 className="font-display text-xs font-semibold text-white">
-                เมนูลัด
-              </h3>
-              <ul className="space-y-2 text-sm text-slate-300">
-                <li>
-                  <a
-                    href="#top"
-                    className="hover:text-[var(--accent)] transition-colors duration-150"
-                  >
-                    หน้าแรก
-                  </a>
-                </li>
-                <li>
-                  <a
-                    href="#about"
-                    className="hover:text-[var(--accent)] transition-colors duration-150"
-                  >
-                    เราคือใคร
-                  </a>
-                </li>
-                <li>
-                  <a
-                    href="#members"
-                    className="hover:text-[var(--accent)] transition-colors duration-150"
-                  >
-                    ทำเนียบสโมสรฯ
-                  </a>
-                </li>
-                <li>
-                  <a
-                    href="#services"
-                    className="hover:text-[var(--accent)] transition-colors duration-150"
-                  >
-                    เว็บไซต์บริการ
-                  </a>
-                </li>
-                <li>
-                  <a
-                    href="#contact"
-                    className="hover:text-[var(--accent)] transition-colors duration-150"
-                  >
-                    ช่องทางติดต่อ
-                  </a>
-                </li>
-              </ul>
-            </div>
-
-            {/* Col 3: Official Channels & Admin */}
-            <div className="md:col-span-4 space-y-3.5">
-              <h3 className="font-display text-xs font-semibold text-white">
-                ช่องทางทางการ &amp; ระบบจัดการ
-              </h3>
-              <div className="space-y-2 text-sm">
-                <a
-                  href={config.igUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="group flex items-center justify-between border border-[var(--border-dark)] bg-[var(--bg-surface)] px-3.5 py-2 text-xs text-slate-200 hover:border-[var(--accent)] hover:text-[var(--accent)] transition-colors duration-150"
-                >
-                  <span className="flex items-center gap-2 min-w-0">
-                    <Instagram className="h-3.5 w-3.5 shrink-0 text-[var(--accent)]" />
-                    <span className="font-mono truncate">{config.igHandle}</span>
-                  </span>
-                  <ArrowUpRight className="h-3.5 w-3.5 shrink-0 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-                </a>
-
-                <a
-                  href={config.fbUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="group flex items-center justify-between border border-[var(--border-dark)] bg-[var(--bg-surface)] px-3.5 py-2 text-xs text-slate-200 hover:border-[var(--accent)] hover:text-[var(--accent)] transition-colors duration-150"
-                >
-                  <span className="flex items-center gap-2 min-w-0">
-                    <Share2 className="h-3.5 w-3.5 shrink-0 text-[var(--accent)]" />
-                    <span className="font-mono truncate">{config.fbName}</span>
-                  </span>
-                  <ArrowUpRight className="h-3.5 w-3.5 shrink-0 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-                </a>
-              </div>
-
-              <div className="pt-1">
-                <Link
-                  href="/admin"
-                  className="group inline-flex items-center gap-2 border border-[var(--border-dark)] bg-[var(--bg-surface)] px-4 py-2.5 font-display text-xs font-medium text-slate-200 hover:border-[var(--accent)] hover:text-[var(--accent)] active:scale-[0.98] transition-[transform,border-color,color] duration-150"
-                >
-                  <ShieldCheck className="h-4 w-4 text-[var(--accent)] transition-transform duration-200 group-hover:scale-110" />
-                  <span>ระบบหลังบ้าน</span>
-                </Link>
-              </div>
+      {/* Signature Science Yellow Footer Bar (ONLY place with Admin Backend link) */}
+      <div className="relative z-10 w-full bg-[var(--accent)] text-[var(--ink-primary)] border-t-2 border-[var(--bg-ink)]">
+        <div className="mx-auto max-w-[1280px] w-full px-5 sm:px-8 lg:px-12 py-6 sm:py-7 pr-16 sm:pr-20 flex flex-col sm:flex-row items-center justify-between gap-4">
+          <div className="flex items-center gap-3.5">
+            <img
+              src="/assets/logo-text.svg"
+              alt="SAMO SCI PSU"
+              className="h-9 sm:h-10 w-auto object-contain shrink-0"
+            />
+            <div className="border-l border-[#080B11]/20 pl-3.5">
+              <p className="font-display text-sm sm:text-base font-bold text-[var(--ink-primary)] leading-tight">
+                สโมสรนักศึกษาคณะวิทยาศาสตร์
+              </p>
+              <p className="text-xs text-[#080B11]/75 mt-0.5">
+                มหาวิทยาลัยสงขลานครินทร์ วิทยาเขตหาดใหญ่
+              </p>
             </div>
           </div>
 
-          {/* Signature Oversized Display Wordmark */}
-          <ScrollReveal variant="clip-up">
-            <p
-              aria-hidden="true"
-              className="select-none font-display text-5xl sm:text-7xl lg:text-[6.25rem] font-bold tracking-[-0.04em] leading-[0.9] text-white/[0.08]"
-            >
-              SAMO SCI <span className="text-[#FFE600]/30">69</span>
-            </p>
-          </ScrollReveal>
-
-          {/* Bottom Colophon Bar */}
-          <div className="pt-6 border-t border-white/10 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 text-xs text-slate-400 pr-14 sm:pr-16">
-            <p>© 2569 สโมสรนักศึกษาคณะวิทยาศาสตร์ มหาวิทยาลัยสงขลานครินทร์</p>
-            <p className="font-mono text-[11px] text-slate-500">
-              Faculty of Science · Prince of Songkla University
-            </p>
-          </div>
+          <Link
+            href="/admin"
+            data-magnetic="true"
+            className="group inline-flex items-center gap-2 border border-[var(--bg-ink)] bg-[var(--bg-ink)] px-4 py-2.5 font-display text-xs font-semibold text-[var(--accent)] hover:bg-white hover:text-[var(--ink-primary)] active:scale-[0.98] transition-[transform,background-color,color,border-color] duration-150 shrink-0"
+          >
+            <ShieldCheck className="h-4 w-4 text-[var(--accent)] group-hover:text-[var(--ink-primary)] transition-transform duration-200 group-hover:scale-110" />
+            <span>ระบบหลังบ้าน</span>
+          </Link>
         </div>
       </div>
     </footer>

@@ -360,7 +360,7 @@ export function WhoWeAreSlide({
                   className="inline-flex items-center gap-6 px-6 font-display text-xs sm:text-sm font-semibold whitespace-nowrap"
                 >
                   <span>{PSU_MOTTO}</span>
-                  <span className="h-1.5 w-1.5 bg-[var(--ink-primary)] shrink-0" />
+                  <span className="text-[#080B11]/45 font-normal shrink-0">—</span>
                 </span>
               ))}
             </div>

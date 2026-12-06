@@ -448,97 +448,23 @@ p {
 }
 
 .bg-architectural-grid {
-  background-image:
-    radial-gradient(
-      900px 560px at 84% 14%,
-      rgba(255, 230, 0, 0.11),
-      transparent 62%
+  background-image: linear-gradient(
+      to right,
+      rgba(8, 11, 17, 0.045) 1px,
+      transparent 1px
     ),
-    radial-gradient(
-      760px 520px at 14% 88%,
-      rgba(8, 11, 17, 0.035),
-      transparent 65%
-    ),
-    radial-gradient(
-      circle at 1px 1px,
-      rgba(8, 11, 17, 0.18) 1px,
-      transparent 1.35px
-    ),
-    linear-gradient(to right, rgba(8, 11, 17, 0.075) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(8, 11, 17, 0.075) 1px, transparent 1px),
-    linear-gradient(to right, rgba(8, 11, 17, 0.032) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(8, 11, 17, 0.032) 1px, transparent 1px);
-  background-size:
-    100% 100%,
-    100% 100%,
-    192px 192px,
-    192px 192px,
-    192px 192px,
-    48px 48px,
-    48px 48px;
-  background-repeat:
-    no-repeat,
-    no-repeat,
-    repeat,
-    repeat,
-    repeat,
-    repeat,
-    repeat;
-  background-position:
-    0 0,
-    0 0,
-    -1px -1px,
-    0 0,
-    0 0,
-    0 0,
-    0 0;
+    linear-gradient(to bottom, rgba(8, 11, 17, 0.045) 1px, transparent 1px);
+  background-size: 64px 64px;
 }
 
 .bg-architectural-grid-dark {
-  background-image:
-    radial-gradient(
-      880px 540px at 82% 16%,
-      rgba(255, 230, 0, 0.085),
-      transparent 62%
+  background-image: linear-gradient(
+      to right,
+      rgba(255, 255, 255, 0.04) 1px,
+      transparent 1px
     ),
-    radial-gradient(
-      720px 520px at 14% 86%,
-      rgba(148, 163, 184, 0.055),
-      transparent 65%
-    ),
-    radial-gradient(
-      circle at 1px 1px,
-      rgba(255, 230, 0, 0.28) 1px,
-      transparent 1.4px
-    ),
-    linear-gradient(to right, rgba(255, 255, 255, 0.07) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(255, 255, 255, 0.07) 1px, transparent 1px),
-    linear-gradient(to right, rgba(255, 255, 255, 0.028) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(255, 255, 255, 0.028) 1px, transparent 1px);
-  background-size:
-    100% 100%,
-    100% 100%,
-    192px 192px,
-    192px 192px,
-    192px 192px,
-    48px 48px,
-    48px 48px;
-  background-repeat:
-    no-repeat,
-    no-repeat,
-    repeat,
-    repeat,
-    repeat,
-    repeat,
-    repeat;
-  background-position:
-    0 0,
-    0 0,
-    -1px -1px,
-    0 0,
-    0 0,
-    0 0,
-    0 0;
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.04) 1px, transparent 1px);
+  background-size: 48px 48px;
 }
 
 .no-scrollbar {

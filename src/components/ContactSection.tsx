@@ -466,20 +466,20 @@ export function ContactSection({ config }: ContactSectionProps) {
         </span>
       </div>
 
-      {/* Signature Science Yellow Footer Bar (ONLY place with Admin Backend link) */}
-      <div className="relative z-10 w-full bg-[var(--accent)] text-[var(--ink-primary)] border-t-2 border-[var(--bg-ink)]">
+      {/* Dark Navy-Slate Blueprint Footer Bar (ONLY place with Admin Backend link) */}
+      <div className="relative z-10 w-full bg-[var(--bg-surface)] bg-architectural-grid-dark text-[var(--ink-on-dark)] border-t-2 border-[var(--accent)]">
         <div className="mx-auto max-w-[1280px] w-full px-5 sm:px-8 lg:px-12 py-6 sm:py-7 pr-16 sm:pr-20 flex flex-col sm:flex-row items-center justify-between gap-4">
           <div className="flex items-center gap-3.5">
             <img
-              src="/assets/logo-text.svg"
+              src="/assets/logo-text-white.svg"
               alt="SAMO SCI PSU"
               className="h-9 sm:h-10 w-auto object-contain shrink-0"
             />
-            <div className="border-l border-[#080B11]/20 pl-3.5">
-              <p className="font-display text-sm sm:text-base font-bold text-[var(--ink-primary)] leading-tight">
+            <div className="border-l border-[#FFE600]/35 pl-3.5">
+              <p className="font-display text-sm sm:text-base font-bold text-white leading-tight">
                 สโมสรนักศึกษาคณะวิทยาศาสตร์
               </p>
-              <p className="text-xs text-[#080B11]/75 mt-0.5">
+              <p className="text-xs text-slate-300 mt-0.5">
                 มหาวิทยาลัยสงขลานครินทร์ วิทยาเขตหาดใหญ่
               </p>
             </div>
@@ -488,7 +488,7 @@ export function ContactSection({ config }: ContactSectionProps) {
           <Link
             href="/admin"
             data-magnetic="true"
-            className="group inline-flex items-center gap-2 border border-[var(--bg-ink)] bg-[var(--bg-ink)] px-4 py-2.5 font-display text-xs font-semibold text-[var(--accent)] hover:bg-white hover:text-[var(--ink-primary)] active:scale-[0.98] transition-[transform,background-color,color,border-color] duration-150 shrink-0"
+            className="group inline-flex items-center gap-2 border border-[#FFE600]/60 bg-[var(--bg-ink)] px-4 py-2.5 font-display text-xs font-semibold text-[var(--accent)] hover:bg-[var(--accent)] hover:text-[var(--ink-primary)] hover:border-[var(--accent)] active:scale-[0.98] transition-[transform,background-color,color,border-color] duration-150 shrink-0"
           >
             <ShieldCheck className="h-4 w-4 text-[var(--accent)] group-hover:text-[var(--ink-primary)] transition-transform duration-200 group-hover:scale-110" />
             <span>ระบบหลังบ้าน</span>

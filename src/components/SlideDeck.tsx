@@ -124,7 +124,6 @@ export function SlideDeck({ config, members, services }: SlideDeckProps) {
         activeSectionId={activeSectionId}
         scrollProgress={scrollProgress}
         onNavigate={scrollToSection}
-        onOpenCommand={() => setCommandOpen(true)}
       />
 
       <main id="main-content">

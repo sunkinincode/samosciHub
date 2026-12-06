@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useCallback, useEffect, useRef, useState } from "react";
-import { Menu, Search, X } from "lucide-react";
+import { Menu, X } from "lucide-react";
 import { RollUpText } from "@/components/MotionPrimitives";
 
 export interface EditorialNavItem {
@@ -36,14 +36,12 @@ interface NavbarProps {
   activeSectionId: string;
   scrollProgress: number;
   onNavigate: (href: string) => void;
-  onOpenCommand?: () => void;
 }
 
 export function Navbar({
   activeSectionId,
   scrollProgress,
   onNavigate,
-  onOpenCommand,
 }: NavbarProps) {
   const [mobileOpen, setMobileOpen] = useState(false);
   const railRef = useRef<HTMLDivElement | null>(null);
@@ -286,8 +284,8 @@ export function Navbar({
             />
           </a>
 
-          {/* Zone 2: Right-Aligned 4-Chapter Editorial Links, Search Trigger & Mobile Toggle */}
-          <div className="flex items-center justify-end gap-3 lg:gap-5">
+          {/* Zone 2: Right-Aligned 4-Chapter Editorial Links & Mobile Toggle */}
+          <div className="flex items-center justify-end">
             <nav
               ref={navRef}
               aria-label="เมนูหลัก"
@@ -330,21 +328,6 @@ export function Navbar({
                 }`}
               />
             </nav>
-
-            {onOpenCommand && (
-              <button
-                type="button"
-                onClick={onOpenCommand}
-                aria-label="เปิดหน้าต่างค้นหาด่วน (Ctrl+K)"
-                title="ค้นหาด่วน (Ctrl+K)"
-                className="inline-flex h-11 w-11 md:h-9 md:w-auto md:px-2.5 items-center justify-center gap-2 border border-[var(--border-light)] bg-white text-[var(--ink-secondary)] hover:border-[var(--ink-primary)] hover:text-[var(--ink-primary)] active:scale-95 transition-[transform,border-color,color] duration-150"
-              >
-                <Search className="h-4 w-4 shrink-0" />
-                <kbd className="hidden lg:inline-block font-mono text-[10px] font-semibold text-[var(--ink-secondary)]">
-                  Ctrl+K
-                </kbd>
-              </button>
-            )}
 
             <button
               type="button"

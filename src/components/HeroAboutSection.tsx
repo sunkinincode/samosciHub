@@ -13,13 +13,11 @@ import {
   Shield,
   Sparkles,
 } from "lucide-react";
-import { CadDrawFrame, CadSectionRule } from "@/components/CadPrimitives";
 import {
   PLAZA_LANDMARKS,
   PlazaBlueprintMap,
 } from "@/components/PlazaBlueprintMap";
 import { ScienceConstellation } from "@/components/ScienceConstellation";
-import { ScienceWaveBand } from "@/components/ScienceWaveBand";
 import { AnimatedCounter, ScrollReveal } from "@/components/ScrollReveal";
 import { SiteConfig } from "@/types/hub";
 
@@ -39,21 +37,20 @@ const BscBuilding3D = dynamic(
   }
 );
 
-function renderMissionIcon(iconName: string, isPrimary: boolean) {
-  const colorClass = isPrimary
-    ? "text-[var(--ink-primary)]"
-    : "text-[var(--accent)]";
+function renderMissionIcon(iconName: string) {
+  const colorClass =
+    "h-4 w-4 text-slate-400 group-hover:text-[var(--accent)] transition-colors duration-200";
   switch (iconName) {
     case "sparkles":
-      return <Sparkles className={`h-5 w-5 ${colorClass}`} />;
+      return <Sparkles className={colorClass} />;
     case "shield":
-      return <Shield className={`h-5 w-5 ${colorClass}`} />;
+      return <Shield className={colorClass} />;
     case "atom":
-      return <Atom className={`h-5 w-5 ${colorClass}`} />;
+      return <Atom className={colorClass} />;
     case "megaphone":
-      return <Megaphone className={`h-5 w-5 ${colorClass}`} />;
+      return <Megaphone className={colorClass} />;
     default:
-      return <Compass className={`h-5 w-5 ${colorClass}`} />;
+      return <Compass className={colorClass} />;
   }
 }
 
@@ -340,14 +337,11 @@ export function WhoWeAreSlide({
     <section
       id="about"
       aria-label="เราคือใครและพันธกิจสโมสรนักศึกษา"
-      className="scroll-mt-16 relative overflow-hidden w-full bg-[var(--bg-ink)] bg-architectural-grid-dark text-[var(--ink-on-dark)]"
+      className="scroll-mt-16 relative overflow-hidden w-full bg-[var(--bg-ink)] bg-architectural-grid-dark text-[var(--ink-on-dark)] border-t border-white/15"
     >
       <ScienceConstellation className="opacity-65" />
 
-      {/* Interactive Science Oscilloscope Wave Band */}
-      <ScienceWaveBand />
-
-      {/* Dark Contrast Chapter: Who We Are + What We Do Bento */}
+      {/* Dark Contrast Chapter: Who We Are + What We Do */}
       <div className="relative z-10 mx-auto max-w-[1280px] w-full px-5 sm:px-8 lg:px-12 py-20 sm:py-28 space-y-16 sm:space-y-20">
         <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,0.95fr)_minmax(0,1.05fr)] gap-10 lg:gap-14 items-center">
           <div className="space-y-5 min-w-0">
@@ -369,36 +363,34 @@ export function WhoWeAreSlide({
               </p>
             </ScrollReveal>
 
-            {/* Key Identity Metrics Strip */}
+            {/* Open Swiss Editorial Metrics */}
             <ScrollReveal delayMs={200}>
-              <CadDrawFrame>
-                <div className="grid grid-cols-3 border border-[var(--border-dark)] bg-[var(--bg-surface)] divide-x divide-[var(--border-dark)]">
-                  <div className="p-3.5 sm:p-4">
-                    <p className="font-mono text-2xl sm:text-3xl font-bold text-[var(--accent)]">
-                      <AnimatedCounter target={69} durationMs={900} />
-                    </p>
-                    <p className="mt-0.5 font-display text-[11px] sm:text-xs text-slate-300">
-                      วาระปีการศึกษา
-                    </p>
-                  </div>
-                  <div className="p-3.5 sm:p-4">
-                    <p className="font-mono text-2xl sm:text-3xl font-bold text-white">
-                      <AnimatedCounter target={memberCount} durationMs={800} />
-                    </p>
-                    <p className="mt-0.5 font-display text-[11px] sm:text-xs text-slate-300">
-                      สมาชิกทำเนียบฯ
-                    </p>
-                  </div>
-                  <div className="p-3.5 sm:p-4">
-                    <p className="font-mono text-2xl sm:text-3xl font-bold text-white">
-                      <AnimatedCounter target={serviceCount} durationMs={700} />
-                    </p>
-                    <p className="mt-0.5 font-display text-[11px] sm:text-xs text-slate-300">
-                      บริการออนไลน์
-                    </p>
-                  </div>
+              <div className="grid grid-cols-3 border-y border-white/15 py-5 gap-4 sm:gap-6">
+                <div>
+                  <p className="font-mono text-3xl sm:text-4xl font-bold tracking-tight text-[var(--accent)]">
+                    <AnimatedCounter target={69} durationMs={900} />
+                  </p>
+                  <p className="mt-1 font-display text-xs text-slate-400">
+                    วาระปีการศึกษา
+                  </p>
                 </div>
-              </CadDrawFrame>
+                <div>
+                  <p className="font-mono text-3xl sm:text-4xl font-bold tracking-tight text-white">
+                    <AnimatedCounter target={memberCount} durationMs={800} />
+                  </p>
+                  <p className="mt-1 font-display text-xs text-slate-400">
+                    สมาชิกทำเนียบฯ
+                  </p>
+                </div>
+                <div>
+                  <p className="font-mono text-3xl sm:text-4xl font-bold tracking-tight text-white">
+                    <AnimatedCounter target={serviceCount} durationMs={700} />
+                  </p>
+                  <p className="mt-1 font-display text-xs text-slate-400">
+                    บริการออนไลน์
+                  </p>
+                </div>
+              </div>
             </ScrollReveal>
 
             {/* Synced Blueprint Landmark Quick-Selectors */}
@@ -452,9 +444,9 @@ export function WhoWeAreSlide({
           </ScrollReveal>
         </div>
 
-        <CadSectionRule label="MISSION // 02" tone="dark" className="my-2" />
+        <ScrollReveal variant="line-x" className="h-[1px] w-full bg-white/15" />
 
-        {/* Core Missions 4-Card Bento Grid (1 #FFE600 Anchor + 3 #0D131F Tiles) */}
+        {/* Core Missions 2x2 Swiss Editorial Grid */}
         <div id="what-we-do" className="space-y-8 sm:space-y-10">
           <div className="max-w-2xl space-y-2">
             <ScrollReveal variant="clip-up">
@@ -469,82 +461,35 @@ export function WhoWeAreSlide({
             </ScrollReveal>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 border-t border-l border-[var(--border-dark)]">
-            {config.whatWeDoItems.map((item, idx) => {
-              const isPrimary = idx === 0;
-              return (
-                <ScrollReveal
-                  key={item.id}
-                  delayMs={idx * 70}
-                  className="border-r border-b border-[var(--border-dark)]"
-                >
-                  <div
-                    className={`group relative h-full flex flex-col justify-between p-5 sm:p-6 transition-colors duration-200 ease-out ${
-                      isPrimary
-                        ? "bg-[var(--accent)] text-[var(--ink-primary)]"
-                        : "bg-[var(--bg-surface)] text-white hover:bg-[#111A2B]"
-                    }`}
-                  >
-                    {isPrimary && (
-                      <span
-                        aria-hidden="true"
-                        className="pointer-events-none absolute top-0 inset-x-0 h-[2px] overflow-hidden"
-                      >
-                        <span className="block h-full w-1/2 bg-gradient-to-r from-transparent via-[#080B11] to-transparent animate-border-beam" />
-                      </span>
-                    )}
-                    <span
-                      aria-hidden="true"
-                      className={`pointer-events-none absolute top-0 inset-x-0 h-[2px] origin-left scale-x-0 group-hover:scale-x-100 transition-transform duration-300 ease-out ${
-                        isPrimary ? "bg-[var(--bg-ink)]" : "bg-[var(--accent)]"
-                      }`}
-                    />
-                    <div>
-                      <div className="flex items-start justify-between gap-2">
-                        <div
-                          className={`flex h-10 w-10 items-center justify-center border transition-transform duration-200 group-hover:scale-105 ${
-                            isPrimary
-                              ? "border-black/25 bg-black/10"
-                              : "border-[var(--border-dark)] bg-[var(--bg-ink)]"
-                          }`}
-                        >
-                          {renderMissionIcon(item.icon, isPrimary)}
-                        </div>
-
-                        <div
-                          aria-hidden="true"
-                          className={`flex h-8 w-8 items-center justify-center ${
-                            isPrimary
-                              ? "bg-[var(--bg-ink)] text-[var(--accent)]"
-                              : "bg-[var(--accent)] text-[var(--ink-primary)]"
-                          }`}
-                        >
-                          <ArrowUpRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-                        </div>
-                      </div>
-
-                      <h4
-                        className={`mt-5 font-display text-lg font-bold leading-snug ${
-                          isPrimary ? "text-[var(--ink-primary)]" : "text-white"
-                        }`}
-                      >
-                        {item.title}
-                      </h4>
-
-                      <p
-                        className={`mt-2.5 text-sm leading-relaxed ${
-                          isPrimary
-                            ? "text-[#080B11]/85"
-                            : "text-[var(--ink-on-dark-muted)]"
-                        }`}
-                      >
-                        {item.description}
-                      </p>
-                    </div>
+          <div className="grid grid-cols-1 md:grid-cols-2 border-t border-white/15">
+            {config.whatWeDoItems.map((item, idx) => (
+              <ScrollReveal
+                key={item.id}
+                delayMs={idx * 60}
+                className="border-b border-white/15 md:odd:border-r"
+              >
+                <div className="group relative h-full p-6 sm:p-8 hover:bg-white/[0.025] transition-colors duration-200">
+                  <span
+                    aria-hidden="true"
+                    className="pointer-events-none absolute top-0 inset-x-0 h-[2px] bg-[var(--accent)] origin-left scale-x-0 group-hover:scale-x-100 transition-transform duration-300 ease-out"
+                  />
+                  <div className="flex items-center justify-between gap-4">
+                    <span className="font-mono text-xs font-semibold tracking-wider text-[var(--accent)]">
+                      {String(idx + 1).padStart(2, "0")}
+                    </span>
+                    {renderMissionIcon(item.icon)}
                   </div>
-                </ScrollReveal>
-              );
-            })}
+
+                  <h4 className="mt-5 font-display text-xl sm:text-[1.35rem] font-bold text-white leading-snug">
+                    {item.title}
+                  </h4>
+
+                  <p className="mt-2.5 max-w-[46ch] text-sm sm:text-[15px] text-slate-300 leading-relaxed">
+                    {item.description}
+                  </p>
+                </div>
+              </ScrollReveal>
+            ))}
           </div>
         </div>
       </div>

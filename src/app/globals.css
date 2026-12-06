@@ -647,7 +647,7 @@ p {
 }
 
 .animate-marquee {
-  animation: marqueeSlide 32s linear infinite;
+  animation: marqueeSlide 48s linear infinite;
   will-change: transform;
 }
 

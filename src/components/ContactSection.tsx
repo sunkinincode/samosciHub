@@ -13,7 +13,6 @@ import {
   ShieldCheck,
   Zap,
 } from "lucide-react";
-import { CadSectionRule } from "@/components/CadPrimitives";
 import { ScrollReveal } from "@/components/ScrollReveal";
 import { triggerSparkBurst } from "@/lib/spark-burst";
 import { SiteConfig } from "@/types/hub";
@@ -159,8 +158,6 @@ export function ContactSection({ config }: ContactSectionProps) {
             เพื่อการประสานงานและช่วยเหลือที่รวดเร็วที่สุด
           </p>
         </ScrollReveal>
-
-        <CadSectionRule label="CONTACT // 05" tone="light" />
 
         {/* Balanced 6:6 Light Editorial Grid with Perforated Ticket-Stub Seam */}
         <ScrollReveal variant="shutter" delayMs={80}>

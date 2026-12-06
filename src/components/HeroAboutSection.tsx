@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useState } from "react";
 import dynamic from "next/dynamic";
 import {
   ArrowDown,
@@ -132,27 +132,6 @@ export function CoverSlide({
   onSelectSection,
   onReplayIntro,
 }: CoverSlideProps) {
-  const coordsRef = useRef<HTMLSpanElement | null>(null);
-
-  useEffect(() => {
-    if (
-      !window.matchMedia("(pointer: fine)").matches ||
-      window.matchMedia("(prefers-reduced-motion: reduce)").matches
-    ) {
-      return;
-    }
-
-    const onPointerMove = (e: PointerEvent) => {
-      if (e.pointerType !== "mouse" && e.pointerType !== "pen") return;
-      const el = coordsRef.current;
-      if (!el) return;
-      el.textContent = `X ${String(Math.round(e.clientX)).padStart(4, "0")} · Y ${String(Math.round(e.clientY)).padStart(4, "0")}`;
-    };
-
-    window.addEventListener("pointermove", onPointerMove, { passive: true });
-    return () => window.removeEventListener("pointermove", onPointerMove);
-  }, []);
-
   return (
     <section
       id="top"
@@ -291,18 +270,9 @@ export function CoverSlide({
           }`}
         />
         <div className="pt-5 flex flex-wrap items-center justify-between gap-4">
-          <div className="flex flex-wrap items-center gap-4">
-            <p className="font-display text-xs sm:text-sm text-[var(--ink-secondary)]">
-              {config.heroSubtitle}
-            </p>
-            <span
-              ref={coordsRef}
-              aria-hidden="true"
-              className="hidden md:inline-flex items-center gap-1.5 font-mono text-[11px] tabular-nums text-[var(--ink-secondary)]"
-            >
-              X 0000 · Y 0000
-            </span>
-          </div>
+          <p className="font-display text-xs sm:text-sm text-[var(--ink-secondary)]">
+            {config.heroSubtitle}
+          </p>
 
           <button
             type="button"

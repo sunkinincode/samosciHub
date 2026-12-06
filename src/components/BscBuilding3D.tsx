@@ -100,7 +100,6 @@ export function BscBuilding3D({ introDone }: BscBuilding3DProps) {
   const [wireframeMode, setWireframeMode] = useState(false);
   const [activePreset, setActivePreset] = useState<CameraPresetId | null>("front");
   const [zoom, setZoom] = useState(CAMERA_PRESETS.front.zoom);
-  const [hasInteracted, setHasInteracted] = useState(false);
 
   const explodedRef = useRef(false);
   const wireframeRef = useRef(false);
@@ -1181,7 +1180,6 @@ export function BscBuilding3D({ introDone }: BscBuilding3DProps) {
     if (e.button !== 0 && e.pointerType === "mouse") return;
     targetCameraPoseRef.current = null;
     setActivePreset(null);
-    setHasInteracted(true);
     const rot = rotStateRef.current;
     rot.dragging = true;
     rot.lastX = e.clientX;
@@ -1239,14 +1237,6 @@ export function BscBuilding3D({ introDone }: BscBuilding3DProps) {
 
   return (
     <div className="relative w-full h-[320px] sm:h-[440px] lg:h-[530px] flex flex-col">
-      {/* Top-Left 3D Interaction Tag */}
-      <div className="pointer-events-none absolute top-1 left-1 z-10 inline-flex max-w-[calc(100%-84px)] items-center gap-2 border border-[var(--border-light)] bg-white/90 px-2.5 py-1 backdrop-blur-sm">
-        <span className="h-2 w-2 shrink-0 bg-[var(--accent)] border border-[var(--ink-primary)]" />
-        <span className="truncate font-mono text-[11px] font-semibold tracking-wide text-[var(--ink-primary)]">
-          {hasInteracted ? "3D BSc MAQUETTE · 360°" : "3D BSc · ลากเพื่อหมุน 360°"}
-        </span>
-      </div>
-
       {/* Top-Right Zoom +/- Controls (No wheel hijacking) */}
       <div className="absolute top-1 right-1 z-10 inline-flex border border-[var(--border-light)] bg-white/90 divide-x divide-black/15 backdrop-blur-sm">
         <button

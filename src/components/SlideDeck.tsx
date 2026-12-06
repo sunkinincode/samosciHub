@@ -3,7 +3,6 @@
 import React, { useCallback, useEffect, useState } from "react";
 import { ArrowUp } from "lucide-react";
 import { ArchitecturalCursor } from "@/components/ArchitecturalCursor";
-import { ClubReadmeDrawer } from "@/components/ClubReadmeDrawer";
 import { CommandPalette } from "@/components/CommandPalette";
 import { ContactSection } from "@/components/ContactSection";
 import {
@@ -145,12 +144,6 @@ export function SlideDeck({ config, members, services }: SlideDeckProps) {
       </main>
 
       <ContactSection config={config} />
-
-      <ClubReadmeDrawer
-        config={config}
-        services={services}
-        onNavigate={scrollToSection}
-      />
 
       <ScrollMinimap
         activeSectionId={activeSectionId}

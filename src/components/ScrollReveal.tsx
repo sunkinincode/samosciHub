@@ -17,7 +17,7 @@ export function ScrollReveal({
   delayMs = 0,
   direction = "up",
   variant = "fade-up",
-  once = false,
+  once = true,
 }: ScrollRevealProps) {
   const ref = useRef<HTMLDivElement | null>(null);
   const [visible, setVisible] = useState(false);
@@ -65,7 +65,7 @@ export function ScrollReveal({
       <div
         ref={ref}
         style={{ transitionDelay: `${delayMs}ms` }}
-        className={`origin-left transition-transform duration-700 ease-out will-change-transform ${
+        className={`origin-left transition-transform duration-700 ease-out will-change-transform motion-reduce:transition-none motion-reduce:scale-x-100 ${
           visible ? "scale-x-100" : "scale-x-0"
         } ${className}`}
       />
@@ -77,7 +77,7 @@ export function ScrollReveal({
       <div ref={ref} className={`overflow-hidden ${className}`}>
         <div
           style={{ transitionDelay: `${delayMs}ms` }}
-          className={`transition-[transform,opacity] duration-700 ease-out will-change-transform ${
+          className={`transition-[transform,opacity] duration-700 ease-out will-change-transform motion-reduce:transition-none motion-reduce:opacity-100 motion-reduce:translate-y-0 ${
             visible
               ? "opacity-100 translate-y-0"
               : "opacity-0 translate-y-[105%]"
@@ -114,7 +114,7 @@ export function ScrollReveal({
     <div
       ref={ref}
       style={{ transitionDelay: `${delayMs}ms` }}
-      className={`transition-[transform,opacity] duration-700 ease-out will-change-transform ${
+      className={`transition-[transform,opacity] duration-700 ease-out will-change-transform motion-reduce:transition-none motion-reduce:opacity-100 motion-reduce:translate-x-0 motion-reduce:translate-y-0 ${
         visible
           ? "opacity-100 translate-x-0 translate-y-0"
           : `opacity-0 ${hiddenTransform}`
@@ -136,7 +136,7 @@ export function AnimatedCounter({
   target,
   durationMs = 800,
   className = "",
-  once = false,
+  once = true,
 }: AnimatedCounterProps) {
   const ref = useRef<HTMLSpanElement | null>(null);
   const [displayValue, setDisplayValue] = useState<number>(0);

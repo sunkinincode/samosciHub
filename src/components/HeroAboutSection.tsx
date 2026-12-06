@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import {
   ArrowDown,
@@ -85,12 +85,23 @@ interface IntroOverlayProps {
 }
 
 export function IntroOverlay({ runKey, onSkip }: IntroOverlayProps) {
+  const skipBtnRef = useRef<HTMLButtonElement | null>(null);
+
   useEffect(() => {
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    window.requestAnimationFrame(() => {
+      skipBtnRef.current?.focus();
+    });
+
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape") onSkip();
     };
     window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener("keydown", onKeyDown);
+    };
   }, [onSkip]);
 
   return (
@@ -99,7 +110,7 @@ export function IntroOverlay({ runKey, onSkip }: IntroOverlayProps) {
       role="dialog"
       aria-modal="true"
       aria-label="อินโทรเปิดตัว SAMO SCI 69"
-      className="fixed inset-0 z-50 bg-[var(--bg-ink)] bg-architectural-grid-dark flex items-center justify-center overflow-hidden animate-intro-overlay"
+      className="fixed inset-0 z-50 bg-[var(--bg-ink)] bg-architectural-grid-dark flex items-center justify-center overflow-hidden animate-intro-overlay motion-reduce:hidden"
     >
       {/* Subtle White Center Crosshairs */}
       <span
@@ -133,6 +144,7 @@ export function IntroOverlay({ runKey, onSkip }: IntroOverlayProps) {
       </div>
 
       <button
+        ref={skipBtnRef}
         type="button"
         onClick={onSkip}
         className="group absolute bottom-6 right-6 inline-flex min-h-[44px] items-center gap-2 border border-white/20 bg-[var(--bg-surface)] px-4 py-2.5 font-display text-xs text-[var(--ink-on-dark-muted)] hover:border-[var(--accent)] hover:text-[var(--accent)] active:scale-[0.98] transition-[transform,color,border-color] duration-200"
@@ -168,14 +180,14 @@ export function CoverSlide({
           <div className="space-y-5 sm:space-y-6 min-w-0">
             <span
               aria-hidden="true"
-              className={`block h-[3px] w-16 bg-[var(--accent)] origin-left transition-transform duration-700 ease-out ${
+              className={`block h-[3px] w-16 bg-[var(--accent)] origin-left transition-transform duration-700 ease-out motion-reduce:transition-none motion-reduce:scale-x-100 ${
                 introDone ? "scale-x-100" : "scale-x-0"
               }`}
             />
 
             <div className="overflow-hidden">
               <h1
-                className={`font-display text-4xl sm:text-5xl lg:text-[3.75rem] font-bold tracking-[-0.03em] leading-[1.12] text-[var(--ink-primary)] transition-[transform,opacity] duration-700 ease-out delay-75 ${
+                className={`font-display text-4xl sm:text-5xl lg:text-[3.75rem] font-bold tracking-[-0.03em] leading-[1.12] text-[var(--ink-primary)] transition-[transform,opacity] duration-700 ease-out delay-75 motion-reduce:transition-none motion-reduce:opacity-100 motion-reduce:translate-y-0 ${
                   introDone
                     ? "opacity-100 translate-y-0"
                     : "opacity-0 translate-y-[105%]"
@@ -186,7 +198,7 @@ export function CoverSlide({
             </div>
 
             <p
-              className={`max-w-[54ch] text-base sm:text-lg lg:text-xl text-[var(--ink-secondary)] leading-relaxed transition-[transform,opacity] duration-700 ease-out delay-150 ${
+              className={`max-w-[54ch] text-base sm:text-lg lg:text-xl text-[var(--ink-secondary)] leading-relaxed transition-[transform,opacity] duration-700 ease-out delay-150 motion-reduce:transition-none motion-reduce:opacity-100 motion-reduce:translate-y-0 ${
                 introDone
                   ? "opacity-100 translate-y-0"
                   : "opacity-0 translate-y-4"
@@ -196,7 +208,7 @@ export function CoverSlide({
             </p>
 
             <div
-              className={`pt-2 flex flex-wrap items-center gap-3 transition-[transform,opacity] duration-700 ease-out delay-200 ${
+              className={`pt-2 flex flex-wrap items-center gap-3 transition-[transform,opacity] duration-700 ease-out delay-200 motion-reduce:transition-none motion-reduce:opacity-100 motion-reduce:translate-y-0 ${
                 introDone
                   ? "opacity-100 translate-y-0"
                   : "opacity-0 translate-y-4"
@@ -237,7 +249,7 @@ export function CoverSlide({
           </div>
 
           <div
-            className={`relative min-w-0 w-full flex items-center justify-center lg:justify-end transition-opacity duration-700 ease-out delay-200 ${
+            className={`relative min-w-0 w-full flex items-center justify-center lg:justify-end transition-opacity duration-700 ease-out delay-200 motion-reduce:transition-none motion-reduce:opacity-100 ${
               introDone ? "opacity-100" : "opacity-0"
             }`}
           >
@@ -290,7 +302,7 @@ export function CoverSlide({
       <div className="mx-auto max-w-[1280px] w-full px-5 sm:px-8 lg:px-12">
         <span
           aria-hidden="true"
-          className={`block h-[1px] w-full bg-[var(--border-light)] origin-left transition-transform duration-700 ease-out delay-300 ${
+          className={`block h-[1px] w-full bg-[var(--border-light)] origin-left transition-transform duration-700 ease-out delay-300 motion-reduce:transition-none motion-reduce:scale-x-100 ${
             introDone ? "scale-x-100" : "scale-x-0"
           }`}
         />
@@ -330,7 +342,7 @@ export function WhoWeAreSlide({
   const [activeMissionIdx, setActiveMissionIdx] = useState<number>(0);
 
   const handleMissionPointerMove = (
-    e: React.PointerEvent<HTMLButtonElement>
+    e: React.PointerEvent<HTMLElement>
   ) => {
     const rect = e.currentTarget.getBoundingClientRect();
     e.currentTarget.style.setProperty("--mx", `${e.clientX - rect.left}px`);
@@ -400,7 +412,7 @@ export function WhoWeAreSlide({
             {/* Synced Blueprint Landmark Quick-Selectors */}
             <ScrollReveal delayMs={240}>
               <div className="space-y-2 pt-1">
-                <p className="font-mono text-[11px] text-slate-400">
+                <p className="font-display text-xs text-slate-400">
                   สำรวจพื้นที่คณะวิทยาศาสตร์ (คลิกหรือชี้จุดบนแผนผัง):
                 </p>
                 <div
@@ -416,7 +428,7 @@ export function WhoWeAreSlide({
                         type="button"
                         aria-pressed={active}
                         onClick={() => setActiveLandmarkId(landmark.id)}
-                        className={`inline-flex min-h-[38px] items-center justify-start gap-2 border px-3 py-2 text-left font-display text-xs active:scale-[0.98] transition-[transform,background-color,color,border-color] duration-150 ${
+                        className={`inline-flex min-h-[44px] items-center justify-start gap-2 border px-3 py-2 text-left font-display text-xs active:scale-[0.98] transition-[transform,background-color,color,border-color] duration-150 ${
                           active
                             ? "border-[var(--accent)] bg-[var(--accent)] text-[var(--ink-primary)] font-semibold"
                             : "border-[var(--border-dark)] bg-[var(--bg-surface)] text-slate-200 hover:border-white/45 hover:text-white"
@@ -470,16 +482,14 @@ export function WhoWeAreSlide({
               {config.whatWeDoItems.map((item, idx) => {
                 const isActive = idx === activeMissionIdx;
                 const indexCode = String(idx + 1).padStart(2, "0");
+                const panelId = `mission-panel-${item.id}`;
                 return (
-                  <button
+                  <article
                     key={item.id}
-                    type="button"
-                    aria-expanded={isActive}
                     onMouseEnter={() => setActiveMissionIdx(idx)}
-                    onFocus={() => setActiveMissionIdx(idx)}
                     onClick={() => setActiveMissionIdx(idx)}
                     onPointerMove={handleMissionPointerMove}
-                    className={`group relative min-w-0 flex flex-col justify-between text-left p-6 sm:p-8 overflow-hidden transition-[flex-grow,background-color] duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] focus-visible:z-10 ${
+                    className={`group relative min-w-0 flex flex-col justify-between text-left p-5 sm:p-7 lg:p-8 overflow-hidden cursor-pointer transition-[flex-grow,background-color] duration-500 motion-reduce:transition-none ease-[cubic-bezier(0.16,1,0.3,1)] focus-within:z-10 ${
                       isActive
                         ? "lg:flex-[2.4] bg-[#111A2B]"
                         : "lg:flex-[1] bg-[var(--bg-surface)] hover:bg-[#101828]"
@@ -494,7 +504,7 @@ export function WhoWeAreSlide({
                     {/* Active Top #FFE600 Hairline */}
                     <span
                       aria-hidden="true"
-                      className={`pointer-events-none absolute top-0 inset-x-0 h-[2px] bg-[var(--accent)] origin-left transition-transform duration-300 ease-out ${
+                      className={`pointer-events-none absolute top-0 inset-x-0 h-[2px] bg-[var(--accent)] origin-left transition-transform duration-300 motion-reduce:transition-none ease-out ${
                         isActive ? "scale-x-100" : "scale-x-0"
                       }`}
                     />
@@ -502,7 +512,7 @@ export function WhoWeAreSlide({
                     {/* Active Top-Edge Radial Glow */}
                     <span
                       aria-hidden="true"
-                      className={`pointer-events-none absolute inset-0 transition-opacity duration-500 ${
+                      className={`pointer-events-none absolute inset-0 transition-opacity duration-500 motion-reduce:transition-none ${
                         isActive ? "opacity-100" : "opacity-0"
                       }`}
                       style={{
@@ -514,16 +524,16 @@ export function WhoWeAreSlide({
                     {/* Giant Architectural Watermark Number */}
                     <span
                       aria-hidden="true"
-                      className={`pointer-events-none select-none absolute top-14 right-4 sm:right-5 font-mono text-7xl sm:text-8xl font-bold leading-none transition-[transform,color] duration-500 ease-out ${
+                      className={`pointer-events-none select-none absolute top-12 right-4 sm:right-5 font-mono text-6xl xl:text-8xl font-bold leading-none transition-[transform,color,opacity] duration-500 motion-reduce:transition-none ease-out ${
                         isActive
-                          ? "text-[#FFE600]/[0.14] translate-y-0"
-                          : "text-white/[0.045] translate-y-1"
+                          ? "opacity-100 text-[#FFE600]/[0.14] translate-y-0"
+                          : "opacity-0 lg:opacity-100 text-white/[0.04] translate-y-1"
                       }`}
                     >
                       {indexCode}
                     </span>
 
-                    {/* Top Row: Index + Icon */}
+                    {/* Top Row: Index + Icon + Mobile Expand Indicator */}
                     <div className="relative z-10 flex w-full items-center justify-between gap-3">
                       <span
                         className={`font-mono text-xs font-semibold tracking-wider transition-colors duration-200 ${
@@ -532,44 +542,67 @@ export function WhoWeAreSlide({
                       >
                         {indexCode}
                       </span>
-                      {renderMissionIcon(item.icon, isActive)}
+                      <div className="flex items-center gap-2.5">
+                        {renderMissionIcon(item.icon, isActive)}
+                        <span
+                          aria-hidden="true"
+                          className={`lg:hidden font-mono text-sm font-semibold leading-none ${
+                            isActive ? "text-[var(--accent)]" : "text-slate-400"
+                          }`}
+                        >
+                          {isActive ? "−" : "+"}
+                        </span>
+                      </div>
                     </div>
 
-                    {/* Bottom Content: Title + Smoothly Expanding Description & Highlight Tags */}
-                    <div className="relative z-10 mt-8 lg:mt-auto">
-                      <h4
-                        className={`font-display font-bold leading-snug transition-[color,font-size] duration-300 ${
-                          isActive
-                            ? "text-xl sm:text-2xl text-white"
-                            : "text-base sm:text-lg text-slate-200 group-hover:text-white"
-                        }`}
-                      >
-                        {item.title}
+                    {/* Bottom Content: Semantic Heading Button + CSS Grid Expanding Details */}
+                    <div className="relative z-10 mt-4 lg:mt-auto">
+                      <h4>
+                        <button
+                          type="button"
+                          aria-expanded={isActive}
+                          aria-controls={panelId}
+                          onFocus={() => setActiveMissionIdx(idx)}
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            setActiveMissionIdx(idx);
+                          }}
+                          className={`w-full text-left font-display text-lg sm:text-xl font-bold leading-snug transition-colors duration-200 ${
+                            isActive
+                              ? "text-white"
+                              : "text-slate-200 group-hover:text-white"
+                          }`}
+                        >
+                          {item.title}
+                        </button>
                       </h4>
 
                       <div
-                        className={`overflow-hidden transition-[max-height,opacity,margin] duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] ${
+                        id={panelId}
+                        className={`grid transition-[grid-template-rows,opacity,margin] duration-500 motion-reduce:transition-none ease-[cubic-bezier(0.16,1,0.3,1)] ${
                           isActive
-                            ? "mt-3 max-h-64 opacity-100"
-                            : "mt-0 max-h-0 opacity-0"
+                            ? "mt-3 grid-rows-[1fr] opacity-100"
+                            : "mt-0 grid-rows-[0fr] opacity-0"
                         }`}
                       >
-                        <p className="max-w-[44ch] text-sm sm:text-[15px] text-slate-300 leading-relaxed">
-                          {item.description}
-                        </p>
-                        <div className="mt-4 flex flex-wrap gap-1.5">
-                          {getMissionTags(item.icon, idx).map((tag) => (
-                            <span
-                              key={tag}
-                              className="inline-flex items-center border border-white/15 bg-white/[0.04] px-2.5 py-1 font-display text-[11px] text-slate-200"
-                            >
-                              {tag}
-                            </span>
-                          ))}
+                        <div className="overflow-hidden">
+                          <p className="max-w-[44ch] text-sm sm:text-[15px] text-slate-300 leading-relaxed">
+                            {item.description}
+                          </p>
+                          <div className="mt-4 flex flex-wrap gap-1.5">
+                            {getMissionTags(item.icon, idx).map((tag) => (
+                              <span
+                                key={tag}
+                                className="inline-flex items-center border border-white/15 bg-white/[0.04] px-2.5 py-1 font-display text-[11px] text-slate-200"
+                              >
+                                {tag}
+                              </span>
+                            ))}
+                          </div>
                         </div>
                       </div>
                     </div>
-                  </button>
+                  </article>
                 );
               })}
             </div>

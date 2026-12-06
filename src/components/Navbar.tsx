@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useCallback, useEffect, useRef, useState } from "react";
-import { Menu, X } from "lucide-react";
+import { Menu, Search, X } from "lucide-react";
 import { RollUpText } from "@/components/MotionPrimitives";
 
 export interface EditorialNavItem {
@@ -36,12 +36,14 @@ interface NavbarProps {
   activeSectionId: string;
   scrollProgress: number;
   onNavigate: (href: string) => void;
+  onOpenCommand?: () => void;
 }
 
 export function Navbar({
   activeSectionId,
   scrollProgress,
   onNavigate,
+  onOpenCommand,
 }: NavbarProps) {
   const [mobileOpen, setMobileOpen] = useState(false);
   const railRef = useRef<HTMLDivElement | null>(null);
@@ -60,7 +62,9 @@ export function Navbar({
   }>({ left: 0, width: 0, visible: false });
 
   useEffect(() => {
+    let cancelled = false;
     const updateIndicator = () => {
+      if (cancelled) return;
       const targetId = hoveredNavId ?? activeSectionId;
       const targetEl = linkRefs.current[targetId];
       if (!targetEl || targetEl.offsetWidth === 0) {
@@ -77,7 +81,10 @@ export function Navbar({
     updateIndicator();
     window.addEventListener("resize", updateIndicator, { passive: true });
     document.fonts?.ready.then(updateIndicator).catch(() => {});
-    return () => window.removeEventListener("resize", updateIndicator);
+    return () => {
+      cancelled = true;
+      window.removeEventListener("resize", updateIndicator);
+    };
   }, [activeSectionId, hoveredNavId]);
 
   useEffect(() => {
@@ -187,7 +194,7 @@ export function Navbar({
   }, []);
 
   const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
-    if (e.button !== 0 && e.pointerType === "mouse") return;
+    if (e.pointerType !== "mouse" || e.button !== 0) return;
     setIsDragging(true);
     e.currentTarget.setPointerCapture(e.pointerId);
     const pct = getPctFromClientX(e.clientX);
@@ -196,6 +203,7 @@ export function Navbar({
   };
 
   const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (e.pointerType !== "mouse") return;
     const pct = getPctFromClientX(e.clientX);
     setHoverPct(pct);
     if (isDragging) {
@@ -259,7 +267,7 @@ export function Navbar({
 
   return (
     <header
-      className={`fixed top-0 inset-x-0 z-40 border-b border-[#080B11]/12 bg-[#F4F4F0]/[0.96] text-[var(--ink-primary)] backdrop-blur-md transition-shadow duration-200 ${
+      className={`fixed top-0 inset-x-0 z-40 border-b border-[var(--border-light)] bg-[#F4F4F0]/[0.96] text-[var(--ink-primary)] backdrop-blur-md transition-shadow duration-200 ${
         isScrolled ? "shadow-[0_6px_24px_rgba(8,11,17,0.08)]" : ""
       }`}
     >
@@ -278,8 +286,8 @@ export function Navbar({
             />
           </a>
 
-          {/* Zone 2: Right-Aligned 4-Chapter Editorial Links & Mobile Toggle */}
-          <div className="flex items-center justify-end">
+          {/* Zone 2: Right-Aligned 4-Chapter Editorial Links, Search Trigger & Mobile Toggle */}
+          <div className="flex items-center justify-end gap-3 lg:gap-5">
             <nav
               ref={navRef}
               aria-label="เมนูหลัก"
@@ -295,7 +303,7 @@ export function Navbar({
                       linkRefs.current[item.id] = el;
                     }}
                     href={item.href}
-                    aria-current={isActive ? "page" : undefined}
+                    aria-current={isActive ? "location" : undefined}
                     onMouseEnter={() => setHoveredNavId(item.id)}
                     onFocus={() => setHoveredNavId(item.id)}
                     onBlur={() => setHoveredNavId(null)}
@@ -317,11 +325,26 @@ export function Navbar({
                   transform: `translate3d(${indicator.left}px, 0, 0)`,
                   width: `${indicator.width}px`,
                 }}
-                className={`pointer-events-none absolute bottom-0 left-0 h-[2px] bg-[var(--ink-primary)] transition-[transform,width,opacity] duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] will-change-transform ${
+                className={`pointer-events-none absolute bottom-0 left-0 h-[2px] bg-[var(--ink-primary)] transition-[transform,width,opacity] duration-300 motion-reduce:transition-none ease-[cubic-bezier(0.16,1,0.3,1)] will-change-transform ${
                   indicator.visible ? "opacity-100" : "opacity-0"
                 }`}
               />
             </nav>
+
+            {onOpenCommand && (
+              <button
+                type="button"
+                onClick={onOpenCommand}
+                aria-label="เปิดหน้าต่างค้นหาด่วน (Ctrl+K)"
+                title="ค้นหาด่วน (Ctrl+K)"
+                className="inline-flex h-11 w-11 md:h-9 md:w-auto md:px-2.5 items-center justify-center gap-2 border border-[var(--border-light)] bg-white text-[var(--ink-secondary)] hover:border-[var(--ink-primary)] hover:text-[var(--ink-primary)] active:scale-95 transition-[transform,border-color,color] duration-150"
+              >
+                <Search className="h-4 w-4 shrink-0" />
+                <kbd className="hidden lg:inline-block font-mono text-[10px] font-semibold text-[var(--ink-secondary)]">
+                  Ctrl+K
+                </kbd>
+              </button>
+            )}
 
             <button
               type="button"
@@ -359,10 +382,10 @@ export function Navbar({
         onKeyDown={handleRailKeyDown}
         className="relative w-full h-[3px] select-none touch-none"
       >
-        {/* Expanded invisible hit-zone for effortless scrubbing */}
+        {/* Expanded invisible hit-zone for desktop pointer scrubbing */}
         <div
           aria-hidden="true"
-          className="absolute -top-2 -bottom-2.5 inset-x-0 cursor-ew-resize"
+          className="hidden md:block absolute -top-2 -bottom-2.5 inset-x-0 cursor-ew-resize"
         />
 
         {/* Visual Track */}
@@ -450,7 +473,7 @@ export function Navbar({
       {mobileOpen && (
         <div
           id="mobile-nav-drawer"
-          className="md:hidden border-t border-[#080B11]/12 bg-white"
+          className="md:hidden border-t border-[var(--border-light)] bg-white"
         >
           <div className="px-5 py-4 space-y-1.5">
             {navLinks.map((item) => {

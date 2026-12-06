@@ -31,12 +31,14 @@ function getMemberGroup(member: Member): MemberGroup {
 
 interface MembersSectionProps {
   members: Member[];
-  onModalOpenChange?: (isOpen: boolean) => void;
+  requestedMemberId?: string | null;
+  onRequestedMemberHandled?: () => void;
 }
 
 export function MembersSection({
   members,
-  onModalOpenChange,
+  requestedMemberId,
+  onRequestedMemberHandled,
 }: MembersSectionProps) {
   const [activeGroup, setActiveGroup] = useState<"all" | MemberGroup>("all");
   const [activeDept, setActiveDept] = useState<string>("ทั้งหมด");
@@ -56,29 +58,39 @@ export function MembersSection({
   const closeBtnRef = useRef<HTMLButtonElement | null>(null);
   const triggerRef = useRef<HTMLElement | null>(null);
   const wasModalOpenRef = useRef(false);
+  const canTiltRef = useRef(false);
+
+  useEffect(() => {
+    const fineMq = window.matchMedia("(pointer: fine)");
+    const reducedMq = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const updateTiltCapability = () => {
+      canTiltRef.current = fineMq.matches && !reducedMq.matches;
+    };
+    updateTiltCapability();
+    fineMq.addEventListener("change", updateTiltCapability);
+    reducedMq.addEventListener("change", updateTiltCapability);
+    return () => {
+      fineMq.removeEventListener("change", updateTiltCapability);
+      reducedMq.removeEventListener("change", updateTiltCapability);
+    };
+  }, []);
 
   const handlePortraitMove = useCallback(
     (e: React.PointerEvent<HTMLButtonElement>) => {
-      if (
-        e.pointerType !== "mouse" ||
-        !window.matchMedia("(pointer: fine)").matches ||
-        window.matchMedia("(prefers-reduced-motion: reduce)").matches
-      ) {
+      if (e.pointerType !== "mouse" || !canTiltRef.current) {
         return;
       }
       const btn = e.currentTarget;
       const rect = btn.getBoundingClientRect();
+      if (rect.width <= 0 || rect.height <= 0) return;
       const x = e.clientX - rect.left;
       const y = e.clientY - rect.top;
       const nx = x / rect.width - 0.5;
       const ny = y / rect.height - 0.5;
 
-      btn.style.setProperty("--gx", `${x.toFixed(1)}px`);
-      btn.style.setProperty("--gy", `${y.toFixed(1)}px`);
-
       const stage = btn.querySelector<HTMLElement>("[data-tilt-stage]");
       if (stage) {
-        stage.style.transform = `perspective(800px) rotateX(${(-ny * 10).toFixed(2)}deg) rotateY(${(nx * 10).toFixed(2)}deg)`;
+        stage.style.transform = `perspective(800px) rotateX(${(-ny * 8).toFixed(2)}deg) rotateY(${(nx * 8).toFixed(2)}deg)`;
       }
     },
     []
@@ -250,8 +262,16 @@ export function MembersSection({
   }, []);
 
   useEffect(() => {
-    onModalOpenChange?.(Boolean(selectedMember));
-  }, [selectedMember, onModalOpenChange]);
+    if (!requestedMemberId) return;
+    const match = members.find((m) => m.id === requestedMemberId);
+    if (match) {
+      setActiveGroup("all");
+      setActiveDept("ทั้งหมด");
+      setSearchQuery("");
+      openModal(match);
+    }
+    onRequestedMemberHandled?.();
+  }, [requestedMemberId, members, openModal, onRequestedMemberHandled]);
 
   // Body scroll lock & initial focus when modal opens
   useEffect(() => {
@@ -295,8 +315,14 @@ export function MembersSection({
         if (focusable.length === 0) return;
         const first = focusable[0];
         const last = focusable[focusable.length - 1];
+        const insideModal =
+          document.activeElement instanceof Node &&
+          modalPanelRef.current.contains(document.activeElement);
 
-        if (e.shiftKey && document.activeElement === first) {
+        if (!insideModal) {
+          e.preventDefault();
+          (e.shiftKey ? last : first).focus();
+        } else if (e.shiftKey && document.activeElement === first) {
           e.preventDefault();
           last.focus();
         } else if (!e.shiftKey && document.activeElement === last) {
@@ -381,7 +407,7 @@ export function MembersSection({
                     type="button"
                     aria-pressed={active}
                     onClick={() => handleSelectGroup(tab.id)}
-                    className={`relative shrink-0 inline-flex items-baseline gap-1.5 pb-3 pt-1.5 font-display text-xs sm:text-sm transition-colors duration-150 ${
+                    className={`relative shrink-0 min-h-[44px] inline-flex items-center gap-1.5 pb-2 pt-2 font-display text-xs sm:text-sm transition-colors duration-150 ${
                       active
                         ? "font-semibold text-[var(--ink-primary)]"
                         : "font-medium text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]"
@@ -389,10 +415,10 @@ export function MembersSection({
                   >
                     <span>{tab.label}</span>
                     <span
-                      className={`font-mono text-[11px] ${
+                      className={`font-mono text-[11px] tabular-nums ${
                         active
                           ? "text-[var(--ink-primary)]"
-                          : "text-[#475569]/70"
+                          : "text-[var(--ink-secondary)]"
                       }`}
                     >
                       {tab.count}
@@ -417,7 +443,7 @@ export function MembersSection({
                     setActiveDept(e.target.value);
                     resetGroupExpansion();
                   }}
-                  className="w-full sm:w-auto appearance-none border border-[var(--border-light)] bg-[var(--bg-card)] pl-3 pr-8 py-2 font-display text-xs sm:text-sm text-[var(--ink-primary)] focus:border-[var(--ink-primary)] focus:outline-none transition-colors duration-150 cursor-pointer"
+                  className="w-full sm:w-auto min-h-[42px] appearance-none border border-[var(--border-light)] bg-[var(--bg-card)] pl-3 pr-8 py-2 font-display text-xs sm:text-sm text-[var(--ink-primary)] focus:border-[var(--ink-primary)] transition-colors duration-150 cursor-pointer"
                 >
                   {departmentOptions.map((dept) => (
                     <option key={dept.name} value={dept.name}>
@@ -444,7 +470,7 @@ export function MembersSection({
                     resetGroupExpansion();
                   }}
                   placeholder="ค้นหาชื่อ ชื่อเล่น หรือตำแหน่ง..."
-                  className="w-full border border-[var(--border-light)] bg-[var(--bg-card)] pl-9 pr-3 py-2 text-xs sm:text-sm text-[var(--ink-primary)] placeholder:text-slate-500 focus:border-[var(--ink-primary)] focus:outline-none transition-colors duration-150"
+                  className="w-full min-h-[42px] border border-[var(--border-light)] bg-[var(--bg-card)] pl-9 pr-3 py-2 text-xs sm:text-sm text-[var(--ink-primary)] placeholder:text-slate-500 focus:border-[var(--ink-primary)] transition-colors duration-150"
                 />
               </div>
             </div>
@@ -512,7 +538,7 @@ export function MembersSection({
                       variant="line-x"
                       className="h-[1px] flex-1 bg-[var(--border-light)]"
                     />
-                    <span className="font-mono text-xs text-[var(--ink-secondary)] shrink-0">
+                    <span className="font-display text-xs font-medium text-[var(--ink-secondary)] shrink-0 tabular-nums">
                       {group.total} คน
                     </span>
                   </div>
@@ -535,25 +561,16 @@ export function MembersSection({
                             onPointerMove={handlePortraitMove}
                             onPointerLeave={handlePortraitLeave}
                             aria-label={`ดูรายละเอียดและช่องทางติดต่อของ ${member.name}`}
-                            className="cad-lock-card relative aspect-[4/5] w-full overflow-hidden bg-[var(--bg-ink)] border border-[var(--border-light)] text-left cursor-pointer"
+                            className="relative aspect-[4/5] w-full text-left cursor-pointer"
                           >
                             <span
                               data-tilt-stage="true"
-                              className="relative block h-full w-full transition-transform duration-200 ease-out will-change-transform"
+                              className="relative block h-full w-full overflow-hidden bg-[var(--bg-ink)] border border-[var(--border-light)] transition-transform duration-200 ease-out will-change-transform group-hover:border-[var(--ink-primary)]"
                             >
-                              <span
-                                aria-hidden="true"
-                                className="pointer-events-none absolute inset-0 z-10 opacity-0 group-hover:opacity-100 portrait-glare"
-                              />
                               <span
                                 aria-hidden="true"
                                 className="pointer-events-none absolute top-0 inset-x-0 z-10 h-[2px] bg-[var(--accent)] origin-left scale-x-0 group-hover:scale-x-100 transition-transform duration-300 ease-out"
                               />
-                              <span aria-hidden="true" className="cad-scan-bar" />
-                              <span aria-hidden="true" className="cad-corner cad-corner-tl" />
-                              <span aria-hidden="true" className="cad-corner cad-corner-tr" />
-                              <span aria-hidden="true" className="cad-corner cad-corner-bl" />
-                              <span aria-hidden="true" className="cad-corner cad-corner-br" />
                               <img
                                 src={member.imageUrl || FALLBACK_MEMBER_IMG}
                                 alt={`${member.name} (${member.nickname}) - ${member.role}`}
@@ -582,7 +599,7 @@ export function MembersSection({
 
                               <span
                                 aria-hidden="true"
-                                className="pointer-events-none absolute bottom-2.5 left-3 z-10 font-mono text-[11px] font-semibold tracking-wide text-white opacity-0 translate-y-1.5 group-hover:opacity-100 group-hover:translate-y-0 transition-[transform,opacity] duration-250 ease-out"
+                                className="pointer-events-none absolute bottom-2.5 left-3 z-10 font-display text-xs font-semibold text-white opacity-0 translate-y-1.5 group-hover:opacity-100 group-hover:translate-y-0 transition-[transform,opacity] duration-200 ease-out"
                               >
                                 ดูโปรไฟล์
                               </span>
@@ -621,7 +638,7 @@ export function MembersSection({
                             <p className="text-xs text-[var(--ink-secondary)] truncate">
                               {member.department}
                             </p>
-                            <p className="text-xs text-[#475569]/80 truncate">
+                            <p className="text-xs text-[var(--ink-secondary)] truncate">
                               {member.yearAndMajor}
                             </p>
                           </div>
@@ -679,7 +696,7 @@ export function MembersSection({
               type="button"
               onClick={closeModal}
               aria-label="ปิดหน้าต่าง"
-              className="group absolute top-3 right-3 z-20 flex h-10 w-10 items-center justify-center border border-[var(--border-light)] bg-[var(--bg-paper)] text-[var(--ink-primary)] hover:bg-[var(--bg-ink)] hover:text-[var(--accent)] hover:border-[var(--bg-ink)] active:scale-95 transition-[transform,background-color,color,border-color] duration-150"
+              className="group absolute top-3 right-3 z-20 flex h-11 w-11 items-center justify-center border border-[var(--border-light)] bg-[var(--bg-paper)] text-[var(--ink-primary)] hover:bg-[var(--bg-ink)] hover:text-[var(--accent)] hover:border-[var(--bg-ink)] active:scale-95 transition-[transform,background-color,color,border-color] duration-150"
             >
               <X className="h-4 w-4 transition-transform duration-200 group-hover:rotate-90" />
             </button>
@@ -687,7 +704,7 @@ export function MembersSection({
             <div data-modal-scroll="true" className="overflow-y-auto flex-1">
               <div className="grid grid-cols-1 md:grid-cols-12">
                 {/* Full-Bleed Left Portrait Column */}
-                <div className="md:col-span-5 bg-[var(--bg-ink)] border-b md:border-b-0 md:border-r border-[var(--border-light)] flex items-center justify-center overflow-hidden min-h-[260px] sm:min-h-[320px] md:min-h-full">
+                <div className="md:col-span-5 bg-[var(--bg-ink)] border-b md:border-b-0 md:border-r border-[var(--border-light)] flex items-center justify-center overflow-hidden min-h-[240px] max-h-[340px] sm:min-h-[300px] md:min-h-full md:max-h-none">
                   <img
                     src={selectedMember.imageUrl || FALLBACK_MEMBER_IMG}
                     alt={selectedMember.name}
@@ -899,7 +916,7 @@ export function MembersSection({
                         </button>
                       </div>
 
-                      <p className="hidden sm:block text-center font-mono text-[11px] text-[#475569]/75">
+                      <p className="hidden sm:block text-center font-sans text-[11px] text-[var(--ink-secondary)]">
                         ใช้ปุ่ม ← / → เพื่อเปลี่ยนคน · กด ESC เพื่อปิด
                       </p>
                     </div>

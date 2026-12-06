@@ -53,7 +53,7 @@ export function SecurityTab({ onNotify }: SecurityTabProps) {
   };
 
   return (
-    <div className="max-w-xl border border-[#080B11]/12 border-t-4 border-t-[#FFE600] bg-white p-6 sm:p-8 space-y-6">
+    <div className="max-w-xl border border-[#080B11]/[0.12] border-t-4 border-t-[#FFE600] bg-white p-6 sm:p-8 space-y-6">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="flex items-start gap-3">
           <div className="flex h-10 w-10 shrink-0 items-center justify-center bg-[#FFE600] text-[#080B11]">

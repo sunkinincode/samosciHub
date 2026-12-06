@@ -231,9 +231,9 @@ export function MembersTab({
   return (
     <>
       {/* Full-Width Proportional List Card */}
-      <div className="border border-[#080B11]/12 bg-white">
+      <div className="border border-[#080B11]/[0.12] bg-white">
         {/* Toolbar Header + Filter Strip */}
-        <div className="p-5 sm:p-6 pb-0 border-b border-[#080B11]/12 space-y-4">
+        <div className="p-5 sm:p-6 pb-0 border-b border-[#080B11]/[0.12] space-y-4">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div>
               <h2 className="font-display text-lg font-bold text-[#080B11]">
@@ -339,7 +339,7 @@ export function MembersTab({
                   }`}
                 >
                   <div className="flex items-center gap-4 min-w-0">
-                    <div className="h-16 w-14 shrink-0 border border-[#080B11]/12 bg-[#080B11] overflow-hidden flex items-center justify-center">
+                    <div className="h-16 w-14 shrink-0 border border-[#080B11]/[0.12] bg-[#080B11] overflow-hidden flex items-center justify-center">
                       <img
                         src={mem.imageUrl}
                         alt={mem.name}
@@ -439,7 +439,7 @@ export function MembersTab({
           <div className="w-full max-w-xl bg-white border-l border-[#080B11]/15 h-full flex flex-col shadow-2xl">
             <form onSubmit={handleSubmit} className="flex flex-col h-full">
               {/* Drawer Header */}
-              <div className="px-6 py-4 border-b border-[#080B11]/12 flex items-center justify-between gap-3 shrink-0">
+              <div className="px-6 py-4 border-b border-[#080B11]/[0.12] flex items-center justify-between gap-3 shrink-0">
                 <div>
                   <h3 className="font-display text-lg font-bold text-[#080B11]">
                     {editingId
@@ -616,7 +616,7 @@ export function MembersTab({
                   aspectClass="aspect-[4/5]"
                 />
 
-                <div className="pt-3 border-t border-[#080B11]/12 space-y-3">
+                <div className="pt-3 border-t border-[#080B11]/[0.12] space-y-3">
                   <p className="font-mono text-xs font-bold text-[#080B11]">
                     ช่องทางติดต่อส่วนตัว (แสดงเมื่อกดที่รูปภาพ)
                   </p>
@@ -680,7 +680,7 @@ export function MembersTab({
               </div>
 
               {/* Drawer Sticky Footer */}
-              <div className="px-6 py-4 border-t border-[#080B11]/12 bg-[#F4F4F0]/70 flex items-center justify-end gap-2.5 shrink-0">
+              <div className="px-6 py-4 border-t border-[#080B11]/[0.12] bg-[#F4F4F0]/70 flex items-center justify-end gap-2.5 shrink-0">
                 <button
                   type="button"
                   onClick={closeDrawer}

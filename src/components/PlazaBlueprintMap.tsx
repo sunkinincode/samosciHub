@@ -69,6 +69,7 @@ export function PlazaBlueprintMap({
   const [autoTour, setAutoTour] = useState(true);
   const [isPaused, setIsPaused] = useState(false);
   const [reducedMotion, setReducedMotion] = useState(false);
+  const canTiltRef = useRef(false);
 
   const activeIndex = Math.max(
     0,
@@ -86,10 +87,21 @@ export function PlazaBlueprintMap({
   const cameraScale = reducedMotion ? 1 : 1.16;
 
   useEffect(() => {
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      setAutoTour(false);
-      setReducedMotion(true);
-    }
+    const fineMq = window.matchMedia("(pointer: fine)");
+    const reducedMq = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const syncMotionPrefs = () => {
+      const reduced = reducedMq.matches;
+      setReducedMotion(reduced);
+      if (reduced) setAutoTour(false);
+      canTiltRef.current = fineMq.matches && !reduced;
+    };
+    syncMotionPrefs();
+    fineMq.addEventListener("change", syncMotionPrefs);
+    reducedMq.addEventListener("change", syncMotionPrefs);
+    return () => {
+      fineMq.removeEventListener("change", syncMotionPrefs);
+      reducedMq.removeEventListener("change", syncMotionPrefs);
+    };
   }, []);
 
   useEffect(() => {
@@ -117,13 +129,7 @@ export function PlazaBlueprintMap({
 
   const handleMouseMove = useCallback((e: React.MouseEvent<HTMLDivElement>) => {
     const el = frameRef.current;
-    if (!el) return;
-    if (
-      !window.matchMedia("(pointer: fine)").matches ||
-      window.matchMedia("(prefers-reduced-motion: reduce)").matches
-    ) {
-      return;
-    }
+    if (!el || !canTiltRef.current) return;
     const rect = el.getBoundingClientRect();
     const nx = (e.clientX - rect.left) / rect.width - 0.5;
     const ny = (e.clientY - rect.top) / rect.height - 0.5;
@@ -166,7 +172,7 @@ export function PlazaBlueprintMap({
           style={{
             transform: `translate3d(${panX.toFixed(2)}%, ${panY.toFixed(2)}%, 0) scale(${cameraScale})`,
           }}
-          className="relative h-full w-full transition-transform duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] will-change-transform"
+          className="relative h-full w-full transition-transform duration-700 motion-reduce:transition-none ease-[cubic-bezier(0.16,1,0.3,1)] will-change-transform"
         >
           {/* Crisp White-on-Black Line Art Blended Cleanly into Dark Surface */}
           <img
@@ -289,17 +295,17 @@ export function PlazaBlueprintMap({
                 type="button"
                 onClick={() => handleStep(-1)}
                 aria-label="โซนก่อนหน้า"
-                className="flex h-7 w-7 items-center justify-center text-slate-300 hover:bg-[var(--accent)] hover:text-[var(--ink-primary)] transition-colors duration-150"
+                className="flex h-11 w-11 sm:h-10 sm:w-10 items-center justify-center text-slate-300 hover:bg-[var(--accent)] hover:text-[var(--ink-primary)] transition-colors duration-150"
               >
-                <ChevronLeft className="h-3.5 w-3.5" />
+                <ChevronLeft className="h-4 w-4" />
               </button>
               <button
                 type="button"
                 onClick={() => handleStep(1)}
                 aria-label="โซนถัดไป"
-                className="flex h-7 w-7 items-center justify-center text-slate-300 hover:bg-[var(--accent)] hover:text-[var(--ink-primary)] transition-colors duration-150"
+                className="flex h-11 w-11 sm:h-10 sm:w-10 items-center justify-center text-slate-300 hover:bg-[var(--accent)] hover:text-[var(--ink-primary)] transition-colors duration-150"
               >
-                <ChevronRight className="h-3.5 w-3.5" />
+                <ChevronRight className="h-4 w-4" />
               </button>
             </div>
           </div>

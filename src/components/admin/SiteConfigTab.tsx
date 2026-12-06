@@ -88,8 +88,8 @@ export function SiteConfigTab({
   return (
     <form onSubmit={handleSave} className="space-y-6">
       {/* Hero & Who We Are */}
-      <div className="border border-[#080B11]/12 bg-white p-6 space-y-5">
-        <h2 className="font-display text-lg font-bold text-[#080B11] border-b border-[#080B11]/12 pb-3">
+      <div className="border border-[#080B11]/[0.12] bg-white p-6 space-y-5">
+        <h2 className="font-display text-lg font-bold text-[#080B11] border-b border-[#080B11]/[0.12] pb-3">
           ส่วนเปิดตัวหน้าแรก &amp; แนะนำ &ldquo;เราคือใคร&rdquo;
         </h2>
 
@@ -178,8 +178,8 @@ export function SiteConfigTab({
       </div>
 
       {/* What We Do */}
-      <div className="border border-[#080B11]/12 bg-white p-6 space-y-5">
-        <h2 className="font-display text-lg font-bold text-[#080B11] border-b border-[#080B11]/12 pb-3">
+      <div className="border border-[#080B11]/[0.12] bg-white p-6 space-y-5">
+        <h2 className="font-display text-lg font-bold text-[#080B11] border-b border-[#080B11]/[0.12] pb-3">
           ส่วน &ldquo;สโมสรนักศึกษาทำอะไร&rdquo;
         </h2>
 
@@ -216,7 +216,7 @@ export function SiteConfigTab({
           {form.whatWeDoItems.map((item, idx) => (
             <div
               key={item.id}
-              className="border border-[#080B11]/12 bg-[#F4F4F0]/60 p-4 space-y-2.5"
+              className="border border-[#080B11]/[0.12] bg-[#F4F4F0]/60 p-4 space-y-2.5"
             >
               <div className="flex items-center justify-between gap-2">
                 <span className="font-mono text-xs font-bold text-[#080B11]">
@@ -251,8 +251,8 @@ export function SiteConfigTab({
       </div>
 
       {/* Contact Channels & LINE SCI PSU XX Batches */}
-      <div className="border border-[#080B11]/12 bg-white p-6 space-y-6">
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#080B11]/12 pb-3">
+      <div className="border border-[#080B11]/[0.12] bg-white p-6 space-y-6">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#080B11]/[0.12] pb-3">
           <div>
             <h2 className="font-display text-lg font-bold text-[#080B11]">
               ช่องทางติดต่อหลัก &amp; รุ่น LINE (SCI PSU XX)
@@ -305,7 +305,7 @@ export function SiteConfigTab({
             />
           </div>
 
-          <div className="border border-[#080B11]/12 bg-[#F4F4F0]/60 p-4 space-y-2.5">
+          <div className="border border-[#080B11]/[0.12] bg-[#F4F4F0]/60 p-4 space-y-2.5">
             <p className="font-mono text-xs font-bold text-[#475569]">
               PRIORITY 02 · INSTAGRAM
             </p>
@@ -334,7 +334,7 @@ export function SiteConfigTab({
             />
           </div>
 
-          <div className="border border-[#080B11]/12 bg-[#F4F4F0]/60 p-4 space-y-2.5">
+          <div className="border border-[#080B11]/[0.12] bg-[#F4F4F0]/60 p-4 space-y-2.5">
             <p className="font-mono text-xs font-bold text-[#475569]">
               PRIORITY 03 · FACEBOOK
             </p>
@@ -372,7 +372,7 @@ export function SiteConfigTab({
           {form.lineBatches.map((batch, idx) => (
             <div
               key={batch.id}
-              className="grid grid-cols-1 md:grid-cols-12 gap-3 border border-[#080B11]/12 bg-[#F4F4F0]/60 p-3.5 items-center"
+              className="grid grid-cols-1 md:grid-cols-12 gap-3 border border-[#080B11]/[0.12] bg-[#F4F4F0]/60 p-3.5 items-center"
             >
               <input
                 type="text"

@@ -233,9 +233,9 @@ export function ServicesTab({
   return (
     <>
       {/* Full-Width Proportional List Card */}
-      <div className="border border-[#080B11]/12 bg-white">
+      <div className="border border-[#080B11]/[0.12] bg-white">
         {/* Toolbar Header */}
-        <div className="p-5 sm:p-6 border-b border-[#080B11]/12 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div className="p-5 sm:p-6 border-b border-[#080B11]/[0.12] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
             <h2 className="font-display text-lg font-bold text-[#080B11]">
               เว็บไซต์บริการทั้งหมด ({visibleServices.length} / {services.length})
@@ -294,7 +294,7 @@ export function ServicesTab({
                   }`}
                 >
                   <div className="flex items-start sm:items-center gap-4 min-w-0">
-                    <div className="h-14 w-20 sm:h-16 sm:w-24 shrink-0 border border-[#080B11]/12 bg-[#F4F4F0] overflow-hidden flex items-center justify-center">
+                    <div className="h-14 w-20 sm:h-16 sm:w-24 shrink-0 border border-[#080B11]/[0.12] bg-[#F4F4F0] overflow-hidden flex items-center justify-center">
                       <img
                         src={srv.imageUrl}
                         alt={srv.title}
@@ -402,7 +402,7 @@ export function ServicesTab({
           <div className="w-full max-w-lg bg-white border-l border-[#080B11]/15 h-full flex flex-col shadow-2xl">
             <form onSubmit={handleSubmit} className="flex flex-col h-full">
               {/* Drawer Header */}
-              <div className="px-6 py-4 border-b border-[#080B11]/12 flex items-center justify-between gap-3 shrink-0">
+              <div className="px-6 py-4 border-b border-[#080B11]/[0.12] flex items-center justify-between gap-3 shrink-0">
                 <div>
                   <h3 className="font-display text-lg font-bold text-[#080B11]">
                     {editingId
@@ -533,7 +533,7 @@ export function ServicesTab({
               </div>
 
               {/* Drawer Sticky Footer */}
-              <div className="px-6 py-4 border-t border-[#080B11]/12 bg-[#F4F4F0]/70 flex items-center justify-end gap-2.5 shrink-0">
+              <div className="px-6 py-4 border-t border-[#080B11]/[0.12] bg-[#F4F4F0]/70 flex items-center justify-end gap-2.5 shrink-0">
                 <button
                   type="button"
                   onClick={closeDrawer}

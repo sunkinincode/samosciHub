@@ -109,6 +109,7 @@ export function BscBuilding3D({ introDone }: BscBuilding3DProps) {
     null
   );
   const replayAssemblyRef = useRef(false);
+  const requestRenderRef = useRef<(() => void) | null>(null);
 
   const solidMeshesRef = useRef<THREE.Mesh[]>([]);
   const edgeLinesRef = useRef<THREE.LineSegments[]>([]);
@@ -129,14 +130,17 @@ export function BscBuilding3D({ introDone }: BscBuilding3DProps) {
 
   useEffect(() => {
     explodedRef.current = exploded;
+    requestRenderRef.current?.();
   }, [exploded]);
 
   useEffect(() => {
     introDoneRef.current = introDone;
+    requestRenderRef.current?.();
   }, [introDone]);
 
   useEffect(() => {
     targetZoomRef.current = zoom;
+    requestRenderRef.current?.();
   }, [zoom]);
 
   useEffect(() => {
@@ -152,6 +156,7 @@ export function BscBuilding3D({ introDone }: BscBuilding3DProps) {
         line.material = targetMat;
       }
     }
+    requestRenderRef.current?.();
   }, [wireframeMode]);
 
   const handleSelectPreset = useCallback((presetId: CameraPresetId) => {
@@ -162,6 +167,7 @@ export function BscBuilding3D({ introDone }: BscBuilding3DProps) {
     rotStateRef.current.velY = 0;
     rotStateRef.current.velX = 0;
     rotStateRef.current.lastInteractAt = performance.now();
+    requestRenderRef.current?.();
   }, []);
 
   const handleZoomStep = useCallback((delta: number) => {
@@ -170,6 +176,7 @@ export function BscBuilding3D({ introDone }: BscBuilding3DProps) {
       const next = Math.round((prev + delta) * 100) / 100;
       return Math.max(MIN_ZOOM, Math.min(MAX_ZOOM, next));
     });
+    requestRenderRef.current?.();
   }, []);
 
   const handleResetView = useCallback(() => {
@@ -184,6 +191,7 @@ export function BscBuilding3D({ introDone }: BscBuilding3DProps) {
     rotStateRef.current.velY = 0;
     rotStateRef.current.velX = 0;
     rotStateRef.current.lastInteractAt = performance.now();
+    requestRenderRef.current?.();
   }, []);
 
   useEffect(() => {
@@ -1058,19 +1066,13 @@ export function BscBuilding3D({ introDone }: BscBuilding3DProps) {
     window.addEventListener("scroll", onScroll, { passive: true });
 
     // ------------------------------------------------------------------
-    // Animation Loop
+    // Animation Loop (On-demand under prefers-reduced-motion)
     // ------------------------------------------------------------------
     let rafId = 0;
     let assemblyStartMs: number | null = prefersReducedMotion ? 0 : null;
     let prevTimeMs = performance.now();
 
-    const animate = (nowMs: number) => {
-      rafId = window.requestAnimationFrame(animate);
-      if (!isVisibleInViewport || !isTabVisible) {
-        prevTimeMs = nowMs;
-        return;
-      }
-
+    const stepAndRender = (nowMs: number) => {
       const dt = Math.min(0.05, (nowMs - prevTimeMs) / 1000);
       prevTimeMs = nowMs;
 
@@ -1153,8 +1155,8 @@ export function BscBuilding3D({ introDone }: BscBuilding3DProps) {
       } else if (!rot.dragging) {
         rot.rotY += rot.velY;
         rot.rotX += rot.velX;
-        rot.velY *= 0.92;
-        rot.velX *= 0.92;
+        rot.velY *= prefersReducedMotion ? 0 : 0.92;
+        rot.velX *= prefersReducedMotion ? 0 : 0.92;
         rot.rotX = Math.max(MIN_PITCH, Math.min(MAX_PITCH, rot.rotX));
 
         if (
@@ -1182,11 +1184,43 @@ export function BscBuilding3D({ introDone }: BscBuilding3DProps) {
       renderer.render(scene, camera);
     };
 
-    rafId = window.requestAnimationFrame(animate);
+    const scheduleSingleRender = () => {
+      if (!prefersReducedMotion || rafId) return;
+      rafId = window.requestAnimationFrame((nowMs) => {
+        rafId = 0;
+        stepAndRender(nowMs);
+      });
+    };
+
+    const animate = (nowMs: number) => {
+      rafId = window.requestAnimationFrame(animate);
+      if (!isVisibleInViewport || !isTabVisible) {
+        prevTimeMs = nowMs;
+        return;
+      }
+      stepAndRender(nowMs);
+    };
+
+    const onViewportResize = () => {
+      handleResize();
+      scheduleSingleRender();
+    };
+    resizeObserver.disconnect();
+    const reducedAwareResizeObserver = new ResizeObserver(onViewportResize);
+    reducedAwareResizeObserver.observe(container);
+
+    if (prefersReducedMotion) {
+      requestRenderRef.current = scheduleSingleRender;
+      stepAndRender(performance.now());
+    } else {
+      requestRenderRef.current = null;
+      rafId = window.requestAnimationFrame(animate);
+    }
 
     return () => {
-      window.cancelAnimationFrame(rafId);
-      resizeObserver.disconnect();
+      requestRenderRef.current = null;
+      if (rafId) window.cancelAnimationFrame(rafId);
+      reducedAwareResizeObserver.disconnect();
       io.disconnect();
       window.removeEventListener("scroll", onScroll);
       document.removeEventListener("visibilitychange", onVisibilityChange);
@@ -1231,6 +1265,7 @@ export function BscBuilding3D({ introDone }: BscBuilding3DProps) {
       rot.velX = pitchDelta * 0.5;
     }
     rot.lastInteractAt = performance.now();
+    requestRenderRef.current?.();
   };
 
   const handlePointerUp = (e: React.PointerEvent<HTMLDivElement>) => {
@@ -1267,9 +1302,9 @@ export function BscBuilding3D({ introDone }: BscBuilding3DProps) {
           disabled={zoom >= MAX_ZOOM}
           aria-label="ซูมเข้า"
           title="ซูมเข้า"
-          className="flex h-8 w-8 items-center justify-center text-[var(--ink-primary)] hover:bg-[var(--accent)] disabled:opacity-35 transition-colors duration-150"
+          className="flex h-11 w-11 sm:h-10 sm:w-10 items-center justify-center text-[var(--ink-primary)] hover:bg-[var(--accent)] disabled:opacity-35 transition-colors duration-150"
         >
-          <Plus className="h-3.5 w-3.5" />
+          <Plus className="h-4 w-4" />
         </button>
         <button
           type="button"
@@ -1277,9 +1312,9 @@ export function BscBuilding3D({ introDone }: BscBuilding3DProps) {
           disabled={zoom <= MIN_ZOOM}
           aria-label="ซูมออก"
           title="ซูมออก"
-          className="flex h-8 w-8 items-center justify-center text-[var(--ink-primary)] hover:bg-[var(--accent)] disabled:opacity-35 transition-colors duration-150"
+          className="flex h-11 w-11 sm:h-10 sm:w-10 items-center justify-center text-[var(--ink-primary)] hover:bg-[var(--accent)] disabled:opacity-35 transition-colors duration-150"
         >
-          <Minus className="h-3.5 w-3.5" />
+          <Minus className="h-4 w-4" />
         </button>
       </div>
 
@@ -1312,7 +1347,7 @@ export function BscBuilding3D({ introDone }: BscBuilding3DProps) {
                 type="button"
                 aria-pressed={active}
                 onClick={() => handleSelectPreset(presetId)}
-                className={`min-h-[38px] px-2.5 py-1.5 font-display text-xs transition-colors duration-150 ${
+                className={`min-h-[40px] sm:min-h-[38px] px-2.5 py-1.5 font-display text-xs transition-colors duration-150 ${
                   active
                     ? "bg-[var(--bg-ink)] text-[var(--accent)] font-semibold"
                     : "text-[var(--ink-primary)] hover:bg-[var(--bg-paper)]"
@@ -1328,7 +1363,7 @@ export function BscBuilding3D({ introDone }: BscBuilding3DProps) {
           type="button"
           aria-pressed={exploded}
           onClick={() => setExploded((prev) => !prev)}
-          className={`inline-flex min-h-[38px] items-center gap-1.5 border px-3 py-1.5 font-display text-xs font-medium active:scale-[0.97] transition-[transform,background-color,color,border-color] duration-150 ${
+          className={`inline-flex min-h-[40px] sm:min-h-[38px] items-center gap-1.5 border px-3 py-1.5 font-display text-xs font-medium active:scale-[0.97] transition-[transform,background-color,color,border-color] duration-150 ${
             exploded
               ? "border-[var(--ink-primary)] bg-[var(--accent)] text-[var(--ink-primary)] font-semibold"
               : "border-[var(--border-light)] bg-[var(--bg-card)] text-[var(--ink-primary)] hover:border-[var(--ink-primary)]"
@@ -1342,7 +1377,7 @@ export function BscBuilding3D({ introDone }: BscBuilding3DProps) {
           type="button"
           aria-pressed={wireframeMode}
           onClick={() => setWireframeMode((prev) => !prev)}
-          className={`inline-flex min-h-[38px] items-center gap-1.5 border px-3 py-1.5 font-display text-xs font-medium active:scale-[0.97] transition-[transform,background-color,color,border-color] duration-150 ${
+          className={`inline-flex min-h-[40px] sm:min-h-[38px] items-center gap-1.5 border px-3 py-1.5 font-display text-xs font-medium active:scale-[0.97] transition-[transform,background-color,color,border-color] duration-150 ${
             wireframeMode
               ? "border-[var(--ink-primary)] bg-[var(--bg-ink)] text-[var(--accent)] font-semibold"
               : "border-[var(--border-light)] bg-[var(--bg-card)] text-[var(--ink-primary)] hover:border-[var(--ink-primary)]"
@@ -1357,7 +1392,7 @@ export function BscBuilding3D({ introDone }: BscBuilding3DProps) {
           onClick={handleResetView}
           aria-label="รีเซ็ตมุมมอง"
           title="รีเซ็ตมุมมอง"
-          className="inline-flex min-h-[38px] items-center gap-1.5 border border-[var(--border-light)] bg-[var(--bg-card)] px-2.5 py-1.5 font-display text-xs font-medium text-[var(--ink-secondary)] hover:border-[var(--ink-primary)] hover:text-[var(--ink-primary)] active:scale-[0.97] transition-[transform,border-color,color] duration-150"
+          className="inline-flex min-h-[40px] sm:min-h-[38px] items-center gap-1.5 border border-[var(--border-light)] bg-[var(--bg-card)] px-2.5 py-1.5 font-display text-xs font-medium text-[var(--ink-secondary)] hover:border-[var(--ink-primary)] hover:text-[var(--ink-primary)] active:scale-[0.97] transition-[transform,border-color,color] duration-150"
         >
           <RotateCcw className="h-3.5 w-3.5" />
           <span className="hidden sm:inline">รีเซ็ต</span>

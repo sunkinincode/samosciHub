@@ -188,7 +188,11 @@ export function ContactSection({ config }: ContactSectionProps) {
               </div>
 
               {/* Row 2: Single-Row Batch Picker */}
-              <div className="flex flex-wrap items-center gap-2">
+              <div
+                role="group"
+                aria-label="เลือกรุ่นวิทยาศาสตร์ที่เข้าเรียน"
+                className="flex flex-wrap items-center gap-2"
+              >
                 {config.lineBatches.map((batch) => {
                   const active = matchedCustomBatch
                     ? matchedCustomBatch.id === batch.id
@@ -203,7 +207,7 @@ export function ContactSection({ config }: ContactSectionProps) {
                         setCustomBatchXX("");
                         setSelectedBatchId(batch.id);
                       }}
-                      className={`px-3.5 py-2 font-mono text-xs font-semibold border active:scale-[0.98] transition-[transform,background-color,color,border-color] duration-150 ${
+                      className={`min-h-[42px] px-3.5 py-2 font-display text-xs font-semibold border active:scale-[0.98] transition-[transform,background-color,color,border-color] duration-150 ${
                         active
                           ? "border-[var(--bg-ink)] bg-[var(--bg-ink)] text-[var(--accent)]"
                           : "border-[var(--border-light)] bg-[var(--bg-paper)] text-[var(--ink-primary)] hover:border-[var(--ink-primary)]"
@@ -221,7 +225,7 @@ export function ContactSection({ config }: ContactSectionProps) {
                   onChange={(e) => setCustomBatchXX(e.target.value)}
                   placeholder="รุ่นอื่น (XX)..."
                   aria-label="พิมพ์เลขรุ่นวิทยาศาสตร์อื่น"
-                  className="w-36 border border-[var(--border-light)] bg-[var(--bg-paper)] px-3 py-2 text-xs font-medium text-[var(--ink-primary)] placeholder:text-slate-500 focus:border-[var(--ink-primary)] focus:bg-[var(--bg-card)] focus:outline-none transition-colors duration-150"
+                  className="min-h-[42px] flex-1 min-w-[140px] sm:flex-none sm:w-36 border border-[var(--border-light)] bg-[var(--bg-paper)] px-3 py-2 text-xs font-medium text-[var(--ink-primary)] placeholder:text-slate-500 focus:border-[var(--ink-primary)] focus:bg-[var(--bg-card)] transition-colors duration-150"
                 />
               </div>
 
@@ -441,7 +445,7 @@ export function ContactSection({ config }: ContactSectionProps) {
 
       {/* Dark Navy-Slate Blueprint Footer Bar (ONLY place with Admin Backend link) */}
       <div className="relative z-10 w-full bg-[var(--bg-surface)] bg-architectural-grid-dark text-[var(--ink-on-dark)] border-t-2 border-[var(--accent)]">
-        <div className="mx-auto max-w-[1280px] w-full px-5 sm:px-8 lg:px-12 py-6 sm:py-7 pr-16 sm:pr-20 flex flex-col sm:flex-row items-center justify-between gap-4">
+        <div className="mx-auto max-w-[1280px] w-full px-5 sm:px-8 lg:px-12 py-6 sm:py-7 sm:pr-20 flex flex-col sm:flex-row items-center justify-between gap-4">
           <div className="flex items-center gap-3.5">
             <img
               src="/assets/logo-text-white.svg"

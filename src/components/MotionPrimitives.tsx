@@ -7,17 +7,19 @@ interface KineticHeadingProps {
   as?: "h1" | "h2" | "h3" | "h4";
   className?: string;
   delayMs?: number;
+  once?: boolean;
 }
 
 /**
  * Splits a heading by spaces and reveals each token vertically from a masked baseline
- * on scroll intersection, replaying smoothly when scrolled out and back into view.
+ * on scroll intersection.
  */
 export function KineticHeading({
   text,
   as: Tag = "h2",
   className = "",
   delayMs = 0,
+  once = true,
 }: KineticHeadingProps) {
   const ref = useRef<HTMLHeadingElement | null>(null);
   const [visible, setVisible] = useState(false);
@@ -34,12 +36,20 @@ export function KineticHeading({
     const rect = node.getBoundingClientRect();
     if (rect.top < window.innerHeight + 24 && rect.bottom > -24) {
       setVisible(true);
+      if (once) return;
     }
 
     const observer = new IntersectionObserver(
       (entries) => {
         for (const entry of entries) {
-          setVisible(entry.isIntersecting);
+          if (entry.isIntersecting) {
+            setVisible(true);
+            if (once) {
+              observer.unobserve(entry.target);
+            }
+          } else if (!once) {
+            setVisible(false);
+          }
         }
       },
       { threshold: 0.05, rootMargin: "0px 0px 24px 0px" }
@@ -47,7 +57,7 @@ export function KineticHeading({
 
     observer.observe(node);
     return () => observer.disconnect();
-  }, []);
+  }, [once]);
 
   const tokens = text.split(" ");
 

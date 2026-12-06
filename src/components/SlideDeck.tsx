@@ -27,6 +27,9 @@ export function SlideDeck({ config, members, services }: SlideDeckProps) {
   const [activeSectionId, setActiveSectionId] = useState<string>("top");
   const [scrollProgress, setScrollProgress] = useState(0);
   const [commandOpen, setCommandOpen] = useState(false);
+  const [requestedMemberId, setRequestedMemberId] = useState<string | null>(
+    null
+  );
 
   // Opening full-screen SAMO SCI 69 Logo zoom & fade animation
   useEffect(() => {
@@ -121,6 +124,7 @@ export function SlideDeck({ config, members, services }: SlideDeckProps) {
         activeSectionId={activeSectionId}
         scrollProgress={scrollProgress}
         onNavigate={scrollToSection}
+        onOpenCommand={() => setCommandOpen(true)}
       />
 
       <main id="main-content">
@@ -137,7 +141,11 @@ export function SlideDeck({ config, members, services }: SlideDeckProps) {
           serviceCount={services.length}
         />
 
-        <MembersSection members={members} />
+        <MembersSection
+          members={members}
+          requestedMemberId={requestedMemberId}
+          onRequestedMemberHandled={() => setRequestedMemberId(null)}
+        />
 
         <ServicesSection services={services} />
       </main>
@@ -150,6 +158,10 @@ export function SlideDeck({ config, members, services }: SlideDeckProps) {
         members={members}
         services={services}
         onNavigate={scrollToSection}
+        onSelectMember={(memberId) => {
+          scrollToSection("#members");
+          setRequestedMemberId(memberId);
+        }}
       />
 
       {/* Back-to-Top Architectural Button */}

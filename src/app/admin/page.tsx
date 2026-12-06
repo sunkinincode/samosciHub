@@ -167,7 +167,7 @@ function AdminConsoleInner() {
     return (
       <div className="min-h-screen bg-[#F4F4F0] bg-architectural-grid text-[#080B11] flex items-center justify-center p-4">
         <div className="w-full max-w-md border border-[#080B11]/15 border-t-4 border-t-[#FFE600] bg-white p-7 sm:p-8 shadow-[0_20px_60px_rgba(8,11,17,0.08)] space-y-6">
-          <div className="flex items-center justify-between border-b border-[#080B11]/12 pb-4">
+          <div className="flex items-center justify-between border-b border-[#080B11]/[0.12] pb-4">
             <img
               src="/assets/logo-text.svg"
               alt="SAMO SCI PSU"
@@ -292,8 +292,8 @@ function AdminConsoleInner() {
   return (
     <div className="min-h-screen bg-[#F4F4F0] bg-architectural-grid text-[#080B11] flex flex-col">
       {/* Desktop Fixed Left Sidebar */}
-      <aside className="hidden lg:flex lg:w-64 lg:flex-col lg:fixed lg:inset-y-0 bg-white border-r border-[#080B11]/12 z-30">
-        <div className="h-16 px-5 border-b border-[#080B11]/12 flex items-center justify-between gap-2">
+      <aside className="hidden lg:flex lg:w-64 lg:flex-col lg:fixed lg:inset-y-0 bg-white border-r border-[#080B11]/[0.12] z-30">
+        <div className="h-16 px-5 border-b border-[#080B11]/[0.12] flex items-center justify-between gap-2">
           <img
             src="/assets/logo-text.svg"
             alt="SAMO SCI PSU"
@@ -342,7 +342,7 @@ function AdminConsoleInner() {
           })}
         </nav>
 
-        <div className="p-3 border-t border-[#080B11]/12 space-y-1.5">
+        <div className="p-3 border-t border-[#080B11]/[0.12] space-y-1.5">
           <Link
             href="/"
             className="w-full flex items-center gap-2 border border-[#080B11]/15 bg-[#F4F4F0]/60 px-3 py-2 font-display text-xs font-medium text-[#080B11] hover:border-[#080B11] hover:bg-[#F4F4F0] transition-colors"
@@ -363,7 +363,7 @@ function AdminConsoleInner() {
       </aside>
 
       {/* Mobile / Tablet Sticky Header & Tabs */}
-      <header className="lg:hidden sticky top-0 z-30 bg-[#F4F4F0]/[0.96] backdrop-blur-md border-b border-[#080B11]/12">
+      <header className="lg:hidden sticky top-0 z-30 bg-[#F4F4F0]/[0.96] backdrop-blur-md border-b border-[#080B11]/[0.12]">
         <div className="h-14 px-4 flex items-center justify-between gap-2">
           <div className="flex items-center gap-2 min-w-0">
             <img
@@ -475,7 +475,7 @@ function AdminConsoleInner() {
           {hubData && (
             <section
               aria-label="ภาพรวมข้อมูลระบบ"
-              className="grid grid-cols-2 lg:grid-cols-4 border border-[#080B11]/12 bg-white divide-x divide-y lg:divide-y-0 divide-[#080B11]/12"
+              className="grid grid-cols-2 lg:grid-cols-4 border border-[#080B11]/[0.12] bg-white divide-x divide-y lg:divide-y-0 divide-[#080B11]/[0.12]"
             >
               <div className="p-4 sm:p-5 border-t-2 border-t-[#FFE600]">
                 <p className="font-display text-xs text-[#475569]">
@@ -526,7 +526,7 @@ function AdminConsoleInner() {
                 </button>
               </div>
             ) : (
-              <div className="border border-[#080B11]/12 bg-white py-16 flex items-center justify-center text-[#080B11] gap-2">
+              <div className="border border-[#080B11]/[0.12] bg-white py-16 flex items-center justify-center text-[#080B11] gap-2">
                 <Loader2 className="h-5 w-5 animate-spin" />
                 <span className="font-mono text-sm">กำลังโหลดข้อมูล...</span>
               </div>

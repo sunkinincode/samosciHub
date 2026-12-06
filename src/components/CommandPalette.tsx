@@ -12,6 +12,7 @@ interface CommandItem {
   meta: string;
   href?: string;
   externalUrl?: string;
+  memberId?: string;
 }
 
 const SECTION_COMMANDS: CommandItem[] = [
@@ -28,6 +29,7 @@ interface CommandPaletteProps {
   members: Member[];
   services: ServiceWebsite[];
   onNavigate: (href: string) => void;
+  onSelectMember?: (memberId: string) => void;
 }
 
 /**
@@ -39,11 +41,15 @@ export function CommandPalette({
   members,
   services,
   onNavigate,
+  onSelectMember,
 }: CommandPaletteProps) {
   const [query, setQuery] = useState("");
   const [selectedIndex, setSelectedIndex] = useState(0);
   const inputRef = useRef<HTMLInputElement | null>(null);
+  const panelRef = useRef<HTMLDivElement | null>(null);
   const activeItemRef = useRef<HTMLButtonElement | null>(null);
+  const previousFocusRef = useRef<HTMLElement | null>(null);
+  const navTimerRef = useRef<number | null>(null);
 
   // Global Ctrl+K / Cmd+K shortcut
   useEffect(() => {
@@ -57,10 +63,20 @@ export function CommandPalette({
     return () => window.removeEventListener("keydown", onGlobalKeyDown);
   }, [open, onOpenChange]);
 
-  // Lock body scroll & autofocus input when open
+  // Cleanup pending navigation timer on unmount
+  useEffect(() => {
+    return () => {
+      if (navTimerRef.current) {
+        window.clearTimeout(navTimerRef.current);
+      }
+    };
+  }, []);
+
+  // Lock body scroll, autofocus input, and restore focus on close
   useEffect(() => {
     if (!open) return;
 
+    previousFocusRef.current = document.activeElement as HTMLElement | null;
     const prevOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
     setQuery("");
@@ -73,6 +89,11 @@ export function CommandPalette({
     return () => {
       window.clearTimeout(focusTimer);
       document.body.style.overflow = prevOverflow;
+      const prev = previousFocusRef.current;
+      previousFocusRef.current = null;
+      if (prev && typeof prev.focus === "function") {
+        window.requestAnimationFrame(() => prev.focus());
+      }
     };
   }, [open]);
 
@@ -123,6 +144,7 @@ export function CommandPalette({
         label: m.nickname ? `${m.name} (${m.nickname})` : m.name,
         meta: `${m.role} · ${m.department}`,
         href: "#members",
+        memberId: m.id,
       }));
 
     return [...sectionMatches, ...serviceMatches, ...memberMatches];
@@ -143,16 +165,55 @@ export function CommandPalette({
         window.open(item.externalUrl, "_blank", "noopener,noreferrer");
         return;
       }
+      if (item.memberId && onSelectMember) {
+        const targetMemberId = item.memberId;
+        if (navTimerRef.current) window.clearTimeout(navTimerRef.current);
+        navTimerRef.current = window.setTimeout(() => {
+          navTimerRef.current = null;
+          onSelectMember(targetMemberId);
+        }, 40);
+        return;
+      }
       if (item.href) {
         const targetHref = item.href;
-        window.setTimeout(() => onNavigate(targetHref), 40);
+        if (navTimerRef.current) window.clearTimeout(navTimerRef.current);
+        navTimerRef.current = window.setTimeout(() => {
+          navTimerRef.current = null;
+          onNavigate(targetHref);
+        }, 40);
       }
     },
-    [onOpenChange, onNavigate]
+    [onOpenChange, onNavigate, onSelectMember]
   );
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
     switch (e.key) {
+      case "Tab": {
+        const container = panelRef.current;
+        if (!container) break;
+        const focusable = Array.from(
+          container.querySelectorAll<HTMLElement>(
+            'button:not([disabled]), [href], input:not([disabled]), [tabindex]:not([tabindex="-1"])'
+          )
+        ).filter((el) => el.offsetParent !== null);
+        if (focusable.length === 0) break;
+        const first = focusable[0];
+        const last = focusable[focusable.length - 1];
+        const inside =
+          document.activeElement instanceof Node &&
+          container.contains(document.activeElement);
+        if (!inside) {
+          e.preventDefault();
+          (e.shiftKey ? last : first).focus();
+        } else if (e.shiftKey && document.activeElement === first) {
+          e.preventDefault();
+          last.focus();
+        } else if (!e.shiftKey && document.activeElement === last) {
+          e.preventDefault();
+          first.focus();
+        }
+        break;
+      }
       case "ArrowDown":
         e.preventDefault();
         if (filteredItems.length > 0) {
@@ -187,9 +248,9 @@ export function CommandPalette({
     key: CommandItem["group"];
     heading: string;
   }> = [
-    { key: "section", heading: "นำทาง (SECTIONS)" },
-    { key: "service", heading: "เว็บไซต์บริการ (SERVICES)" },
-    { key: "member", heading: "ทำเนียบสโมสรฯ (MEMBERS)" },
+    { key: "section", heading: "ส่วนเนื้อหา" },
+    { key: "service", heading: "เว็บไซต์บริการ" },
+    { key: "member", heading: "ทำเนียบสโมสรฯ" },
   ];
 
   return (
@@ -207,9 +268,12 @@ export function CommandPalette({
       />
 
       {/* Panel */}
-      <div className="relative z-10 w-full max-w-xl border border-white/15 bg-[var(--bg-ink)] text-white shadow-2xl animate-modal-panel overflow-hidden">
+      <div
+        ref={panelRef}
+        className="relative z-10 w-full max-w-xl border border-white/15 bg-[var(--bg-ink)] text-white shadow-2xl animate-modal-panel overflow-hidden"
+      >
         {/* Search Input Bar */}
-        <div className="flex items-center gap-3 border-b border-white/15 bg-[var(--bg-surface)] px-4 py-3.5">
+        <div className="flex items-center gap-3 border-b border-white/15 bg-[var(--bg-surface)] px-4 py-3">
           <Search className="h-4 w-4 shrink-0 text-[var(--accent)]" />
           <input
             ref={inputRef}
@@ -218,15 +282,15 @@ export function CommandPalette({
             onChange={(e) => setQuery(e.target.value)}
             placeholder="พิมพ์ค้นหาหน้า, บริการออนไลน์ หรือชื่อกรรมการ..."
             aria-label="พิมพ์คำค้นหา"
-            className="flex-1 bg-transparent font-display text-sm text-white placeholder:text-slate-400 focus:outline-none"
+            className="flex-1 bg-transparent font-display text-sm text-white placeholder:text-slate-400 focus-visible:outline-none"
           />
           <button
             type="button"
             onClick={() => onOpenChange(false)}
             aria-label="ปิดหน้าต่างค้นหา"
-            className="inline-flex h-7 w-7 items-center justify-center border border-white/15 text-slate-300 hover:border-[var(--accent)] hover:text-[var(--accent)] transition-colors duration-150"
+            className="inline-flex h-10 w-10 sm:h-9 sm:w-9 items-center justify-center border border-white/15 text-slate-300 hover:border-[var(--accent)] hover:text-[var(--accent)] transition-colors duration-150"
           >
-            <X className="h-3.5 w-3.5" />
+            <X className="h-4 w-4" />
           </button>
         </div>
 
@@ -245,7 +309,7 @@ export function CommandPalette({
 
               return (
                 <div key={key} className="py-2">
-                  <p className="px-4 py-1.5 font-mono text-[10px] font-bold tracking-[0.14em] text-slate-400">
+                  <p className="px-4 py-1.5 font-display text-[11px] font-semibold tracking-wide text-slate-400">
                     {heading}
                   </p>
                   <div>
@@ -319,9 +383,11 @@ export function CommandPalette({
         </div>
 
         {/* Footer Shortcut Legend */}
-        <div className="flex items-center justify-between gap-3 border-t border-white/15 bg-[var(--bg-surface)] px-4 py-2 font-mono text-[10px] text-slate-400">
+        <div className="flex items-center justify-between gap-3 border-t border-white/15 bg-[var(--bg-surface)] px-4 py-2 font-display text-[11px] text-slate-400">
           <span>↑↓ เลือก · ↵ เปิด · ESC ปิด</span>
-          <span className="text-[var(--accent)]">SAMO SCI // CMD</span>
+          <span className="font-mono text-[10px] text-[var(--accent)]">
+            Ctrl+K
+          </span>
         </div>
       </div>
     </div>

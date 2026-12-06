@@ -10,7 +10,6 @@ import {
   Search,
   Ticket,
 } from "lucide-react";
-import { CadScrambleText } from "@/components/CadPrimitives";
 import { KineticHeading } from "@/components/MotionPrimitives";
 import { ScienceConstellation } from "@/components/ScienceConstellation";
 import { ScrollReveal } from "@/components/ScrollReveal";
@@ -68,6 +67,22 @@ export function ServicesSection({ services }: ServicesSectionProps) {
   const [failedImages, setFailedImages] = useState<Record<string, boolean>>({});
   const sectionRef = useRef<HTMLElement | null>(null);
   const parallaxRef = useRef<HTMLDivElement | null>(null);
+  const canTiltRef = useRef(false);
+
+  useEffect(() => {
+    const fineMq = window.matchMedia("(pointer: fine)");
+    const reducedMq = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const updateCapability = () => {
+      canTiltRef.current = fineMq.matches && !reducedMq.matches;
+    };
+    updateCapability();
+    fineMq.addEventListener("change", updateCapability);
+    reducedMq.addEventListener("change", updateCapability);
+    return () => {
+      fineMq.removeEventListener("change", updateCapability);
+      reducedMq.removeEventListener("change", updateCapability);
+    };
+  }, []);
 
   useEffect(() => {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
@@ -110,8 +125,7 @@ export function ServicesSection({ services }: ServicesSectionProps) {
 
     if (
       e.pointerType !== "mouse" ||
-      !window.matchMedia("(pointer: fine)").matches ||
-      window.matchMedia("(prefers-reduced-motion: reduce)").matches ||
+      !canTiltRef.current ||
       rect.width <= 0 ||
       rect.height <= 0
     ) {
@@ -209,7 +223,7 @@ export function ServicesSection({ services }: ServicesSectionProps) {
                     type="button"
                     aria-pressed={active}
                     onClick={() => setSelectedCategory(cat.name)}
-                    className={`relative shrink-0 inline-flex items-baseline gap-1.5 pb-3 pt-1.5 font-display text-xs sm:text-sm transition-colors duration-150 ${
+                    className={`relative shrink-0 min-h-[44px] inline-flex items-center gap-1.5 pb-2 pt-2 font-display text-xs sm:text-sm transition-colors duration-150 ${
                       active
                         ? "font-semibold text-white"
                         : "font-medium text-slate-400 hover:text-slate-200"
@@ -217,8 +231,8 @@ export function ServicesSection({ services }: ServicesSectionProps) {
                   >
                     <span>{cat.name}</span>
                     <span
-                      className={`font-mono text-[11px] ${
-                        active ? "text-[var(--accent)]" : "text-slate-500"
+                      className={`font-mono text-[11px] tabular-nums ${
+                        active ? "text-[var(--accent)]" : "text-slate-400"
                       }`}
                     >
                       {cat.count}
@@ -243,7 +257,7 @@ export function ServicesSection({ services }: ServicesSectionProps) {
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   placeholder="ค้นหาเว็บไซต์บริการ..."
-                  className="w-full border border-[var(--border-dark)] bg-[var(--bg-surface)] pl-9 pr-3 py-2 text-xs sm:text-sm text-white placeholder:text-slate-400 focus:border-[var(--accent)] focus:outline-none transition-colors duration-150"
+                  className="w-full min-h-[42px] border border-[var(--border-dark)] bg-[var(--bg-surface)] pl-9 pr-3 py-2 text-xs sm:text-sm text-white placeholder:text-slate-400 focus:border-[var(--accent)] transition-colors duration-150"
                 />
               </div>
             </div>
@@ -290,7 +304,7 @@ export function ServicesSection({ services }: ServicesSectionProps) {
                   <article
                     onPointerMove={handleTilePointerMove}
                     onPointerLeave={handleTilePointerLeave}
-                    className={`cad-lock-card group relative min-w-0 w-full flex flex-col border border-[var(--border-dark)] bg-[var(--bg-surface)] hover:border-white/30 transition-[transform,border-color] duration-200 ease-out will-change-transform ${
+                    className={`group relative min-w-0 w-full flex flex-col border border-[var(--border-dark)] bg-[var(--bg-surface)] hover:border-white/30 transition-[transform,border-color] duration-200 ease-out will-change-transform ${
                       service.featured ? "border-t-2 border-t-[var(--accent)]" : ""
                     }`}
                   >
@@ -298,24 +312,6 @@ export function ServicesSection({ services }: ServicesSectionProps) {
                     aria-hidden="true"
                     className="pointer-events-none absolute inset-0 opacity-0 group-hover:opacity-100 service-spotlight"
                   />
-                  <span
-                    aria-hidden="true"
-                    className="pointer-events-none absolute inset-0 overflow-hidden"
-                  >
-                    <span className="cad-scan-bar" />
-                  </span>
-                  <span aria-hidden="true" className="cad-corner cad-corner-tl" />
-                  <span aria-hidden="true" className="cad-corner cad-corner-tr" />
-                  <span aria-hidden="true" className="cad-corner cad-corner-bl" />
-                  <span aria-hidden="true" className="cad-corner cad-corner-br" />
-                  {service.featured && (
-                    <span
-                      aria-hidden="true"
-                      className="pointer-events-none absolute -top-[2px] inset-x-0 z-10 h-[2px] overflow-hidden"
-                    >
-                      <span className="block h-full w-1/2 bg-gradient-to-r from-transparent via-white to-transparent animate-border-beam" />
-                    </span>
-                  )}
                   <span
                     aria-hidden="true"
                     className="pointer-events-none absolute top-0 inset-x-0 z-10 h-[2px] bg-[var(--accent)] origin-left scale-x-0 group-hover:scale-x-100 transition-transform duration-300 ease-out"
@@ -346,11 +342,8 @@ export function ServicesSection({ services }: ServicesSectionProps) {
                           <div className="flex h-10 w-10 shrink-0 items-center justify-center border border-[var(--border-dark)] bg-[var(--bg-ink)] text-[var(--accent)] transition-[transform,border-color] duration-200 group-hover:border-[var(--accent)] group-hover:scale-105">
                             {renderCategoryIcon(service.category)}
                           </div>
-                          <span className="font-mono text-xs font-semibold text-slate-400">
-                            <CadScrambleText
-                              text={String(index + 1).padStart(2, "0")}
-                              durationMs={360}
-                            />
+                          <span className="font-mono text-xs font-semibold tabular-nums text-slate-400">
+                            {String(index + 1).padStart(2, "0")}
                           </span>
                         </div>
 
@@ -391,12 +384,12 @@ export function ServicesSection({ services }: ServicesSectionProps) {
                       </span>
 
                       {isMaintenance ? (
-                        <span className="shrink-0 border border-[var(--border-dark)] bg-[var(--bg-ink)] px-3 py-2 font-display text-xs text-slate-400 cursor-not-allowed">
-                          ปิดปรับปรุง
+                        <span className="shrink-0 font-display text-xs text-slate-400">
+                          ปิดปรับปรุงชั่วคราว
                         </span>
                       ) : isComingSoon ? (
-                        <span className="shrink-0 border border-[var(--border-dark)] bg-[var(--bg-ink)] px-3 py-2 font-display text-xs text-slate-300 cursor-not-allowed">
-                          เร็ว ๆ นี้
+                        <span className="shrink-0 font-display text-xs text-slate-400">
+                          เตรียมเปิดให้บริการ
                         </span>
                       ) : (
                         <a

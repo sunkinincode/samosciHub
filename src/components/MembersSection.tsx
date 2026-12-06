@@ -56,52 +56,6 @@ export function MembersSection({
   const closeBtnRef = useRef<HTMLButtonElement | null>(null);
   const triggerRef = useRef<HTMLElement | null>(null);
   const wasModalOpenRef = useRef(false);
-  const sectionRef = useRef<HTMLElement | null>(null);
-
-  // Desktop alternating column parallax driven by viewport scroll offset
-  useEffect(() => {
-    const sectionEl = sectionRef.current;
-    if (!sectionEl) return;
-
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      sectionEl.style.setProperty("--col-shift-even", "0px");
-      sectionEl.style.setProperty("--col-shift-odd", "0px");
-      return;
-    }
-
-    let rafId = 0;
-
-    const updateParallax = () => {
-      rafId = 0;
-      if (window.innerWidth < 1024) {
-        sectionEl.style.setProperty("--col-shift-even", "0px");
-        sectionEl.style.setProperty("--col-shift-odd", "0px");
-        return;
-      }
-      const rect = sectionEl.getBoundingClientRect();
-      const vh = window.innerHeight || 1;
-      const centerOffset = rect.top + rect.height / 2 - vh / 2;
-      const norm = Math.max(-1, Math.min(1, centerOffset / vh));
-      const shift = norm * 14;
-      sectionEl.style.setProperty("--col-shift-even", `${(-shift).toFixed(1)}px`);
-      sectionEl.style.setProperty("--col-shift-odd", `${shift.toFixed(1)}px`);
-    };
-
-    const onScrollOrResize = () => {
-      if (!rafId) {
-        rafId = window.requestAnimationFrame(updateParallax);
-      }
-    };
-
-    updateParallax();
-    window.addEventListener("scroll", onScrollOrResize, { passive: true });
-    window.addEventListener("resize", onScrollOrResize, { passive: true });
-    return () => {
-      window.removeEventListener("scroll", onScrollOrResize);
-      window.removeEventListener("resize", onScrollOrResize);
-      if (rafId) window.cancelAnimationFrame(rafId);
-    };
-  }, []);
 
   const handlePortraitMove = useCallback(
     (e: React.PointerEvent<HTMLButtonElement>) => {
@@ -373,7 +327,6 @@ export function MembersSection({
 
   return (
     <section
-      ref={sectionRef}
       id="members"
       aria-label="ทำเนียบสโมสรนักศึกษา กรรมการและอนุกรรมการ"
       className="scroll-mt-16 w-full bg-[var(--bg-paper)] bg-architectural-grid text-[var(--ink-primary)] py-20 sm:py-28 border-t border-[var(--border-light)]"
@@ -567,20 +520,11 @@ export function MembersSection({
                   {/* Clean 4-Column Portrait Grid */}
                   <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-x-5 gap-y-8 sm:gap-x-6 sm:gap-y-10">
                     {group.list.map((member, index) => (
-                      <div
+                      <article
                         key={member.id}
-                        style={{
-                          transform:
-                            index % 2 === 0
-                              ? "translate3d(0, var(--col-shift-even, 0px), 0)"
-                              : "translate3d(0, var(--col-shift-odd, 0px), 0)",
-                        }}
-                        className="min-w-0 will-change-transform"
+                        style={{ animationDelay: `${Math.min(index, 7) * 40}ms` }}
+                        className="group min-w-0 h-full flex flex-col animate-card-swap"
                       >
-                        <article
-                          style={{ animationDelay: `${Math.min(index, 7) * 40}ms` }}
-                          className="group min-w-0 flex flex-col animate-card-swap"
-                        >
                         <ScrollReveal
                           variant="shutter"
                           delayMs={Math.min(index % 4, 3) * 65}
@@ -650,36 +594,39 @@ export function MembersSection({
                           </button>
                         </ScrollReveal>
 
-                        {/* Clean Metadata below Portrait (no redundant group badge) */}
-                        <div className="pt-3.5 space-y-1 select-text min-w-0">
-                          <p
-                            className={`border-l-2 pl-2 font-display text-xs font-semibold text-[var(--ink-primary)] ${
-                              group.isSub
-                                ? "border-[var(--bg-ink)]"
-                                : "border-[var(--accent)]"
-                            }`}
-                          >
-                            {member.role}
-                          </p>
+                        {/* Aligned Metadata below Portrait */}
+                        <div className="pt-3.5 flex-1 flex flex-col justify-between gap-2 select-text min-w-0">
+                          <div className="space-y-1 min-w-0">
+                            <p
+                              className={`border-l-2 pl-2 font-display text-xs font-semibold text-[var(--ink-primary)] truncate ${
+                                group.isSub
+                                  ? "border-[var(--bg-ink)]"
+                                  : "border-[var(--accent)]"
+                              }`}
+                            >
+                              {member.role}
+                            </p>
 
-                          <h4 className="pt-0.5 font-display text-base sm:text-lg font-bold text-[var(--ink-primary)] leading-snug">
-                            {member.name}
-                            {member.nickname && (
-                              <span className="ml-1.5 text-sm font-medium text-[var(--ink-secondary)]">
-                                ({member.nickname})
-                              </span>
-                            )}
-                          </h4>
+                            <h4 className="pt-0.5 font-display text-base sm:text-lg font-bold text-[var(--ink-primary)] leading-snug">
+                              {member.name}
+                              {member.nickname && (
+                                <span className="ml-1.5 text-sm font-medium text-[var(--ink-secondary)]">
+                                  ({member.nickname})
+                                </span>
+                              )}
+                            </h4>
+                          </div>
 
-                          <p className="text-xs text-[var(--ink-secondary)] truncate">
-                            {member.department}
-                          </p>
-                          <p className="text-xs text-[#475569]/80">
-                            {member.yearAndMajor}
-                          </p>
+                          <div className="space-y-0.5 min-w-0">
+                            <p className="text-xs text-[var(--ink-secondary)] truncate">
+                              {member.department}
+                            </p>
+                            <p className="text-xs text-[#475569]/80 truncate">
+                              {member.yearAndMajor}
+                            </p>
+                          </div>
                         </div>
-                        </article>
-                      </div>
+                      </article>
                     ))}
                   </div>
 

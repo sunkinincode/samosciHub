@@ -207,24 +207,12 @@ export function CoverSlide({
                 type="button"
                 data-magnetic="true"
                 onClick={() => onSelectSection("#services")}
-                className="group relative inline-flex items-stretch border border-[var(--bg-ink)] bg-[var(--bg-ink)] text-white hover:bg-[var(--accent)] hover:text-[var(--ink-primary)] active:scale-[0.98] transition-[transform,background-color,color] duration-150 overflow-hidden"
+                className="group inline-flex items-stretch border border-[var(--bg-ink)] bg-[var(--accent)] text-[var(--ink-primary)] hover:bg-[var(--bg-ink)] hover:text-[var(--accent)] active:scale-[0.98] transition-[transform,background-color,color] duration-150"
               >
-                <span className="inline-flex items-center gap-2.5 pl-4 pr-3.5 py-3 font-display text-sm font-semibold">
-                  <span
-                    aria-hidden="true"
-                    className="h-2 w-2 bg-[var(--accent)] group-hover:bg-[var(--bg-ink)] transition-colors duration-150 shrink-0"
-                  />
-                  <span>เข้าดูเว็บไซต์บริการ</span>
+                <span className="inline-flex items-center px-5 py-3 font-display text-sm font-semibold">
+                  เข้าดูเว็บไซต์บริการ
                 </span>
-                <span className="relative inline-flex items-center justify-center border-l border-dashed border-white/30 group-hover:border-[#080B11]/30 px-3 py-3 text-[var(--accent)] group-hover:text-[var(--ink-primary)] transition-colors duration-150">
-                  <span
-                    aria-hidden="true"
-                    className="pointer-events-none absolute -top-1 -left-1 h-2 w-2 rounded-full bg-[var(--bg-paper)]"
-                  />
-                  <span
-                    aria-hidden="true"
-                    className="pointer-events-none absolute -bottom-1 -left-1 h-2 w-2 rounded-full bg-[var(--bg-paper)]"
-                  />
+                <span className="inline-flex items-center justify-center border-l border-[#080B11]/20 group-hover:border-[#FFE600]/30 px-3.5 py-3 transition-colors duration-150">
                   <ArrowUpRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
                 </span>
               </button>

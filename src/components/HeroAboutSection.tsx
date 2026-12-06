@@ -37,9 +37,12 @@ const BscBuilding3D = dynamic(
   }
 );
 
-function renderMissionIcon(iconName: string) {
-  const colorClass =
-    "h-4 w-4 text-slate-400 group-hover:text-[var(--accent)] transition-colors duration-200";
+function renderMissionIcon(iconName: string, isActive: boolean) {
+  const colorClass = `h-5 w-5 transition-colors duration-200 ${
+    isActive
+      ? "text-[var(--accent)]"
+      : "text-slate-400 group-hover:text-white"
+  }`;
   switch (iconName) {
     case "sparkles":
       return <Sparkles className={colorClass} />;
@@ -302,6 +305,15 @@ export function WhoWeAreSlide({
   const [activeLandmarkId, setActiveLandmarkId] = useState<string>(
     PLAZA_LANDMARKS[0].id
   );
+  const [activeMissionIdx, setActiveMissionIdx] = useState<number>(0);
+
+  const handleMissionPointerMove = (
+    e: React.PointerEvent<HTMLButtonElement>
+  ) => {
+    const rect = e.currentTarget.getBoundingClientRect();
+    e.currentTarget.style.setProperty("--mx", `${e.clientX - rect.left}px`);
+    e.currentTarget.style.setProperty("--my", `${e.clientY - rect.top}px`);
+  };
 
   return (
     <section
@@ -416,7 +428,7 @@ export function WhoWeAreSlide({
 
         <ScrollReveal variant="line-x" className="h-[1px] w-full bg-white/15" />
 
-        {/* Core Missions 2x2 Swiss Editorial Grid */}
+        {/* Core Missions Interactive Expanding Columns */}
         <div id="what-we-do" className="space-y-8 sm:space-y-10">
           <div className="max-w-2xl space-y-2">
             <ScrollReveal variant="clip-up">
@@ -431,36 +443,93 @@ export function WhoWeAreSlide({
             </ScrollReveal>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 border-t border-white/15">
-            {config.whatWeDoItems.map((item, idx) => (
-              <ScrollReveal
-                key={item.id}
-                delayMs={idx * 60}
-                className="border-b border-white/15 md:odd:border-r"
-              >
-                <div className="group relative h-full p-6 sm:p-8 hover:bg-white/[0.025] transition-colors duration-200">
-                  <span
-                    aria-hidden="true"
-                    className="pointer-events-none absolute top-0 inset-x-0 h-[2px] bg-[var(--accent)] origin-left scale-x-0 group-hover:scale-x-100 transition-transform duration-300 ease-out"
-                  />
-                  <div className="flex items-center justify-between gap-4">
-                    <span className="font-mono text-xs font-semibold tracking-wider text-[var(--accent)]">
-                      {String(idx + 1).padStart(2, "0")}
+          <ScrollReveal variant="shutter">
+            <div className="flex flex-col lg:flex-row lg:h-[340px] border border-white/15 bg-[var(--bg-surface)] divide-y lg:divide-y-0 lg:divide-x divide-white/15 overflow-hidden">
+              {config.whatWeDoItems.map((item, idx) => {
+                const isActive = idx === activeMissionIdx;
+                const indexCode = String(idx + 1).padStart(2, "0");
+                return (
+                  <button
+                    key={item.id}
+                    type="button"
+                    aria-expanded={isActive}
+                    onMouseEnter={() => setActiveMissionIdx(idx)}
+                    onFocus={() => setActiveMissionIdx(idx)}
+                    onClick={() => setActiveMissionIdx(idx)}
+                    onPointerMove={handleMissionPointerMove}
+                    className={`group relative min-w-0 flex flex-col justify-between text-left p-6 sm:p-8 overflow-hidden transition-[flex-grow,background-color] duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] focus-visible:z-10 ${
+                      isActive
+                        ? "lg:flex-[2.4] bg-[#111A2B]"
+                        : "lg:flex-[1] bg-[var(--bg-surface)] hover:bg-[#101828]"
+                    }`}
+                  >
+                    {/* Pointer Spotlight */}
+                    <span
+                      aria-hidden="true"
+                      className="pointer-events-none absolute inset-0 opacity-0 group-hover:opacity-100 service-spotlight"
+                    />
+
+                    {/* Active Top #FFE600 Hairline */}
+                    <span
+                      aria-hidden="true"
+                      className={`pointer-events-none absolute top-0 inset-x-0 h-[2px] bg-[var(--accent)] origin-left transition-transform duration-300 ease-out ${
+                        isActive ? "scale-x-100" : "scale-x-0"
+                      }`}
+                    />
+
+                    {/* Giant Architectural Watermark Number */}
+                    <span
+                      aria-hidden="true"
+                      className={`pointer-events-none select-none absolute -bottom-3 right-3 font-mono text-7xl sm:text-8xl font-bold leading-none transition-[transform,color] duration-500 ease-out ${
+                        isActive
+                          ? "text-[#FFE600]/[0.12] -translate-y-2"
+                          : "text-white/[0.04] translate-y-0"
+                      }`}
+                    >
+                      {indexCode}
                     </span>
-                    {renderMissionIcon(item.icon)}
-                  </div>
 
-                  <h4 className="mt-5 font-display text-xl sm:text-[1.35rem] font-bold text-white leading-snug">
-                    {item.title}
-                  </h4>
+                    {/* Top Row: Index + Icon */}
+                    <div className="relative z-10 flex w-full items-center justify-between gap-3">
+                      <span
+                        className={`font-mono text-xs font-semibold tracking-wider transition-colors duration-200 ${
+                          isActive ? "text-[var(--accent)]" : "text-slate-400"
+                        }`}
+                      >
+                        {indexCode}
+                      </span>
+                      {renderMissionIcon(item.icon, isActive)}
+                    </div>
 
-                  <p className="mt-2.5 max-w-[46ch] text-sm sm:text-[15px] text-slate-300 leading-relaxed">
-                    {item.description}
-                  </p>
-                </div>
-              </ScrollReveal>
-            ))}
-          </div>
+                    {/* Bottom Content: Title + Smoothly Expanding Description */}
+                    <div className="relative z-10 mt-8 lg:mt-auto">
+                      <h4
+                        className={`font-display text-lg sm:text-xl font-bold leading-snug transition-colors duration-200 ${
+                          isActive
+                            ? "text-white"
+                            : "text-slate-200 group-hover:text-white"
+                        }`}
+                      >
+                        {item.title}
+                      </h4>
+
+                      <div
+                        className={`overflow-hidden transition-[max-height,opacity,margin] duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] ${
+                          isActive
+                            ? "mt-3 max-h-48 opacity-100"
+                            : "mt-0 max-h-0 opacity-0"
+                        }`}
+                      >
+                        <p className="max-w-[44ch] text-sm sm:text-[15px] text-slate-300 leading-relaxed">
+                          {item.description}
+                        </p>
+                      </div>
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
+          </ScrollReveal>
         </div>
       </div>
     </section>

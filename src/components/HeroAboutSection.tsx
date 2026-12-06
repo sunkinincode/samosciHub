@@ -58,6 +58,27 @@ function renderMissionIcon(iconName: string, isActive: boolean) {
   }
 }
 
+const MISSION_HIGHLIGHT_TAGS: Record<string, string[]> = {
+  sparkles: ["รับน้องใหม่", "ค่ายวิทยาศาสตร์", "กีฬาสี & เทศกาล"],
+  shield: ["ทุนฉุกเฉิน", "ยืมอุปกรณ์", "สวัสดิการนักศึกษา"],
+  atom: ["คลังสรุป & แนวข้อสอบ", "ติวเสริมรายวิชา", "เวิร์กช็อปทักษะ"],
+  megaphone: ["รับฟังข้อเสนอแนะ", "ประสานงานคณะ", "บริการออนไลน์"],
+};
+
+const FALLBACK_MISSION_TAGS: string[][] = [
+  MISSION_HIGHLIGHT_TAGS.sparkles,
+  MISSION_HIGHLIGHT_TAGS.shield,
+  MISSION_HIGHLIGHT_TAGS.atom,
+  MISSION_HIGHLIGHT_TAGS.megaphone,
+];
+
+function getMissionTags(icon: string, idx: number): string[] {
+  return (
+    MISSION_HIGHLIGHT_TAGS[icon] ??
+    FALLBACK_MISSION_TAGS[idx % FALLBACK_MISSION_TAGS.length]
+  );
+}
+
 interface IntroOverlayProps {
   runKey: number;
   onSkip: () => void;
@@ -445,7 +466,7 @@ export function WhoWeAreSlide({
           </div>
 
           <ScrollReveal variant="shutter">
-            <div className="flex flex-col lg:flex-row lg:h-[340px] border border-white/15 bg-[var(--bg-surface)] divide-y lg:divide-y-0 lg:divide-x divide-white/15 overflow-hidden">
+            <div className="flex flex-col lg:flex-row lg:h-[360px] border border-white/15 bg-[var(--bg-surface)] divide-y lg:divide-y-0 lg:divide-x divide-white/15 overflow-hidden">
               {config.whatWeDoItems.map((item, idx) => {
                 const isActive = idx === activeMissionIdx;
                 const indexCode = String(idx + 1).padStart(2, "0");
@@ -478,13 +499,25 @@ export function WhoWeAreSlide({
                       }`}
                     />
 
+                    {/* Active Top-Edge Radial Glow */}
+                    <span
+                      aria-hidden="true"
+                      className={`pointer-events-none absolute inset-0 transition-opacity duration-500 ${
+                        isActive ? "opacity-100" : "opacity-0"
+                      }`}
+                      style={{
+                        background:
+                          "radial-gradient(ellipse 85% 55% at 50% 0%, rgba(255, 230, 0, 0.08), transparent 72%)",
+                      }}
+                    />
+
                     {/* Giant Architectural Watermark Number */}
                     <span
                       aria-hidden="true"
-                      className={`pointer-events-none select-none absolute -bottom-3 right-3 font-mono text-7xl sm:text-8xl font-bold leading-none transition-[transform,color] duration-500 ease-out ${
+                      className={`pointer-events-none select-none absolute top-14 right-4 sm:right-5 font-mono text-7xl sm:text-8xl font-bold leading-none transition-[transform,color] duration-500 ease-out ${
                         isActive
-                          ? "text-[#FFE600]/[0.12] -translate-y-2"
-                          : "text-white/[0.04] translate-y-0"
+                          ? "text-[#FFE600]/[0.14] translate-y-0"
+                          : "text-white/[0.045] translate-y-1"
                       }`}
                     >
                       {indexCode}
@@ -502,13 +535,13 @@ export function WhoWeAreSlide({
                       {renderMissionIcon(item.icon, isActive)}
                     </div>
 
-                    {/* Bottom Content: Title + Smoothly Expanding Description */}
+                    {/* Bottom Content: Title + Smoothly Expanding Description & Highlight Tags */}
                     <div className="relative z-10 mt-8 lg:mt-auto">
                       <h4
-                        className={`font-display text-lg sm:text-xl font-bold leading-snug transition-colors duration-200 ${
+                        className={`font-display font-bold leading-snug transition-[color,font-size] duration-300 ${
                           isActive
-                            ? "text-white"
-                            : "text-slate-200 group-hover:text-white"
+                            ? "text-xl sm:text-2xl text-white"
+                            : "text-base sm:text-lg text-slate-200 group-hover:text-white"
                         }`}
                       >
                         {item.title}
@@ -517,13 +550,23 @@ export function WhoWeAreSlide({
                       <div
                         className={`overflow-hidden transition-[max-height,opacity,margin] duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] ${
                           isActive
-                            ? "mt-3 max-h-48 opacity-100"
+                            ? "mt-3 max-h-64 opacity-100"
                             : "mt-0 max-h-0 opacity-0"
                         }`}
                       >
                         <p className="max-w-[44ch] text-sm sm:text-[15px] text-slate-300 leading-relaxed">
                           {item.description}
                         </p>
+                        <div className="mt-4 flex flex-wrap gap-1.5">
+                          {getMissionTags(item.icon, idx).map((tag) => (
+                            <span
+                              key={tag}
+                              className="inline-flex items-center border border-white/15 bg-white/[0.04] px-2.5 py-1 font-display text-[11px] text-slate-200"
+                            >
+                              {tag}
+                            </span>
+                          ))}
+                        </div>
                       </div>
                     </div>
                   </button>

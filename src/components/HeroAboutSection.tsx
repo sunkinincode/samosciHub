@@ -278,13 +278,6 @@ export function WhoWeAreSlide({
       <div className="mx-auto max-w-[1280px] w-full px-5 sm:px-8 lg:px-12 py-20 sm:py-28 space-y-16 sm:space-y-20">
         <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,0.95fr)_minmax(0,1.05fr)] gap-10 lg:gap-14 items-center">
           <div className="space-y-5 min-w-0">
-            <ScrollReveal>
-              <div className="inline-flex items-center gap-2 font-mono text-[11px] font-semibold tracking-wider text-slate-300">
-                <span className="h-2 w-2 bg-[var(--accent)]" />
-                <span>02 · SAMO SCI PSU · HAT YAI</span>
-              </div>
-            </ScrollReveal>
-
             <ScrollReveal variant="clip-up">
               <h2 className="font-display text-3xl sm:text-4xl lg:text-[2.75rem] font-bold tracking-[-0.025em] text-white leading-[1.15]">
                 {config.whoWeAreTitle}
@@ -292,7 +285,7 @@ export function WhoWeAreSlide({
             </ScrollReveal>
 
             <ScrollReveal delayMs={80}>
-              <p className="font-display text-lg sm:text-xl font-medium text-[var(--accent)] leading-snug">
+              <p className="font-display text-lg sm:text-xl font-medium text-[var(--accent)] leading-snug [text-wrap:balance]">
                 {config.whoWeAreSubtitle}
               </p>
             </ScrollReveal>
@@ -342,7 +335,7 @@ export function WhoWeAreSlide({
                 <div
                   role="group"
                   aria-label="เลือกจุดสำคัญบนแบบแปลนคณะวิทยาศาสตร์"
-                  className="flex flex-wrap gap-2"
+                  className="grid grid-cols-1 sm:grid-cols-2 gap-2"
                 >
                   {PLAZA_LANDMARKS.map((landmark) => {
                     const active = landmark.id === activeLandmarkId;
@@ -352,7 +345,7 @@ export function WhoWeAreSlide({
                         type="button"
                         aria-pressed={active}
                         onClick={() => setActiveLandmarkId(landmark.id)}
-                        className={`inline-flex min-h-[36px] items-center gap-1.5 border px-2.5 py-1 font-display text-xs active:scale-[0.97] transition-[transform,background-color,color,border-color] duration-150 ${
+                        className={`inline-flex min-h-[38px] items-center justify-start gap-2 border px-3 py-2 text-left font-display text-xs active:scale-[0.98] transition-[transform,background-color,color,border-color] duration-150 ${
                           active
                             ? "border-[var(--accent)] bg-[var(--accent)] text-[var(--ink-primary)] font-semibold"
                             : "border-[var(--border-dark)] bg-[var(--bg-surface)] text-slate-200 hover:border-white/45 hover:text-white"

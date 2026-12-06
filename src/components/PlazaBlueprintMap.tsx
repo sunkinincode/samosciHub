@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useCallback, useRef } from "react";
-import { Compass } from "lucide-react";
+import { ChevronLeft, ChevronRight, Compass } from "lucide-react";
 
 export interface PlazaLandmark {
   id: string;
@@ -67,8 +67,20 @@ export function PlazaBlueprintMap({
 }: PlazaBlueprintMapProps) {
   const frameRef = useRef<HTMLDivElement | null>(null);
 
-  const activeLandmark =
-    PLAZA_LANDMARKS.find((item) => item.id === activeId) || PLAZA_LANDMARKS[0];
+  const activeIndex = Math.max(
+    0,
+    PLAZA_LANDMARKS.findIndex((item) => item.id === activeId)
+  );
+  const activeLandmark = PLAZA_LANDMARKS[activeIndex] || PLAZA_LANDMARKS[0];
+
+  const handleStep = useCallback(
+    (delta: -1 | 1) => {
+      const nextIndex =
+        (activeIndex + delta + PLAZA_LANDMARKS.length) % PLAZA_LANDMARKS.length;
+      onSelect(PLAZA_LANDMARKS[nextIndex].id);
+    },
+    [activeIndex, onSelect]
+  );
 
   const handleMouseMove = useCallback((e: React.MouseEvent<HTMLDivElement>) => {
     const el = frameRef.current;
@@ -198,18 +210,45 @@ export function PlazaBlueprintMap({
 
       {/* Bottom Live Zone Caption Bar */}
       <div className="border-t border-[var(--border-dark)] bg-[var(--bg-surface)] px-4 py-3.5">
-        <div key={activeLandmark.id} className="space-y-1 animate-batch-swap">
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="font-mono text-[11px] font-bold text-[var(--accent)]">
-              [{activeLandmark.code}]
-            </span>
-            <h3 className="font-display text-sm sm:text-base font-bold text-white">
-              {activeLandmark.title}
-            </h3>
+        <div className="flex items-start justify-between gap-3">
+          <div key={activeLandmark.id} className="min-w-0 space-y-1 animate-batch-swap">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="font-mono text-[11px] font-bold text-[var(--accent)]">
+                [{activeLandmark.code}]
+              </span>
+              <h3 className="font-display text-sm sm:text-base font-bold text-white">
+                {activeLandmark.title}
+              </h3>
+            </div>
+            <p className="text-xs sm:text-sm text-[var(--ink-on-dark-muted)] leading-relaxed">
+              {activeLandmark.description}
+            </p>
           </div>
-          <p className="text-xs sm:text-sm text-[var(--ink-on-dark-muted)] leading-relaxed">
-            {activeLandmark.description}
-          </p>
+
+          <div className="flex items-center gap-2 shrink-0 pt-0.5">
+            <span className="font-mono text-[11px] tabular-nums text-slate-400">
+              {String(activeIndex + 1).padStart(2, "0")} /{" "}
+              {String(PLAZA_LANDMARKS.length).padStart(2, "0")}
+            </span>
+            <div className="inline-flex border border-[var(--border-dark)] bg-[var(--bg-ink)] divide-x divide-[var(--border-dark)]">
+              <button
+                type="button"
+                onClick={() => handleStep(-1)}
+                aria-label="โซนก่อนหน้า"
+                className="flex h-7 w-7 items-center justify-center text-slate-300 hover:bg-[var(--accent)] hover:text-[var(--ink-primary)] transition-colors duration-150"
+              >
+                <ChevronLeft className="h-3.5 w-3.5" />
+              </button>
+              <button
+                type="button"
+                onClick={() => handleStep(1)}
+                aria-label="โซนถัดไป"
+                className="flex h-7 w-7 items-center justify-center text-slate-300 hover:bg-[var(--accent)] hover:text-[var(--ink-primary)] transition-colors duration-150"
+              >
+                <ChevronRight className="h-3.5 w-3.5" />
+              </button>
+            </div>
+          </div>
         </div>
       </div>
     </div>

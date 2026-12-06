@@ -12,7 +12,6 @@ import {
 } from "@/components/HeroAboutSection";
 import { MembersSection } from "@/components/MembersSection";
 import { NAV_ITEMS, Navbar } from "@/components/Navbar";
-import { ScrollMinimap } from "@/components/ScrollMinimap";
 import { ServicesSection } from "@/components/ServicesSection";
 import { Member, ServiceWebsite, SiteConfig } from "@/types/hub";
 
@@ -144,13 +143,6 @@ export function SlideDeck({ config, members, services }: SlideDeckProps) {
       </main>
 
       <ContactSection config={config} />
-
-      <ScrollMinimap
-        activeSectionId={activeSectionId}
-        scrollProgress={scrollProgress}
-        onNavigate={scrollToSection}
-        onOpenCommand={() => setCommandOpen(true)}
-      />
 
       <CommandPalette
         open={commandOpen}

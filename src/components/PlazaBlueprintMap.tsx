@@ -136,51 +136,38 @@ export function PlazaBlueprintMap({
       onMouseLeave={handleMouseLeave}
       className="relative w-full border border-[var(--border-dark)] bg-[#06080D] transition-transform duration-300 ease-out will-change-transform"
     >
-      {/* Top HUD Metadata Strip */}
+      {/* Top Exhibition Plate Header */}
       <div className="flex items-center justify-between gap-3 border-b border-[var(--border-dark)] bg-[var(--bg-surface)] px-3.5 py-2">
         <div className="flex items-center gap-2 min-w-0">
-          <Compass className="h-3.5 w-3.5 shrink-0 text-[var(--accent)]" />
-          <span className="font-mono text-[11px] font-medium tracking-wider text-slate-300 truncate">
-            SITE PLAN · FACULTY OF SCIENCE PSU
+          <Compass className="h-3.5 w-3.5 shrink-0 text-slate-400" />
+          <span className="font-display text-xs font-medium text-slate-300 truncate">
+            แผนผังคณะวิทยาศาสตร์ ม.อ.
           </span>
         </div>
 
-        <div className="flex items-center gap-2 shrink-0">
-          <button
-            type="button"
-            onClick={() => setAutoTour((prev) => !prev)}
-            aria-pressed={autoTour}
-            aria-label={autoTour ? "หยุดทัวร์อัตโนมัติ" : "เปิดทัวร์อัตโนมัติ"}
-            className="inline-flex items-center gap-1 border border-[var(--border-dark)] bg-[var(--bg-ink)] px-2 py-0.5 font-mono text-[10px] text-slate-300 hover:border-[var(--accent)] hover:text-[var(--accent)] transition-colors duration-150"
-          >
-            {autoTour ? (
-              <>
-                <Pause className="h-2.5 w-2.5" />
-                <span>หยุดทัวร์</span>
-              </>
-            ) : (
-              <>
-                <Play className="h-2.5 w-2.5" />
-                <span>ทัวร์อัตโนมัติ</span>
-              </>
-            )}
-          </button>
-
-          <span className="shrink-0 bg-[var(--accent)] px-2 py-0.5 font-mono text-[11px] font-bold text-[var(--ink-primary)]">
-            {activeLandmark.code}
-          </span>
-        </div>
+        <button
+          type="button"
+          onClick={() => setAutoTour((prev) => !prev)}
+          aria-pressed={autoTour}
+          aria-label={autoTour ? "หยุดทัวร์อัตโนมัติ" : "เปิดทัวร์อัตโนมัติ"}
+          className="inline-flex shrink-0 items-center gap-1 border border-[var(--border-dark)] bg-[var(--bg-ink)] px-2.5 py-0.5 font-mono text-[10px] text-slate-300 hover:border-[var(--accent)] hover:text-[var(--accent)] transition-colors duration-150"
+        >
+          {autoTour ? (
+            <>
+              <Pause className="h-2.5 w-2.5" />
+              <span>หยุดทัวร์</span>
+            </>
+          ) : (
+            <>
+              <Play className="h-2.5 w-2.5" />
+              <span>ทัวร์อัตโนมัติ</span>
+            </>
+          )}
+        </button>
       </div>
 
       {/* Interactive Blueprint Viewport */}
       <div className="relative aspect-[16/10] w-full overflow-hidden bg-[#06080D]">
-        {autoTour && !isPaused && (
-          <span
-            key={activeLandmark.id}
-            aria-hidden="true"
-            className="pointer-events-none absolute top-0 inset-x-0 z-20 h-[2px] bg-[var(--accent)] animate-tour-progress"
-          />
-        )}
         {/* Crisp White-on-Black Line Art Blended Cleanly into Dark Surface */}
         <img
           src="/assets/plaza-blueprint.png"
@@ -188,28 +175,6 @@ export function PlazaBlueprintMap({
           loading="lazy"
           decoding="async"
           className="h-full w-full object-contain mix-blend-screen opacity-90 select-none pointer-events-none"
-        />
-
-        {/* Subtle Horizontal Blueprint Scan Sweep (GPU-only transform + opacity) */}
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 overflow-hidden"
-        >
-          <div className="h-full w-full animate-blueprint-scan">
-            <div className="h-12 w-full border-t border-[#FFE600]/70 bg-gradient-to-b from-[#FFE600]/15 to-transparent" />
-          </div>
-        </div>
-
-        {/* Active Landmark Crosshair Hairlines */}
-        <span
-          aria-hidden="true"
-          style={{ top: `${activeLandmark.y}%` }}
-          className="pointer-events-none absolute inset-x-0 h-[1px] bg-[#FFE600]/30 transition-[top] duration-300"
-        />
-        <span
-          aria-hidden="true"
-          style={{ left: `${activeLandmark.x}%` }}
-          className="pointer-events-none absolute inset-y-0 w-[1px] bg-[#FFE600]/30 transition-[left] duration-300"
         />
 
         {/* Interactive Hotspot Pins */}

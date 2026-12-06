@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useCallback, useEffect, useRef, useState } from "react";
-import { ChevronLeft, ChevronRight, Compass, Pause, Play } from "lucide-react";
+import { ChevronLeft, ChevronRight, Compass } from "lucide-react";
 
 export interface PlazaLandmark {
   id: string;
@@ -134,6 +134,8 @@ export function PlazaBlueprintMap({
       onMouseEnter={handleMouseEnter}
       onMouseMove={handleMouseMove}
       onMouseLeave={handleMouseLeave}
+      onFocus={() => setIsPaused(true)}
+      onBlur={() => setIsPaused(false)}
       className="relative w-full border border-[var(--border-dark)] bg-[#06080D] transition-transform duration-300 ease-out will-change-transform"
     >
       {/* Top Exhibition Plate Header */}
@@ -144,26 +146,6 @@ export function PlazaBlueprintMap({
             แผนผังคณะวิทยาศาสตร์ ม.อ.
           </span>
         </div>
-
-        <button
-          type="button"
-          onClick={() => setAutoTour((prev) => !prev)}
-          aria-pressed={autoTour}
-          aria-label={autoTour ? "หยุดทัวร์อัตโนมัติ" : "เปิดทัวร์อัตโนมัติ"}
-          className="inline-flex shrink-0 items-center gap-1 border border-[var(--border-dark)] bg-[var(--bg-ink)] px-2.5 py-0.5 font-mono text-[10px] text-slate-300 hover:border-[var(--accent)] hover:text-[var(--accent)] transition-colors duration-150"
-        >
-          {autoTour ? (
-            <>
-              <Pause className="h-2.5 w-2.5" />
-              <span>หยุดทัวร์</span>
-            </>
-          ) : (
-            <>
-              <Play className="h-2.5 w-2.5" />
-              <span>ทัวร์อัตโนมัติ</span>
-            </>
-          )}
-        </button>
       </div>
 
       {/* Interactive Blueprint Viewport */}

@@ -10,7 +10,6 @@ import {
   EyeOff,
   Globe,
   KeyRound,
-  LayoutDashboard,
   Loader2,
   Lock,
   LogOut,
@@ -153,10 +152,12 @@ function AdminConsoleInner() {
 
   if (checkingAuth) {
     return (
-      <div className="min-h-screen bg-[#080B11] flex items-center justify-center">
-        <div className="flex items-center gap-3 text-[#FFE600]">
-          <Loader2 className="h-6 w-6 animate-spin" />
-          <span className="font-mono text-sm">กำลังตรวจสอบสิทธิ์ระบบหลังบ้าน...</span>
+      <div className="min-h-screen bg-[#F4F4F0] bg-architectural-grid text-[#080B11] flex items-center justify-center p-4">
+        <div className="flex items-center gap-3 border border-[#080B11]/15 bg-white px-5 py-3.5 shadow-sm">
+          <Loader2 className="h-5 w-5 animate-spin text-[#080B11]" />
+          <span className="font-mono text-sm text-[#080B11]">
+            กำลังตรวจสอบสิทธิ์ระบบหลังบ้าน...
+          </span>
         </div>
       </div>
     );
@@ -164,17 +165,17 @@ function AdminConsoleInner() {
 
   if (!authenticated) {
     return (
-      <div className="min-h-screen bg-[#080B11] bg-architectural-grid-dark flex items-center justify-center p-4">
-        <div className="w-full max-w-md border border-white/15 border-t-2 border-t-[#FFE600] bg-[#0D131F] p-7 sm:p-8 shadow-[0_24px_80px_rgba(0,0,0,0.75)] space-y-6">
-          <div className="flex items-center justify-between border-b border-white/10 pb-4">
+      <div className="min-h-screen bg-[#F4F4F0] bg-architectural-grid text-[#080B11] flex items-center justify-center p-4">
+        <div className="w-full max-w-md border border-[#080B11]/15 border-t-4 border-t-[#FFE600] bg-white p-7 sm:p-8 shadow-[0_20px_60px_rgba(8,11,17,0.08)] space-y-6">
+          <div className="flex items-center justify-between border-b border-[#080B11]/12 pb-4">
             <img
-              src="/assets/logo-text-white.svg"
+              src="/assets/logo-text.svg"
               alt="SAMO SCI PSU"
               className="h-9 w-auto object-contain"
             />
             <Link
               href="/"
-              className="inline-flex items-center gap-1.5 text-xs text-slate-400 hover:text-[#FFE600]"
+              className="inline-flex items-center gap-1.5 font-display text-xs font-medium text-[#475569] hover:text-[#080B11] transition-colors"
             >
               <ArrowLeft className="h-3.5 w-3.5" />
               <span>กลับหน้าหลัก</span>
@@ -182,11 +183,13 @@ function AdminConsoleInner() {
           </div>
 
           <div>
-            <h1 className="font-display text-2xl font-bold text-white flex items-center gap-2.5">
-              <Lock className="h-5 w-5 text-[#FFE600]" />
+            <h1 className="font-display text-2xl font-bold text-[#080B11] flex items-center gap-2.5">
+              <span className="flex h-8 w-8 items-center justify-center bg-[#FFE600] text-[#080B11]">
+                <Lock className="h-4 w-4" />
+              </span>
               <span>เข้าสู่ระบบหลังบ้านสโมสร</span>
             </h1>
-            <p className="mt-1.5 text-sm text-slate-400">
+            <p className="mt-2 text-sm text-[#475569]">
               จัดการเว็บไซต์บริการ รายชื่อกรรมการ และช่องทางติดต่อ
             </p>
           </div>
@@ -195,7 +198,7 @@ function AdminConsoleInner() {
             <div>
               <label
                 htmlFor="admin-password"
-                className="block text-xs font-medium text-slate-300 mb-1.5"
+                className="block font-display text-xs font-semibold text-[#080B11] mb-1.5"
               >
                 รหัสผ่านผู้ดูแลระบบ
               </label>
@@ -207,13 +210,13 @@ function AdminConsoleInner() {
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="กรอกรหัสผ่านแอดมิน..."
-                  className="w-full border border-white/20 bg-[#080B11] pl-4 pr-11 py-3 text-sm text-white placeholder:text-slate-500 focus:border-[#FFE600] focus:outline-none"
+                  className="w-full border border-[#080B11]/20 bg-[#F4F4F0]/60 pl-4 pr-11 py-3 text-sm text-[#080B11] placeholder:text-slate-500 focus:border-[#080B11] focus:bg-white focus:outline-none transition-colors"
                 />
                 <button
                   type="button"
                   onClick={() => setShowPassword((prev) => !prev)}
                   aria-label={showPassword ? "ซ่อนรหัสผ่าน" : "แสดงรหัสผ่าน"}
-                  className="absolute right-2 top-1/2 -translate-y-1/2 flex h-8 w-8 items-center justify-center text-slate-400 hover:text-[#FFE600] transition-colors"
+                  className="absolute right-2 top-1/2 -translate-y-1/2 flex h-8 w-8 items-center justify-center text-[#475569] hover:text-[#080B11] transition-colors"
                 >
                   {showPassword ? (
                     <EyeOff className="h-4 w-4" />
@@ -225,7 +228,7 @@ function AdminConsoleInner() {
             </div>
 
             {loginError && (
-              <p className="border border-rose-400/35 bg-rose-500/10 px-3.5 py-2.5 text-xs text-rose-200">
+              <p className="border border-rose-500/35 bg-rose-50 px-3.5 py-2.5 text-xs font-medium text-rose-700">
                 {loginError}
               </p>
             )}
@@ -233,10 +236,12 @@ function AdminConsoleInner() {
             <button
               type="submit"
               disabled={loggingIn}
-              className="w-full inline-flex items-center justify-center gap-2 bg-[#FFE600] px-5 py-3 text-sm font-bold text-[#080B11] hover:bg-white disabled:opacity-50 transition-colors"
+              className="w-full inline-flex items-center justify-center gap-2 bg-[#080B11] px-5 py-3 font-display text-sm font-semibold text-[#FFE600] hover:bg-[#FFE600] hover:text-[#080B11] disabled:opacity-50 transition-colors"
             >
               {loggingIn && <Loader2 className="h-4 w-4 animate-spin" />}
-              <span>{loggingIn ? "กำลังเข้าสู่ระบบ..." : "เข้าสู่ระบบหลังบ้าน"}</span>
+              <span>
+                {loggingIn ? "กำลังเข้าสู่ระบบ..." : "เข้าสู่ระบบหลังบ้าน"}
+              </span>
             </button>
           </form>
         </div>
@@ -251,38 +256,185 @@ function AdminConsoleInner() {
   const subcommitteeCount =
     hubData?.members.filter((m) => m.group === "subcommittee").length ?? 0;
 
+  const navItems: {
+    id: AdminTab;
+    label: string;
+    icon: React.ReactNode;
+    count?: number;
+  }[] = [
+    {
+      id: "services",
+      label: "เว็บไซต์บริการ",
+      icon: <Globe className="h-4 w-4 shrink-0" />,
+      count: hubData?.services.length,
+    },
+    {
+      id: "members",
+      label: "ทำเนียบสโมสรฯ",
+      icon: <Users className="h-4 w-4 shrink-0" />,
+      count: hubData?.members.length,
+    },
+    {
+      id: "config",
+      label: "เนื้อหา & ช่องทางติดต่อ",
+      icon: <Settings className="h-4 w-4 shrink-0" />,
+    },
+    {
+      id: "security",
+      label: "รหัสผ่านแอดมิน",
+      icon: <KeyRound className="h-4 w-4 shrink-0" />,
+    },
+  ];
+
+  const activeNavMeta =
+    navItems.find((item) => item.id === activeTab) || navItems[0];
+
   return (
-    <div className="min-h-screen bg-[#080B11] bg-architectural-grid-dark text-slate-50 flex flex-col">
-      {/* Admin Topbar */}
-      <header className="sticky top-0 z-40 border-b border-white/15 bg-[#080B11]/[0.97] backdrop-blur-md">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
-          <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
-            <LayoutDashboard className="h-5 w-5 shrink-0 text-[#FFE600]" />
-            <h1 className="font-display font-bold text-white text-sm sm:text-base truncate">
-              SAMO SCI PSU · ระบบจัดการหลังบ้าน
-            </h1>
+    <div className="min-h-screen bg-[#F4F4F0] bg-architectural-grid text-[#080B11] flex flex-col">
+      {/* Desktop Fixed Left Sidebar */}
+      <aside className="hidden lg:flex lg:w-64 lg:flex-col lg:fixed lg:inset-y-0 bg-white border-r border-[#080B11]/12 z-30">
+        <div className="h-16 px-5 border-b border-[#080B11]/12 flex items-center justify-between gap-2">
+          <img
+            src="/assets/logo-text.svg"
+            alt="SAMO SCI PSU"
+            className="h-8 w-auto object-contain"
+          />
+          <span className="bg-[#FFE600] text-[#080B11] px-1.5 py-0.5 font-mono text-[10px] font-bold">
+            CMS
+          </span>
+        </div>
+
+        <nav
+          aria-label="หมวดหมู่การจัดการระบบหลังบ้าน"
+          className="flex-1 p-3 space-y-1 overflow-y-auto"
+        >
+          {navItems.map((item) => {
+            const active = item.id === activeTab;
+            return (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => setActiveTab(item.id)}
+                aria-current={active ? "page" : undefined}
+                className={`w-full flex items-center justify-between gap-2 px-3 py-2.5 font-display text-sm transition-colors ${
+                  active
+                    ? "bg-[#080B11] text-[#FFE600] font-semibold"
+                    : "text-[#475569] hover:bg-[#F4F4F0] hover:text-[#080B11] font-medium"
+                }`}
+              >
+                <span className="flex items-center gap-2.5 min-w-0">
+                  {item.icon}
+                  <span className="truncate">{item.label}</span>
+                </span>
+                {typeof item.count === "number" && (
+                  <span
+                    className={`font-mono text-[11px] tabular-nums px-1.5 py-0.5 ${
+                      active
+                        ? "bg-[#FFE600] text-[#080B11] font-bold"
+                        : "bg-[#F4F4F0] text-[#475569]"
+                    }`}
+                  >
+                    {item.count}
+                  </span>
+                )}
+              </button>
+            );
+          })}
+        </nav>
+
+        <div className="p-3 border-t border-[#080B11]/12 space-y-1.5">
+          <Link
+            href="/"
+            className="w-full flex items-center gap-2 border border-[#080B11]/15 bg-[#F4F4F0]/60 px-3 py-2 font-display text-xs font-medium text-[#080B11] hover:border-[#080B11] hover:bg-[#F4F4F0] transition-colors"
+          >
+            <ArrowLeft className="h-3.5 w-3.5 shrink-0" />
+            <span>ดูหน้าเว็บไซต์จริง</span>
+          </Link>
+
+          <button
+            type="button"
+            onClick={handleLogout}
+            className="w-full flex items-center gap-2 border border-rose-500/25 bg-rose-50 px-3 py-2 font-display text-xs font-medium text-rose-700 hover:bg-rose-100 transition-colors"
+          >
+            <LogOut className="h-3.5 w-3.5 shrink-0" />
+            <span>ออกจากระบบ</span>
+          </button>
+        </div>
+      </aside>
+
+      {/* Mobile / Tablet Sticky Header & Tabs */}
+      <header className="lg:hidden sticky top-0 z-30 bg-[#F4F4F0]/[0.96] backdrop-blur-md border-b border-[#080B11]/12">
+        <div className="h-14 px-4 flex items-center justify-between gap-2">
+          <div className="flex items-center gap-2 min-w-0">
+            <img
+              src="/assets/logo-text.svg"
+              alt="SAMO SCI PSU"
+              className="h-8 w-auto object-contain"
+            />
+            <span className="bg-[#FFE600] text-[#080B11] px-1.5 py-0.5 font-mono text-[10px] font-bold">
+              CMS
+            </span>
           </div>
 
           <div className="flex items-center gap-2 shrink-0">
             <Link
               href="/"
-              className="inline-flex min-h-[40px] items-center gap-1.5 border border-white/20 bg-[#0D131F] px-3 sm:px-3.5 py-2 font-mono text-xs font-medium text-slate-200 hover:border-[#FFE600] hover:text-[#FFE600] transition-colors"
+              className="inline-flex min-h-[38px] items-center gap-1.5 border border-[#080B11]/15 bg-white px-3 py-1.5 font-display text-xs font-medium text-[#080B11] hover:border-[#080B11] transition-colors"
             >
               <ArrowLeft className="h-3.5 w-3.5 shrink-0" />
-              <span className="hidden sm:inline">ดูหน้าเว็บไซต์จริง</span>
-              <span className="sm:hidden">หน้าเว็บ</span>
+              <span>หน้าเว็บ</span>
             </Link>
 
             <button
               type="button"
               onClick={handleLogout}
-              className="inline-flex min-h-[40px] items-center gap-1.5 border border-rose-400/35 bg-rose-500/10 px-3 sm:px-3.5 py-2 font-mono text-xs font-medium text-rose-200 hover:bg-rose-500/20 transition-colors"
+              className="inline-flex min-h-[38px] items-center gap-1.5 border border-rose-500/25 bg-rose-50 px-3 py-1.5 font-display text-xs font-medium text-rose-700 hover:bg-rose-100 transition-colors"
             >
               <LogOut className="h-3.5 w-3.5 shrink-0" />
-              <span className="hidden sm:inline">ออกจากระบบ</span>
-              <span className="sm:hidden">ออก</span>
+              <span>ออก</span>
             </button>
           </div>
+        </div>
+
+        <div
+          role="tablist"
+          aria-label="หมวดหมู่การจัดการระบบหลังบ้าน"
+          className="flex items-center gap-5 px-4 overflow-x-auto no-scrollbar border-t border-[#080B11]/10"
+        >
+          {navItems.map((item) => {
+            const active = item.id === activeTab;
+            return (
+              <button
+                key={item.id}
+                type="button"
+                role="tab"
+                aria-selected={active}
+                onClick={() => setActiveTab(item.id)}
+                className={`relative shrink-0 inline-flex items-center gap-1.5 py-2.5 font-display text-xs sm:text-sm whitespace-nowrap transition-colors ${
+                  active
+                    ? "font-semibold text-[#080B11]"
+                    : "font-medium text-[#475569] hover:text-[#080B11]"
+                }`}
+              >
+                <span>{item.label}</span>
+                {typeof item.count === "number" && (
+                  <span
+                    className={`font-mono text-[11px] tabular-nums ${
+                      active ? "text-[#080B11] font-bold" : "text-slate-400"
+                    }`}
+                  >
+                    {item.count}
+                  </span>
+                )}
+                {active && (
+                  <span
+                    aria-hidden="true"
+                    className="absolute inset-x-0 bottom-0 h-[2px] bg-[#080B11]"
+                  />
+                )}
+              </button>
+            );
+          })}
         </div>
       </header>
 
@@ -291,17 +443,11 @@ function AdminConsoleInner() {
         <div
           role="status"
           aria-live="polite"
-          className="fixed top-20 right-4 z-50 max-w-sm"
+          className="fixed top-4 right-4 z-50 max-w-sm"
         >
-          <div
-            className={`flex items-center gap-2.5 border px-4 py-3 text-sm shadow-2xl backdrop-blur-md ${
-              toast.type === "success"
-                ? "border-emerald-400/50 bg-[#0A1F1C]/95 text-emerald-200"
-                : "border-rose-400/50 bg-[#240B14]/95 text-rose-200"
-            }`}
-          >
+          <div className="flex items-center gap-2.5 border border-[#080B11] bg-[#080B11] px-4 py-3 text-sm text-white shadow-2xl">
             {toast.type === "success" ? (
-              <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-400" />
+              <CheckCircle2 className="h-4 w-4 shrink-0 text-[#FFE600]" />
             ) : (
               <XCircle className="h-4 w-4 shrink-0 text-rose-400" />
             )}
@@ -310,208 +456,119 @@ function AdminConsoleInner() {
         </div>
       )}
 
-      {/* Main Container */}
-      <main className="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8 py-6 sm:py-8 flex-1 space-y-6 sm:space-y-8">
-        {/* Overview KPI Telemetry Strip */}
-        {hubData && (
-          <section
-            aria-label="ภาพรวมข้อมูลระบบ"
-            className="grid grid-cols-2 lg:grid-cols-4 border border-white/15 bg-[#0D131F] divide-x divide-y lg:divide-y-0 divide-white/15"
-          >
-            <div className="p-4 sm:p-5">
-              <p className="font-display text-xs text-slate-400">
-                บริการที่เปิดใช้งาน
-              </p>
-              <p className="mt-1.5 font-mono text-xl sm:text-2xl font-bold text-[#FFE600] tabular-nums">
-                {activeServicesCount} / {hubData.services.length}
+      {/* Main Workspace */}
+      <main className="lg:pl-64 flex-1 min-w-0">
+        <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-10 py-6 sm:py-8 space-y-6">
+          {/* Workspace Header */}
+          <div className="flex flex-wrap items-end justify-between gap-3">
+            <div>
+              <h1 className="font-display text-2xl sm:text-3xl font-bold text-[#080B11] tracking-[-0.02em]">
+                {activeNavMeta.label}
+              </h1>
+              <p className="mt-1 text-xs sm:text-sm text-[#475569]">
+                ระบบจัดการข้อมูล SAMO SCI 69 · สโมสรนักศึกษาคณะวิทยาศาสตร์ ม.อ.
               </p>
             </div>
-            <div className="p-4 sm:p-5">
-              <p className="font-display text-xs text-slate-400">
-                กรรมการสโมสรฯ
-              </p>
-              <p className="mt-1.5 font-mono text-xl sm:text-2xl font-bold text-white tabular-nums">
-                {committeeCount}
-              </p>
-            </div>
-            <div className="p-4 sm:p-5">
-              <p className="font-display text-xs text-slate-400">
-                อนุกรรมการ
-              </p>
-              <p className="mt-1.5 font-mono text-xl sm:text-2xl font-bold text-white tabular-nums">
-                {subcommitteeCount}
-              </p>
-            </div>
-            <div className="p-4 sm:p-5">
-              <p className="font-display text-xs text-slate-400">
-                รุ่น LINE ที่ตั้งค่า
-              </p>
-              <p className="mt-1.5 font-mono text-xl sm:text-2xl font-bold text-white tabular-nums">
-                {hubData.siteConfig.lineBatches.length}
-              </p>
-            </div>
-          </section>
-        )}
+          </div>
 
-        {/* Architectural Underline Tab Bar */}
-        <div
-          role="tablist"
-          aria-label="หมวดหมู่การจัดการระบบหลังบ้าน"
-          className="flex items-center gap-6 overflow-x-auto no-scrollbar border-b border-white/15"
-        >
-          <button
-            type="button"
-            role="tab"
-            aria-selected={activeTab === "services"}
-            onClick={() => setActiveTab("services")}
-            className={`relative shrink-0 inline-flex items-center gap-2 pb-3 pt-1 font-display text-sm whitespace-nowrap transition-colors ${
-              activeTab === "services"
-                ? "font-semibold text-white"
-                : "font-medium text-slate-400 hover:text-slate-200"
-            }`}
-          >
-            <Globe className="h-4 w-4" />
-            <span>เว็บไซต์บริการ</span>
-            <span
-              className={`font-mono text-xs tabular-nums ${
-                activeTab === "services" ? "text-[#FFE600]" : "text-slate-500"
-              }`}
+          {/* Overview KPI Telemetry Strip */}
+          {hubData && (
+            <section
+              aria-label="ภาพรวมข้อมูลระบบ"
+              className="grid grid-cols-2 lg:grid-cols-4 border border-[#080B11]/12 bg-white divide-x divide-y lg:divide-y-0 divide-[#080B11]/12"
             >
-              {hubData?.services.length ?? 0}
-            </span>
-            {activeTab === "services" && (
-              <span
-                aria-hidden="true"
-                className="absolute inset-x-0 bottom-0 h-[2px] bg-[#FFE600]"
-              />
-            )}
-          </button>
+              <div className="p-4 sm:p-5 border-t-2 border-t-[#FFE600]">
+                <p className="font-display text-xs text-[#475569]">
+                  บริการที่เปิดใช้งาน
+                </p>
+                <p className="mt-1.5 font-mono text-xl sm:text-2xl font-bold text-[#080B11] tabular-nums">
+                  {activeServicesCount} / {hubData.services.length}
+                </p>
+              </div>
+              <div className="p-4 sm:p-5">
+                <p className="font-display text-xs text-[#475569]">
+                  กรรมการสโมสรฯ
+                </p>
+                <p className="mt-1.5 font-mono text-xl sm:text-2xl font-bold text-[#080B11] tabular-nums">
+                  {committeeCount}
+                </p>
+              </div>
+              <div className="p-4 sm:p-5">
+                <p className="font-display text-xs text-[#475569]">
+                  อนุกรรมการ
+                </p>
+                <p className="mt-1.5 font-mono text-xl sm:text-2xl font-bold text-[#080B11] tabular-nums">
+                  {subcommitteeCount}
+                </p>
+              </div>
+              <div className="p-4 sm:p-5">
+                <p className="font-display text-xs text-[#475569]">
+                  รุ่น LINE ที่ตั้งค่า
+                </p>
+                <p className="mt-1.5 font-mono text-xl sm:text-2xl font-bold text-[#080B11] tabular-nums">
+                  {hubData.siteConfig.lineBatches.length}
+                </p>
+              </div>
+            </section>
+          )}
 
-          <button
-            type="button"
-            role="tab"
-            aria-selected={activeTab === "members"}
-            onClick={() => setActiveTab("members")}
-            className={`relative shrink-0 inline-flex items-center gap-2 pb-3 pt-1 font-display text-sm whitespace-nowrap transition-colors ${
-              activeTab === "members"
-                ? "font-semibold text-white"
-                : "font-medium text-slate-400 hover:text-slate-200"
-            }`}
-          >
-            <Users className="h-4 w-4" />
-            <span>ทำเนียบสโมสรฯ</span>
-            <span
-              className={`font-mono text-xs tabular-nums ${
-                activeTab === "members" ? "text-[#FFE600]" : "text-slate-500"
-              }`}
-            >
-              {hubData?.members.length ?? 0}
-            </span>
-            {activeTab === "members" && (
-              <span
-                aria-hidden="true"
-                className="absolute inset-x-0 bottom-0 h-[2px] bg-[#FFE600]"
-              />
-            )}
-          </button>
-
-          <button
-            type="button"
-            role="tab"
-            aria-selected={activeTab === "config"}
-            onClick={() => setActiveTab("config")}
-            className={`relative shrink-0 inline-flex items-center gap-2 pb-3 pt-1 font-display text-sm whitespace-nowrap transition-colors ${
-              activeTab === "config"
-                ? "font-semibold text-white"
-                : "font-medium text-slate-400 hover:text-slate-200"
-            }`}
-          >
-            <Settings className="h-4 w-4" />
-            <span>เนื้อหา &amp; ช่องทางติดต่อ</span>
-            {activeTab === "config" && (
-              <span
-                aria-hidden="true"
-                className="absolute inset-x-0 bottom-0 h-[2px] bg-[#FFE600]"
-              />
-            )}
-          </button>
-
-          <button
-            type="button"
-            role="tab"
-            aria-selected={activeTab === "security"}
-            onClick={() => setActiveTab("security")}
-            className={`relative shrink-0 inline-flex items-center gap-2 pb-3 pt-1 font-display text-sm whitespace-nowrap transition-colors ${
-              activeTab === "security"
-                ? "font-semibold text-white"
-                : "font-medium text-slate-400 hover:text-slate-200"
-            }`}
-          >
-            <KeyRound className="h-4 w-4" />
-            <span>รหัสผ่านแอดมิน</span>
-            {activeTab === "security" && (
-              <span
-                aria-hidden="true"
-                className="absolute inset-x-0 bottom-0 h-[2px] bg-[#FFE600]"
-              />
-            )}
-          </button>
-        </div>
-
-        {/* Active Tab Content */}
-        {!hubData ? (
-          loadError ? (
-            <div className="border border-rose-400/35 bg-[#0D131F] p-8 text-center space-y-4">
-              <p className="text-sm text-rose-200">{loadError}</p>
-              <button
-                type="button"
-                onClick={() => void loadHubData()}
-                className="inline-flex items-center gap-2 bg-[#FFE600] px-5 py-2.5 text-xs font-bold text-[#080B11] hover:bg-white transition-colors"
-              >
-                <span>ลองโหลดใหม่</span>
-              </button>
-            </div>
+          {/* Active Tab Content */}
+          {!hubData ? (
+            loadError ? (
+              <div className="border border-[#080B11]/15 bg-white p-8 text-center space-y-4">
+                <p className="text-sm font-medium text-rose-700">{loadError}</p>
+                <button
+                  type="button"
+                  onClick={() => void loadHubData()}
+                  className="inline-flex items-center gap-2 bg-[#080B11] px-5 py-2.5 text-xs font-bold text-[#FFE600] hover:bg-[#FFE600] hover:text-[#080B11] transition-colors"
+                >
+                  <span>ลองโหลดใหม่</span>
+                </button>
+              </div>
+            ) : (
+              <div className="border border-[#080B11]/12 bg-white py-16 flex items-center justify-center text-[#080B11] gap-2">
+                <Loader2 className="h-5 w-5 animate-spin" />
+                <span className="font-mono text-sm">กำลังโหลดข้อมูล...</span>
+              </div>
+            )
           ) : (
-            <div className="py-16 flex items-center justify-center text-[#FFE600] gap-2">
-              <Loader2 className="h-5 w-5 animate-spin" />
-              <span className="font-mono text-sm">กำลังโหลดข้อมูล...</span>
-            </div>
-          )
-        ) : (
-          <>
-            {activeTab === "services" && (
-              <ServicesTab
-                services={hubData.services}
-                onUpdated={(services) =>
-                  setHubData((prev) => (prev ? { ...prev, services } : prev))
-                }
-                onNotify={notify}
-              />
-            )}
+            <>
+              {activeTab === "services" && (
+                <ServicesTab
+                  services={hubData.services}
+                  onUpdated={(services) =>
+                    setHubData((prev) => (prev ? { ...prev, services } : prev))
+                  }
+                  onNotify={notify}
+                />
+              )}
 
-            {activeTab === "members" && (
-              <MembersTab
-                members={hubData.members}
-                onUpdated={(members) =>
-                  setHubData((prev) => (prev ? { ...prev, members } : prev))
-                }
-                onNotify={notify}
-              />
-            )}
+              {activeTab === "members" && (
+                <MembersTab
+                  members={hubData.members}
+                  onUpdated={(members) =>
+                    setHubData((prev) => (prev ? { ...prev, members } : prev))
+                  }
+                  onNotify={notify}
+                />
+              )}
 
-            {activeTab === "config" && (
-              <SiteConfigTab
-                config={hubData.siteConfig}
-                onUpdated={(siteConfig) =>
-                  setHubData((prev) => (prev ? { ...prev, siteConfig } : prev))
-                }
-                onNotify={notify}
-              />
-            )}
+              {activeTab === "config" && (
+                <SiteConfigTab
+                  config={hubData.siteConfig}
+                  onUpdated={(siteConfig) =>
+                    setHubData((prev) =>
+                      prev ? { ...prev, siteConfig } : prev
+                    )
+                  }
+                  onNotify={notify}
+                />
+              )}
 
-            {activeTab === "security" && <SecurityTab onNotify={notify} />}
-          </>
-        )}
+              {activeTab === "security" && <SecurityTab onNotify={notify} />}
+            </>
+          )}
+        </div>
       </main>
     </div>
   );
@@ -521,7 +578,7 @@ export default function AdminPage() {
   return (
     <Suspense
       fallback={
-        <div className="min-h-screen bg-[#080B11] flex items-center justify-center text-[#FFE600]">
+        <div className="min-h-screen bg-[#F4F4F0] bg-architectural-grid flex items-center justify-center text-[#080B11]">
           <Loader2 className="h-6 w-6 animate-spin" />
         </div>
       }

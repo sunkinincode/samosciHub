@@ -13,7 +13,6 @@ import {
 } from "@/components/HeroAboutSection";
 import { MembersSection } from "@/components/MembersSection";
 import { NAV_ITEMS, Navbar } from "@/components/Navbar";
-import { PixelDissolveDivider } from "@/components/PixelDissolveDivider";
 import { ScrollMinimap } from "@/components/ScrollMinimap";
 import { ServicesSection } from "@/components/ServicesSection";
 import { Member, ServiceWebsite, SiteConfig } from "@/types/hub";
@@ -140,16 +139,10 @@ export function SlideDeck({ config, members, services }: SlideDeckProps) {
           serviceCount={services.length}
         />
 
-        <PixelDissolveDivider from="ink" to="paper" />
-
         <MembersSection members={members} />
-
-        <PixelDissolveDivider from="paper" to="ink" />
 
         <ServicesSection services={services} />
       </main>
-
-      <PixelDissolveDivider from="ink" to="paper" />
 
       <ContactSection config={config} />
 

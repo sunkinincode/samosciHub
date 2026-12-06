@@ -16,7 +16,7 @@ export interface PlazaLandmark {
 export const PLAZA_LANDMARKS: PlazaLandmark[] = [
   {
     id: "pumpkin",
-    code: "Z-01",
+    code: "01",
     shortLabel: "ตึกฟักทอง",
     title: "ตึกฟักทอง (ลานแปดเหลี่ยม)",
     description:
@@ -26,7 +26,7 @@ export const PLAZA_LANDMARKS: PlazaLandmark[] = [
   },
   {
     id: "academic",
-    code: "Z-02",
+    code: "02",
     shortLabel: "กลุ่มอาคารเรียน",
     title: "กลุ่มอาคารเรียนและห้องปฏิบัติการ",
     description:
@@ -36,7 +36,7 @@ export const PLAZA_LANDMARKS: PlazaLandmark[] = [
   },
   {
     id: "activity",
-    code: "Z-03",
+    code: "03",
     shortLabel: "โซนกิจกรรม & ภาควิชา",
     title: "โซนอาคารภาควิชาและกิจกรรมนักศึกษา",
     description:
@@ -46,7 +46,7 @@ export const PLAZA_LANDMARKS: PlazaLandmark[] = [
   },
   {
     id: "plaza",
-    code: "Z-04",
+    code: "04",
     shortLabel: "สะพานและลานหน้าคณะ",
     title: "ลานหน้าคณะและสะพานข้ามสระ",
     description:
@@ -213,8 +213,8 @@ export function PlazaBlueprintMap({
         <div className="flex items-start justify-between gap-3">
           <div key={activeLandmark.id} className="min-w-0 space-y-1 animate-batch-swap">
             <div className="flex flex-wrap items-center gap-2">
-              <span className="font-mono text-[11px] font-bold text-[var(--accent)]">
-                [{activeLandmark.code}]
+              <span className="font-mono text-xs font-bold text-[var(--accent)]">
+                {activeLandmark.code}
               </span>
               <h3 className="font-display text-sm sm:text-base font-bold text-white">
                 {activeLandmark.title}

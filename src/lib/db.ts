@@ -58,27 +58,38 @@ export async function getPublicHubData(): Promise<PublicHubData> {
   };
 }
 
-export async function saveDb(nextDb: HubDatabase): Promise<HubDatabase> {
+async function writeToDisk(nextDb: HubDatabase): Promise<HubDatabase> {
   const payload: HubDatabase = {
     ...nextDb,
     updatedAt: new Date().toISOString(),
   };
 
-  writeQueue = writeQueue.then(async () => {
-    await fs.mkdir(DATA_DIR, { recursive: true });
-    const tempFile = `${DB_FILE}.tmp`;
-    await fs.writeFile(tempFile, JSON.stringify(payload, null, 2), "utf8");
-    await fs.rename(tempFile, DB_FILE);
-  });
-
-  await writeQueue;
+  await fs.mkdir(DATA_DIR, { recursive: true });
+  const tempFile = `${DB_FILE}.tmp`;
+  await fs.writeFile(tempFile, JSON.stringify(payload, null, 2), "utf8");
+  await fs.rename(tempFile, DB_FILE);
   return payload;
+}
+
+function enqueueWrite<T>(task: () => Promise<T>): Promise<T> {
+  const next = writeQueue.then(task);
+  writeQueue = next.then(
+    () => undefined,
+    () => undefined
+  );
+  return next;
+}
+
+export async function saveDb(nextDb: HubDatabase): Promise<HubDatabase> {
+  return enqueueWrite(() => writeToDisk(nextDb));
 }
 
 export async function updateDb(
   updater: (current: HubDatabase) => HubDatabase | Promise<HubDatabase>
 ): Promise<HubDatabase> {
-  const current = await getDb();
-  const updated = await updater(current);
-  return saveDb(updated);
+  return enqueueWrite(async () => {
+    const current = await getDb();
+    const updated = await updater(current);
+    return writeToDisk(updated);
+  });
 }

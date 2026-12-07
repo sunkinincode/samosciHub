@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { isAdminAuthenticated } from "@/lib/auth";
 import { updateDb } from "@/lib/db";
+import { sanitizeImageUrl, sanitizeSocialContact } from "@/lib/url-safety";
 import { Member, MemberGroup } from "@/types/hub";
 
 export const dynamic = "force-dynamic";
@@ -40,11 +41,11 @@ export async function POST(request: Request) {
         yearAndMajor: body.yearAndMajor?.trim() || "คณะวิทยาศาสตร์ ม.อ.",
         bio: body.bio?.trim() || "",
         quote: body.quote?.trim() || "",
-        imageUrl: body.imageUrl?.trim() || "/assets/members/member-1.svg",
+        imageUrl: sanitizeImageUrl(body.imageUrl, "/assets/members/member-1.svg"),
         order: typeof body.order === "number" ? body.order : nextOrder,
         contacts: {
-          instagram: body.contacts?.instagram?.trim() || "",
-          facebook: body.contacts?.facebook?.trim() || "",
+          instagram: sanitizeSocialContact(body.contacts?.instagram),
+          facebook: sanitizeSocialContact(body.contacts?.facebook),
           line: body.contacts?.line?.trim() || "",
           email: body.contacts?.email?.trim() || "",
         },
@@ -81,6 +82,14 @@ export async function PUT(request: Request) {
         members: body.members!.map((m) => ({
           ...m,
           group: normalizeGroup(m.group),
+          imageUrl: sanitizeImageUrl(m.imageUrl, "/assets/members/member-1.svg"),
+          contacts: {
+            ...m.contacts,
+            instagram: sanitizeSocialContact(m.contacts?.instagram),
+            facebook: sanitizeSocialContact(m.contacts?.facebook),
+            line: m.contacts?.line?.trim() || "",
+            email: m.contacts?.email?.trim() || "",
+          },
         })),
       }));
       return NextResponse.json({
@@ -118,10 +127,29 @@ export async function PUT(request: Request) {
               quote: item.quote !== undefined ? item.quote.trim() : mem.quote,
               imageUrl:
                 item.imageUrl !== undefined && item.imageUrl.trim()
-                  ? item.imageUrl.trim()
+                  ? sanitizeImageUrl(item.imageUrl, mem.imageUrl)
                   : mem.imageUrl,
               contacts: item.contacts
-                ? { ...mem.contacts, ...item.contacts }
+                ? {
+                    ...mem.contacts,
+                    ...item.contacts,
+                    instagram:
+                      item.contacts.instagram !== undefined
+                        ? sanitizeSocialContact(item.contacts.instagram)
+                        : mem.contacts.instagram,
+                    facebook:
+                      item.contacts.facebook !== undefined
+                        ? sanitizeSocialContact(item.contacts.facebook)
+                        : mem.contacts.facebook,
+                    line:
+                      item.contacts.line !== undefined
+                        ? item.contacts.line.trim()
+                        : mem.contacts.line,
+                    email:
+                      item.contacts.email !== undefined
+                        ? item.contacts.email.trim()
+                        : mem.contacts.email,
+                  }
                 : mem.contacts,
             }
           : mem

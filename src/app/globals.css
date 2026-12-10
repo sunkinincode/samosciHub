@@ -1,44 +1,76 @@
+/* Hallmark · v2.0.0 · genre: editorial · theme: Clean Swiss Editorial (SAMO SCI 69) · depth: full */
+/* Floor: semantic :root tokens, overflow-x: clip, no transition: all, :focus-visible instant, prefers-reduced-motion */
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
 :root {
-  --signal-yellow: #ffe600;
-  --navy-black: #080b11;
-  --navy-surface: #0d131f;
-  --off-white: #f4f4f0;
-  --card-white: #ffffff;
+  --bg-paper: #f4f4f0;
+  --bg-card: #ffffff;
+  --bg-ink: #080b11;
+  --bg-surface: #0d131f;
+  --accent: #ffe600;
+  --ink-primary: #080b11;
+  --ink-secondary: #475569;
+  --ink-on-dark: #ffffff;
+  --ink-on-dark-muted: #cbd5e1;
+  --border-light: rgba(8, 11, 17, 0.12);
+  --border-dark: rgba(255, 255, 255, 0.14);
 }
 
-html,
+html {
+  scroll-behavior: smooth;
+  overflow-x: clip;
+}
+
 body {
-  background-color: #080b11;
-  color: #ffffff;
+  overflow-x: clip;
+  background-color: var(--bg-paper);
+  color: var(--ink-primary);
   font-feature-settings: "ss01", "ss02";
-  color-scheme: dark;
 }
 
 ::selection {
-  background-color: #ffe600;
-  color: #080b11;
+  background-color: var(--accent);
+  color: var(--ink-primary);
 }
 
-/* Custom architectural scrollbar for inner modal/fallback areas */
+h1,
+h2,
+h3,
+h4 {
+  text-wrap: balance;
+  overflow-wrap: break-word;
+  min-width: 0;
+}
+
+p {
+  text-wrap: pretty;
+}
+
+:focus-visible {
+  outline: 2px solid var(--bg-ink);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 4px var(--accent);
+}
+
+/* Custom architectural scrollbar */
 ::-webkit-scrollbar {
   width: 6px;
   height: 6px;
 }
 
 ::-webkit-scrollbar-track {
-  background: #080b11;
+  background: var(--bg-ink);
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #1f2937;
+  background: #334155;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #ffe600;
+  background: var(--accent);
 }
 
 /* Full-screen SAMO SCI 69 Logo Zoom & Fade intro animation */
@@ -79,50 +111,303 @@ body {
   animation: overlayFadeOut 2.4s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
-/* Slide entrance & deck curtain utilities */
-@keyframes slideReveal {
+@keyframes cardSwapIn {
   0% {
     opacity: 0;
-    transform: translateY(18px);
+    transform: translate3d(0, 10px, 0);
   }
   100% {
     opacity: 1;
-    transform: translateY(0);
+    transform: translate3d(0, 0, 0);
   }
 }
 
-.animate-slide-reveal {
+.animate-card-swap {
+  animation: cardSwapIn 360ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@keyframes modalBackdropIn {
+  0% {
+    opacity: 0;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+
+.animate-modal-backdrop {
+  animation: modalBackdropIn 220ms ease-out both;
+}
+
+@keyframes modalBackdropOut {
+  0% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+.animate-modal-backdrop-out {
+  animation: modalBackdropOut 180ms ease-in both;
+}
+
+@keyframes modalPanelIn {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 12px, 0) scale(0.97);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+.animate-modal-panel {
+  animation: modalPanelIn 280ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@keyframes modalPanelOut {
+  0% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(0, 10px, 0) scale(0.97);
+  }
+}
+
+.animate-modal-panel-out {
+  animation: modalPanelOut 180ms cubic-bezier(0.4, 0, 1, 1) both;
+}
+
+@keyframes modalMediaIn {
+  0% {
+    opacity: 0;
+    transform: scale(1.05);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.animate-modal-media {
+  animation: modalMediaIn 420ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@keyframes modalContentIn {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 14px, 0);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.animate-modal-content {
+  animation: modalContentIn 360ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@keyframes copyPop {
+  0% {
+    opacity: 0;
+    transform: scale(0.75);
+  }
+  60% {
+    opacity: 1;
+    transform: scale(1.12);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.animate-copy-pop {
+  animation: copyPop 240ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@keyframes batchSwap {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 4px, 0);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.animate-batch-swap {
+  animation: batchSwap 220ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.shutter-clip-hidden {
+  clip-path: inset(0 0 100% 0);
   opacity: 0;
-  animation: slideReveal 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
-.delay-100 {
-  animation-delay: 120ms;
+.shutter-clip-visible {
+  clip-path: inset(0 0 0% 0);
+  opacity: 1;
+  transition:
+    clip-path 680ms cubic-bezier(0.16, 1, 0.3, 1),
+    opacity 420ms ease-out;
 }
 
-.delay-200 {
-  animation-delay: 240ms;
+.service-spotlight {
+  background: radial-gradient(
+    300px circle at var(--mx, 50%) var(--my, 50%),
+    rgba(255, 230, 0, 0.13),
+    transparent 70%
+  );
+  transition: opacity 220ms ease-out;
 }
 
-.delay-300 {
-  animation-delay: 360ms;
+@keyframes arrowBob {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(0, 3px, 0);
+  }
 }
 
-.slide-curtain {
-  transition: transform 700ms cubic-bezier(0.22, 1, 0.36, 1),
-    opacity 620ms cubic-bezier(0.22, 1, 0.36, 1);
+.animate-arrow-bob {
+  animation: arrowBob 2.2s ease-in-out infinite;
+}
+
+@keyframes cadIntroScan {
+  0% {
+    transform: translate3d(0, -100%, 0);
+    opacity: 0;
+  }
+  15% {
+    opacity: 0.9;
+  }
+  85% {
+    opacity: 0.9;
+  }
+  100% {
+    transform: translate3d(0, 100%, 0);
+    opacity: 0;
+  }
+}
+
+.animate-cad-intro-scan {
+  animation: cadIntroScan 1.6s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  will-change: transform, opacity;
+}
+
+@keyframes vortexSpinCW {
+  0% {
+    transform: rotate(0deg);
+  }
+  100% {
+    transform: rotate(360deg);
+  }
+}
+
+.animate-vortex-cw {
+  transform-origin: center;
+  animation: vortexSpinCW 36s linear infinite;
+  will-change: transform;
+}
+
+@keyframes vortexSpinCCW {
+  0% {
+    transform: rotate(360deg);
+  }
+  100% {
+    transform: rotate(0deg);
+  }
+}
+
+.animate-vortex-ccw {
+  transform-origin: center;
+  animation: vortexSpinCCW 28s linear infinite;
+  will-change: transform;
+}
+
+@keyframes hotspotPing {
+  0% {
+    transform: scale(1);
+    opacity: 0.78;
+  }
+  100% {
+    transform: scale(2.4);
+    opacity: 0;
+  }
+}
+
+.animate-hotspot-ping {
+  animation: hotspotPing 1.9s cubic-bezier(0.16, 1, 0.3, 1) infinite;
   will-change: transform, opacity;
 }
 
 @media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
   .animate-logo-zoom,
   .animate-intro-overlay,
-  .animate-slide-reveal {
-    animation: none;
-    opacity: 1;
-    transform: none;
+  .animate-card-swap,
+  .animate-modal-backdrop,
+  .animate-modal-backdrop-out,
+  .animate-modal-panel,
+  .animate-modal-panel-out,
+  .animate-modal-media,
+  .animate-modal-content,
+  .animate-copy-pop,
+  .animate-batch-swap,
+  .animate-arrow-bob,
+  .animate-cad-intro-scan,
+  .animate-vortex-cw,
+  .animate-vortex-ccw {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
   }
-  .slide-curtain {
-    transition-duration: 150ms;
+  .animate-hotspot-ping {
+    animation: none !important;
+    opacity: 0 !important;
   }
+  .shutter-clip-hidden {
+    clip-path: none !important;
+    opacity: 1 !important;
+  }
+}
+
+.bg-architectural-grid {
+  background-image: linear-gradient(
+      to right,
+      rgba(8, 11, 17, 0.045) 1px,
+      transparent 1px
+    ),
+    linear-gradient(to bottom, rgba(8, 11, 17, 0.045) 1px, transparent 1px);
+  background-size: 64px 64px;
+}
+
+.bg-architectural-grid-dark {
+  background-image: linear-gradient(
+      to right,
+      rgba(255, 255, 255, 0.04) 1px,
+      transparent 1px
+    ),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.04) 1px, transparent 1px);
+  background-size: 48px 48px;
+}
+
+.no-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
 }

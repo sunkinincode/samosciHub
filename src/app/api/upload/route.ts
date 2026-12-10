@@ -11,7 +11,6 @@ const ALLOWED_TYPES: Record<string, string> = {
   "image/jpg": ".jpg",
   "image/webp": ".webp",
   "image/gif": ".gif",
-  "image/svg+xml": ".svg",
 };
 
 const MAX_BYTES = 8 * 1024 * 1024; // 8 MB
@@ -29,6 +28,10 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: "ไม่พบไฟล์ที่อัปโหลด" }, { status: 400 });
     }
 
+    if (file.size <= 0) {
+      return NextResponse.json({ error: "ไฟล์รูปภาพว่างเปล่า" }, { status: 400 });
+    }
+
     if (file.size > MAX_BYTES) {
       return NextResponse.json(
         { error: "ไฟล์รูปภาพต้องมีขนาดไม่เกิน 8 MB" },
@@ -36,14 +39,11 @@ export async function POST(request: Request) {
       );
     }
 
-    const extFromMime = ALLOWED_TYPES[file.type];
-    const origExt = path.extname(file.name).toLowerCase();
-    const validExts = [".png", ".jpg", ".jpeg", ".webp", ".gif", ".svg"];
-    const ext = extFromMime || (validExts.includes(origExt) ? origExt : "");
+    const ext = ALLOWED_TYPES[file.type.toLowerCase()];
 
     if (!ext) {
       return NextResponse.json(
-        { error: "รองรับเฉพาะไฟล์รูปภาพ (.png, .jpg, .webp, .gif, .svg)" },
+        { error: "รองรับเฉพาะไฟล์รูปภาพ (.png, .jpg, .webp, .gif)" },
         { status: 400 }
       );
     }

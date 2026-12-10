@@ -1,12 +1,19 @@
 import fs from "fs/promises";
 import path from "path";
 import { INITIAL_HUB_DATA } from "@/lib/seed-data";
-import { HubDatabase, PublicHubData } from "@/types/hub";
+import { HubDatabase, Member, PublicHubData } from "@/types/hub";
 
 const DATA_DIR = path.join(process.cwd(), "data");
 const DB_FILE = path.join(DATA_DIR, "hub-data.json");
 
 let writeQueue: Promise<void> = Promise.resolve();
+
+function normalizeMember(member: Member): Member {
+  return {
+    ...member,
+    group: member.group === "subcommittee" ? "subcommittee" : "committee",
+  };
+}
 
 async function ensureDbFile(): Promise<HubDatabase> {
   await fs.mkdir(DATA_DIR, { recursive: true });
@@ -21,7 +28,9 @@ async function ensureDbFile(): Promise<HubDatabase> {
         whatWeDoItems: parsed.siteConfig?.whatWeDoItems ?? INITIAL_HUB_DATA.siteConfig.whatWeDoItems,
         lineBatches: parsed.siteConfig?.lineBatches ?? INITIAL_HUB_DATA.siteConfig.lineBatches,
       },
-      members: Array.isArray(parsed.members) ? parsed.members : INITIAL_HUB_DATA.members,
+      members: Array.isArray(parsed.members)
+        ? parsed.members.map(normalizeMember)
+        : INITIAL_HUB_DATA.members.map(normalizeMember),
       services: Array.isArray(parsed.services) ? parsed.services : INITIAL_HUB_DATA.services,
       adminPassword: parsed.adminPassword || INITIAL_HUB_DATA.adminPassword,
       updatedAt: parsed.updatedAt || INITIAL_HUB_DATA.updatedAt,
@@ -49,27 +58,38 @@ export async function getPublicHubData(): Promise<PublicHubData> {
   };
 }
 
-export async function saveDb(nextDb: HubDatabase): Promise<HubDatabase> {
+async function writeToDisk(nextDb: HubDatabase): Promise<HubDatabase> {
   const payload: HubDatabase = {
     ...nextDb,
     updatedAt: new Date().toISOString(),
   };
 
-  writeQueue = writeQueue.then(async () => {
-    await fs.mkdir(DATA_DIR, { recursive: true });
-    const tempFile = `${DB_FILE}.tmp`;
-    await fs.writeFile(tempFile, JSON.stringify(payload, null, 2), "utf8");
-    await fs.rename(tempFile, DB_FILE);
-  });
-
-  await writeQueue;
+  await fs.mkdir(DATA_DIR, { recursive: true });
+  const tempFile = `${DB_FILE}.tmp`;
+  await fs.writeFile(tempFile, JSON.stringify(payload, null, 2), "utf8");
+  await fs.rename(tempFile, DB_FILE);
   return payload;
+}
+
+function enqueueWrite<T>(task: () => Promise<T>): Promise<T> {
+  const next = writeQueue.then(task);
+  writeQueue = next.then(
+    () => undefined,
+    () => undefined
+  );
+  return next;
+}
+
+export async function saveDb(nextDb: HubDatabase): Promise<HubDatabase> {
+  return enqueueWrite(() => writeToDisk(nextDb));
 }
 
 export async function updateDb(
   updater: (current: HubDatabase) => HubDatabase | Promise<HubDatabase>
 ): Promise<HubDatabase> {
-  const current = await getDb();
-  const updated = await updater(current);
-  return saveDb(updated);
+  return enqueueWrite(async () => {
+    const current = await getDb();
+    const updated = await updater(current);
+    return writeToDisk(updated);
+  });
 }

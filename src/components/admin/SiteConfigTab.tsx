@@ -45,6 +45,11 @@ export function SiteConfigTab({
   };
 
   const removeBatch = (idx: number) => {
+    const batch = form.lineBatches[idx];
+    if (!batch) return;
+    if (!window.confirm(`ต้องการลบรุ่น LINE "${batch.title}" ใช่หรือไม่?`)) {
+      return;
+    }
     setForm({
       ...form,
       lineBatches: form.lineBatches.filter((_, i) => i !== idx),
@@ -68,6 +73,7 @@ export function SiteConfigTab({
         onNotify("error", data.error || "บันทึกการตั้งค่าไม่สำเร็จ");
         return;
       }
+      setForm(data.siteConfig);
       onUpdated(data.siteConfig);
       onNotify("success", "บันทึกเนื้อหาเว็บไซต์และช่องทางติดต่อเรียบร้อยแล้ว");
     } catch {
@@ -77,39 +83,30 @@ export function SiteConfigTab({
     }
   };
 
+  const hasUnsavedChanges = JSON.stringify(form) !== JSON.stringify(config);
+
   return (
-    <form onSubmit={handleSave} className="space-y-8">
+    <form onSubmit={handleSave} className="space-y-6">
       {/* Hero & Who We Are */}
-      <div className="rounded-2xl border border-sky-400/20 bg-[#0B1120] p-6 space-y-5">
-        <h2 className="text-lg font-bold text-white border-b border-sky-400/15 pb-3">
+      <div className="border border-[#080B11]/[0.12] bg-white p-6 space-y-5">
+        <h2 className="font-display text-lg font-bold text-[#080B11] border-b border-[#080B11]/[0.12] pb-3">
           ส่วนเปิดตัวหน้าแรก &amp; แนะนำ &ldquo;เราคือใคร&rdquo;
         </h2>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div>
-            <label className="block text-xs font-medium text-slate-300 mb-1.5">
-              ข้อความป้ายด้านบน (Hero Badge)
-            </label>
-            <input
-              type="text"
-              value={form.heroBadge}
-              onChange={(e) => setForm({ ...form, heroBadge: e.target.value })}
-              className="w-full rounded-xl border border-sky-400/25 bg-[#060911] px-3.5 py-2.5 text-sm text-white focus:border-yellow-400 focus:outline-none"
-            />
-          </div>
-          <div>
-            <label className="block text-xs font-medium text-slate-300 mb-1.5">
+            <label className="block font-display text-xs font-semibold text-[#080B11] mb-1.5">
               หัวข้อหลัก (Hero Title)
             </label>
             <input
               type="text"
               value={form.heroTitle}
               onChange={(e) => setForm({ ...form, heroTitle: e.target.value })}
-              className="w-full rounded-xl border border-sky-400/25 bg-[#060911] px-3.5 py-2.5 text-sm text-white focus:border-yellow-400 focus:outline-none"
+              className="w-full border border-[#080B11]/20 bg-[#F4F4F0]/60 px-3.5 py-2.5 text-sm text-[#080B11] focus:border-[#080B11] focus:bg-white focus:outline-none transition-colors"
             />
           </div>
           <div>
-            <label className="block text-xs font-medium text-slate-300 mb-1.5">
+            <label className="block font-display text-xs font-semibold text-[#080B11] mb-1.5">
               หัวข้อรอง (Hero Subtitle)
             </label>
             <input
@@ -118,11 +115,11 @@ export function SiteConfigTab({
               onChange={(e) =>
                 setForm({ ...form, heroSubtitle: e.target.value })
               }
-              className="w-full rounded-xl border border-sky-400/25 bg-[#060911] px-3.5 py-2.5 text-sm text-white focus:border-yellow-400 focus:outline-none"
+              className="w-full border border-[#080B11]/20 bg-[#F4F4F0]/60 px-3.5 py-2.5 text-sm text-[#080B11] focus:border-[#080B11] focus:bg-white focus:outline-none transition-colors"
             />
           </div>
-          <div>
-            <label className="block text-xs font-medium text-slate-300 mb-1.5">
+          <div className="md:col-span-2">
+            <label className="block font-display text-xs font-semibold text-[#080B11] mb-1.5">
               คำโปรยหน้าแรก (Hero Tagline)
             </label>
             <input
@@ -131,14 +128,14 @@ export function SiteConfigTab({
               onChange={(e) =>
                 setForm({ ...form, heroTagline: e.target.value })
               }
-              className="w-full rounded-xl border border-sky-400/25 bg-[#060911] px-3.5 py-2.5 text-sm text-white focus:border-yellow-400 focus:outline-none"
+              className="w-full border border-[#080B11]/20 bg-[#F4F4F0]/60 px-3.5 py-2.5 text-sm text-[#080B11] focus:border-[#080B11] focus:bg-white focus:outline-none transition-colors"
             />
           </div>
         </div>
 
         <div className="pt-2 grid grid-cols-1 md:grid-cols-2 gap-4">
           <div>
-            <label className="block text-xs font-medium text-slate-300 mb-1.5">
+            <label className="block font-display text-xs font-semibold text-[#080B11] mb-1.5">
               หัวข้อ &ldquo;เราคือใคร&rdquo;
             </label>
             <input
@@ -147,12 +144,12 @@ export function SiteConfigTab({
               onChange={(e) =>
                 setForm({ ...form, whoWeAreTitle: e.target.value })
               }
-              className="w-full rounded-xl border border-sky-400/25 bg-[#060911] px-3.5 py-2.5 text-sm text-white focus:border-yellow-400 focus:outline-none"
+              className="w-full border border-[#080B11]/20 bg-[#F4F4F0]/60 px-3.5 py-2.5 text-sm text-[#080B11] focus:border-[#080B11] focus:bg-white focus:outline-none transition-colors"
             />
           </div>
           <div>
-            <label className="block text-xs font-medium text-slate-300 mb-1.5">
-              คำโปรยรอง &ldquo;เราคือใคร&rdquo;
+            <label className="block font-display text-xs font-semibold text-[#080B11] mb-1.5">
+              คำโปรยย่อย &ldquo;เราคือใคร&rdquo;
             </label>
             <input
               type="text"
@@ -160,13 +157,13 @@ export function SiteConfigTab({
               onChange={(e) =>
                 setForm({ ...form, whoWeAreSubtitle: e.target.value })
               }
-              className="w-full rounded-xl border border-sky-400/25 bg-[#060911] px-3.5 py-2.5 text-sm text-white focus:border-yellow-400 focus:outline-none"
+              className="w-full border border-[#080B11]/20 bg-[#F4F4F0]/60 px-3.5 py-2.5 text-sm text-[#080B11] focus:border-[#080B11] focus:bg-white focus:outline-none transition-colors"
             />
           </div>
         </div>
 
         <div>
-          <label className="block text-xs font-medium text-slate-300 mb-1.5">
+          <label className="block font-display text-xs font-semibold text-[#080B11] mb-1.5">
             คำอธิบาย &ldquo;เราคือใคร&rdquo;
           </label>
           <textarea
@@ -175,20 +172,20 @@ export function SiteConfigTab({
             onChange={(e) =>
               setForm({ ...form, whoWeAreDescription: e.target.value })
             }
-            className="w-full rounded-xl border border-sky-400/25 bg-[#060911] px-3.5 py-2.5 text-sm text-white focus:border-yellow-400 focus:outline-none"
+            className="w-full border border-[#080B11]/20 bg-[#F4F4F0]/60 px-3.5 py-2.5 text-sm text-[#080B11] focus:border-[#080B11] focus:bg-white focus:outline-none transition-colors"
           />
         </div>
       </div>
 
       {/* What We Do */}
-      <div className="rounded-2xl border border-sky-400/20 bg-[#0B1120] p-6 space-y-5">
-        <h2 className="text-lg font-bold text-white border-b border-sky-400/15 pb-3">
+      <div className="border border-[#080B11]/[0.12] bg-white p-6 space-y-5">
+        <h2 className="font-display text-lg font-bold text-[#080B11] border-b border-[#080B11]/[0.12] pb-3">
           ส่วน &ldquo;สโมสรนักศึกษาทำอะไร&rdquo;
         </h2>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div>
-            <label className="block text-xs font-medium text-slate-300 mb-1.5">
+            <label className="block font-display text-xs font-semibold text-[#080B11] mb-1.5">
               หัวข้อหลัก
             </label>
             <input
@@ -197,11 +194,11 @@ export function SiteConfigTab({
               onChange={(e) =>
                 setForm({ ...form, whatWeDoTitle: e.target.value })
               }
-              className="w-full rounded-xl border border-sky-400/25 bg-[#060911] px-3.5 py-2.5 text-sm text-white focus:border-yellow-400 focus:outline-none"
+              className="w-full border border-[#080B11]/20 bg-[#F4F4F0]/60 px-3.5 py-2.5 text-sm text-[#080B11] focus:border-[#080B11] focus:bg-white focus:outline-none transition-colors"
             />
           </div>
           <div>
-            <label className="block text-xs font-medium text-slate-300 mb-1.5">
+            <label className="block font-display text-xs font-semibold text-[#080B11] mb-1.5">
               คำอธิบายรอง
             </label>
             <input
@@ -210,7 +207,7 @@ export function SiteConfigTab({
               onChange={(e) =>
                 setForm({ ...form, whatWeDoSubtitle: e.target.value })
               }
-              className="w-full rounded-xl border border-sky-400/25 bg-[#060911] px-3.5 py-2.5 text-sm text-white focus:border-yellow-400 focus:outline-none"
+              className="w-full border border-[#080B11]/20 bg-[#F4F4F0]/60 px-3.5 py-2.5 text-sm text-[#080B11] focus:border-[#080B11] focus:bg-white focus:outline-none transition-colors"
             />
           </div>
         </div>
@@ -219,10 +216,10 @@ export function SiteConfigTab({
           {form.whatWeDoItems.map((item, idx) => (
             <div
               key={item.id}
-              className="rounded-xl border border-sky-400/15 bg-[#060911]/80 p-4 space-y-2.5"
+              className="border border-[#080B11]/[0.12] bg-[#F4F4F0]/60 p-4 space-y-2.5"
             >
-              <div className="flex items-center justify-between">
-                <span className="font-mono text-xs text-yellow-300">
+              <div className="flex items-center justify-between gap-2">
+                <span className="font-mono text-xs font-bold text-[#080B11]">
                   พันธกิจ #{idx + 1}
                 </span>
                 <input
@@ -231,14 +228,14 @@ export function SiteConfigTab({
                   onChange={(e) =>
                     updateMission(idx, { badge: e.target.value })
                   }
-                  className="w-40 rounded-lg border border-slate-700 bg-[#0B1120] px-2.5 py-1 text-[11px] font-mono text-sky-300"
+                  className="w-40 border border-[#080B11]/20 bg-white px-2.5 py-1 text-[11px] font-mono text-[#080B11] focus:border-[#080B11] focus:outline-none"
                 />
               </div>
               <input
                 type="text"
                 value={item.title}
                 onChange={(e) => updateMission(idx, { title: e.target.value })}
-                className="w-full rounded-lg border border-sky-400/20 bg-[#0B1120] px-3 py-2 text-sm font-semibold text-white"
+                className="w-full border border-[#080B11]/20 bg-white px-3 py-2 text-sm font-semibold text-[#080B11] focus:border-[#080B11] focus:outline-none"
               />
               <textarea
                 rows={2}
@@ -246,7 +243,7 @@ export function SiteConfigTab({
                 onChange={(e) =>
                   updateMission(idx, { description: e.target.value })
                 }
-                className="w-full rounded-lg border border-sky-400/20 bg-[#0B1120] px-3 py-2 text-xs text-slate-300"
+                className="w-full border border-[#080B11]/20 bg-white px-3 py-2 text-xs text-[#475569] focus:border-[#080B11] focus:text-[#080B11] focus:outline-none"
               />
             </div>
           ))}
@@ -254,20 +251,21 @@ export function SiteConfigTab({
       </div>
 
       {/* Contact Channels & LINE SCI PSU XX Batches */}
-      <div className="rounded-2xl border border-emerald-400/25 bg-[#0B1120] p-6 space-y-6">
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-sky-400/15 pb-3">
+      <div className="border border-[#080B11]/[0.12] bg-white p-6 space-y-6">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#080B11]/[0.12] pb-3">
           <div>
-            <h2 className="text-lg font-bold text-white">
+            <h2 className="font-display text-lg font-bold text-[#080B11]">
               ช่องทางติดต่อหลัก &amp; รุ่น LINE (SCI PSU XX)
             </h2>
-            <p className="text-xs text-slate-400 mt-0.5">
-              จัดการเวลาตอบกลับ ลิงก์ IG / FB และรายการรุ่นนักศึกษาสำหรับ LINE SCI PSU XX
+            <p className="text-xs text-[#475569] mt-0.5">
+              จัดการเวลาตอบกลับ ลิงก์ IG / FB และรายการรุ่นนักศึกษาสำหรับ LINE
+              SCI PSU XX
             </p>
           </div>
           <button
             type="button"
             onClick={addBatch}
-            className="inline-flex items-center gap-1.5 rounded-xl border border-emerald-400/40 bg-emerald-500/15 px-3.5 py-2 text-xs font-semibold text-emerald-200 hover:bg-emerald-500/25"
+            className="inline-flex items-center gap-1.5 bg-[#080B11] px-3.5 py-2 font-display text-xs font-semibold text-[#FFE600] hover:bg-[#FFE600] hover:text-[#080B11] transition-colors"
           >
             <Plus className="h-3.5 w-3.5" />
             <span>เพิ่มรุ่น LINE ใหม่</span>
@@ -276,14 +274,16 @@ export function SiteConfigTab({
 
         {/* Global LINE / IG / FB settings */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-          <div className="rounded-xl border border-emerald-400/25 bg-[#060911]/80 p-4 space-y-3">
-            <p className="font-mono text-xs text-emerald-300">LINE HEADER</p>
+          <div className="border border-[#080B11]/15 border-t-4 border-t-[#FFE600] bg-[#F4F4F0]/60 p-4 space-y-2.5">
+            <p className="font-mono text-xs font-bold text-[#080B11]">
+              PRIORITY 01 · LINE
+            </p>
             <input
               type="text"
               value={form.lineTitle}
               onChange={(e) => setForm({ ...form, lineTitle: e.target.value })}
               placeholder="SCI PSU XX"
-              className="w-full rounded-lg border border-slate-700 bg-[#0B1120] px-3 py-2 text-sm text-white"
+              className="w-full border border-[#080B11]/20 bg-white px-3 py-2 text-sm font-semibold text-[#080B11] focus:border-[#080B11] focus:outline-none"
             />
             <input
               type="text"
@@ -292,7 +292,7 @@ export function SiteConfigTab({
                 setForm({ ...form, lineSubtitle: e.target.value })
               }
               placeholder="XX คือรุ่นวิทยาศาสตร์ที่เข้าเรียน"
-              className="w-full rounded-lg border border-slate-700 bg-[#0B1120] px-3 py-2 text-xs text-slate-200"
+              className="w-full border border-[#080B11]/20 bg-white px-3 py-2 text-xs text-[#475569] focus:border-[#080B11] focus:text-[#080B11] focus:outline-none"
             />
             <input
               type="text"
@@ -301,25 +301,27 @@ export function SiteConfigTab({
                 setForm({ ...form, lineResponseTime: e.target.value })
               }
               placeholder="ส่วนใหญ่ตอบทันที หรือภายใน 1 ชั่วโมง"
-              className="w-full rounded-lg border border-slate-700 bg-[#0B1120] px-3 py-2 text-xs text-emerald-200"
+              className="w-full border border-[#080B11]/20 bg-white px-3 py-2 text-xs font-medium text-[#080B11] focus:border-[#080B11] focus:outline-none"
             />
           </div>
 
-          <div className="rounded-xl border border-pink-400/25 bg-[#060911]/80 p-4 space-y-3">
-            <p className="font-mono text-xs text-pink-300">INSTAGRAM</p>
+          <div className="border border-[#080B11]/[0.12] bg-[#F4F4F0]/60 p-4 space-y-2.5">
+            <p className="font-mono text-xs font-bold text-[#475569]">
+              PRIORITY 02 · INSTAGRAM
+            </p>
             <input
               type="text"
               value={form.igHandle}
               onChange={(e) => setForm({ ...form, igHandle: e.target.value })}
               placeholder="samosci.psu_official"
-              className="w-full rounded-lg border border-slate-700 bg-[#0B1120] px-3 py-2 text-sm text-white"
+              className="w-full border border-[#080B11]/20 bg-white px-3 py-2 text-sm font-semibold text-[#080B11] focus:border-[#080B11] focus:outline-none"
             />
             <input
               type="url"
               value={form.igUrl}
               onChange={(e) => setForm({ ...form, igUrl: e.target.value })}
               placeholder="https://www.instagram.com/..."
-              className="w-full rounded-lg border border-slate-700 bg-[#0B1120] px-3 py-2 text-xs text-slate-200"
+              className="w-full border border-[#080B11]/20 bg-white px-3 py-2 text-xs text-[#475569] focus:border-[#080B11] focus:text-[#080B11] focus:outline-none"
             />
             <input
               type="text"
@@ -328,25 +330,27 @@ export function SiteConfigTab({
                 setForm({ ...form, igResponseTime: e.target.value })
               }
               placeholder="ภายใน 1 สัปดาห์"
-              className="w-full rounded-lg border border-slate-700 bg-[#0B1120] px-3 py-2 text-xs text-pink-200"
+              className="w-full border border-[#080B11]/20 bg-white px-3 py-2 text-xs font-medium text-[#080B11] focus:border-[#080B11] focus:outline-none"
             />
           </div>
 
-          <div className="rounded-xl border border-blue-400/25 bg-[#060911]/80 p-4 space-y-3">
-            <p className="font-mono text-xs text-blue-300">FACEBOOK</p>
+          <div className="border border-[#080B11]/[0.12] bg-[#F4F4F0]/60 p-4 space-y-2.5">
+            <p className="font-mono text-xs font-bold text-[#475569]">
+              PRIORITY 03 · FACEBOOK
+            </p>
             <input
               type="text"
               value={form.fbName}
               onChange={(e) => setForm({ ...form, fbName: e.target.value })}
               placeholder="SCIstudentPSU"
-              className="w-full rounded-lg border border-slate-700 bg-[#0B1120] px-3 py-2 text-sm text-white"
+              className="w-full border border-[#080B11]/20 bg-white px-3 py-2 text-sm font-semibold text-[#080B11] focus:border-[#080B11] focus:outline-none"
             />
             <input
               type="url"
               value={form.fbUrl}
               onChange={(e) => setForm({ ...form, fbUrl: e.target.value })}
               placeholder="https://www.facebook.com/..."
-              className="w-full rounded-lg border border-slate-700 bg-[#0B1120] px-3 py-2 text-xs text-slate-200"
+              className="w-full border border-[#080B11]/20 bg-white px-3 py-2 text-xs text-[#475569] focus:border-[#080B11] focus:text-[#080B11] focus:outline-none"
             />
             <input
               type="text"
@@ -355,20 +359,20 @@ export function SiteConfigTab({
                 setForm({ ...form, fbResponseTime: e.target.value })
               }
               placeholder="ภายใน 2 สัปดาห์"
-              className="w-full rounded-lg border border-slate-700 bg-[#0B1120] px-3 py-2 text-xs text-blue-200"
+              className="w-full border border-[#080B11]/20 bg-white px-3 py-2 text-xs font-medium text-[#080B11] focus:border-[#080B11] focus:outline-none"
             />
           </div>
         </div>
 
         {/* LINE Batches List */}
         <div className="space-y-3">
-          <p className="text-xs font-semibold text-emerald-300">
+          <p className="font-mono text-xs font-bold text-[#080B11]">
             รายการรุ่น LINE (SCI PSU XX):
           </p>
           {form.lineBatches.map((batch, idx) => (
             <div
               key={batch.id}
-              className="grid grid-cols-1 md:grid-cols-12 gap-3 rounded-xl border border-slate-800 bg-[#060911]/80 p-3.5 items-center"
+              className="grid grid-cols-1 md:grid-cols-12 gap-3 border border-[#080B11]/[0.12] bg-[#F4F4F0]/60 p-3.5 items-center"
             >
               <input
                 type="text"
@@ -377,28 +381,28 @@ export function SiteConfigTab({
                   updateBatch(idx, { batchNumber: e.target.value })
                 }
                 placeholder="รุ่น XX"
-                className="md:col-span-1 rounded-lg border border-slate-700 bg-[#0B1120] px-2.5 py-2 text-xs text-white"
+                className="md:col-span-1 border border-[#080B11]/20 bg-white px-2.5 py-2 text-xs font-mono font-semibold text-[#080B11] focus:border-[#080B11] focus:outline-none"
               />
               <input
                 type="text"
                 value={batch.title}
                 onChange={(e) => updateBatch(idx, { title: e.target.value })}
                 placeholder="ชื่อปุ่ม (SCI PSU 59)"
-                className="md:col-span-2 rounded-lg border border-slate-700 bg-[#0B1120] px-2.5 py-2 text-xs text-white"
+                className="md:col-span-2 border border-[#080B11]/20 bg-white px-2.5 py-2 text-xs font-semibold text-[#080B11] focus:border-[#080B11] focus:outline-none"
               />
               <input
                 type="text"
                 value={batch.lineId}
                 onChange={(e) => updateBatch(idx, { lineId: e.target.value })}
                 placeholder="Line ID / ชื่อกลุ่ม"
-                className="md:col-span-2 rounded-lg border border-slate-700 bg-[#0B1120] px-2.5 py-2 text-xs text-emerald-200"
+                className="md:col-span-2 border border-[#080B11]/20 bg-white px-2.5 py-2 text-xs font-mono text-[#080B11] focus:border-[#080B11] focus:outline-none"
               />
               <input
                 type="url"
                 value={batch.lineUrl}
                 onChange={(e) => updateBatch(idx, { lineUrl: e.target.value })}
                 placeholder="ลิงก์ LINE (https://line.me/...)"
-                className="md:col-span-3 rounded-lg border border-slate-700 bg-[#0B1120] px-2.5 py-2 text-xs text-sky-200"
+                className="md:col-span-3 border border-[#080B11]/20 bg-white px-2.5 py-2 text-xs text-[#475569] focus:border-[#080B11] focus:text-[#080B11] focus:outline-none"
               />
               <input
                 type="text"
@@ -406,15 +410,15 @@ export function SiteConfigTab({
                 onChange={(e) =>
                   updateBatch(idx, { description: e.target.value })
                 }
-                placeholder="คำอธิบายสั้นๆ"
-                className="md:col-span-3 rounded-lg border border-slate-700 bg-[#0B1120] px-2.5 py-2 text-xs text-slate-300"
+                placeholder="คำอธิบายสั้น ๆ"
+                className="md:col-span-3 border border-[#080B11]/20 bg-white px-2.5 py-2 text-xs text-[#475569] focus:border-[#080B11] focus:text-[#080B11] focus:outline-none"
               />
               <div className="md:col-span-1 flex justify-end">
                 <button
                   type="button"
                   onClick={() => removeBatch(idx)}
                   aria-label="ลบรุ่นนี้"
-                  className="rounded-lg border border-rose-400/30 bg-rose-500/10 p-2 text-rose-200 hover:bg-rose-500/20"
+                  className="flex h-9 w-9 items-center justify-center border border-rose-500/30 bg-rose-50 text-rose-700 hover:bg-rose-100 transition-colors"
                 >
                   <Trash2 className="h-3.5 w-3.5" />
                 </button>
@@ -424,11 +428,20 @@ export function SiteConfigTab({
         </div>
       </div>
 
-      <div className="sticky bottom-4 z-20 flex justify-end">
+      {/* Sticky Save Action Bar */}
+      <div className="sticky bottom-4 z-20 flex flex-wrap items-center justify-end gap-3">
+        {hasUnsavedChanges && (
+          <span
+            role="status"
+            className="border border-[#080B11] bg-[#FFE600] px-3.5 py-2 font-mono text-xs font-bold text-[#080B11] shadow-[0_8px_24px_rgba(8,11,17,0.16)]"
+          >
+            มีการแก้ไขที่ยังไม่บันทึก
+          </span>
+        )}
         <button
           type="submit"
           disabled={saving}
-          className="inline-flex items-center gap-2 rounded-xl bg-yellow-400 px-6 py-3 text-sm font-semibold text-[#060911] shadow-[0_12px_36px_rgba(250,204,21,0.3)] hover:bg-yellow-300 disabled:opacity-50 transition-colors"
+          className="inline-flex items-center gap-2 bg-[#080B11] px-6 py-3 font-display text-sm font-semibold text-[#FFE600] border border-[#080B11] shadow-[0_12px_32px_rgba(8,11,17,0.22)] hover:bg-[#FFE600] hover:text-[#080B11] disabled:opacity-50 transition-colors"
         >
           {saving ? (
             <Loader2 className="h-4 w-4 animate-spin" />

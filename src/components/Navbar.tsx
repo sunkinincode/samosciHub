@@ -1,111 +1,341 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import { Menu, X } from "lucide-react";
+import { RollUpText } from "@/components/MotionPrimitives";
 
-export interface SlideNavItem {
-  index: number;
+export interface EditorialNavItem {
+  id: string;
   href: string;
   label: string;
-  shortCode: string;
 }
 
-export const NAV_ITEMS: SlideNavItem[] = [
-  { index: 0, href: "#top", label: "หน้าแรก", shortCode: "01" },
-  { index: 1, href: "#about", label: "เราคือใคร", shortCode: "02" },
-  { index: 2, href: "#what-we-do", label: "เราทำอะไร", shortCode: "03" },
-  { index: 3, href: "#members", label: "มีใครบ้าง", shortCode: "04" },
-  { index: 4, href: "#services", label: "เว็บไซต์บริการ", shortCode: "05" },
-  { index: 5, href: "#contact", label: "ช่องทางติดต่อ", shortCode: "06" },
+interface ChapterTick {
+  id: string;
+  indexLabel: string;
+  label: string;
+  pct: number;
+}
+
+export const NAV_ITEMS: EditorialNavItem[] = [
+  { id: "top", href: "#top", label: "หน้าแรก" },
+  { id: "about", href: "#about", label: "เราคือใคร" },
+  { id: "members", href: "#members", label: "ทำเนียบสโมสรฯ" },
+  { id: "services", href: "#services", label: "เว็บไซต์บริการ" },
+  { id: "contact", href: "#contact", label: "ช่องทางติดต่อ" },
 ];
 
+const FALLBACK_CHAPTER_TICKS: ChapterTick[] = NAV_ITEMS.map((item, idx) => ({
+  id: item.id,
+  indexLabel: String(idx + 1).padStart(2, "0"),
+  label: item.label,
+  pct: NAV_ITEMS.length > 1 ? (idx / (NAV_ITEMS.length - 1)) * 100 : 0,
+}));
+
 interface NavbarProps {
-  activeSlide: number;
-  onSelectSlide: (index: number) => void;
-  scrollCharge?: number;
+  activeSectionId: string;
+  scrollProgress: number;
+  onNavigate: (href: string) => void;
 }
 
 export function Navbar({
-  activeSlide,
-  onSelectSlide,
-  scrollCharge = 0,
+  activeSectionId,
+  scrollProgress,
+  onNavigate,
 }: NavbarProps) {
   const [mobileOpen, setMobileOpen] = useState(false);
-  const showDesktopBar = activeSlide > 0;
-  const chargeWidth = Math.min(100, Math.abs(scrollCharge));
+  const railRef = useRef<HTMLDivElement | null>(null);
+  const [chapterTicks, setChapterTicks] = useState<ChapterTick[]>(
+    FALLBACK_CHAPTER_TICKS
+  );
+  const [hoverPct, setHoverPct] = useState<number | null>(null);
+  const [isDragging, setIsDragging] = useState(false);
+  const navRef = useRef<HTMLElement | null>(null);
+  const linkRefs = useRef<Record<string, HTMLAnchorElement | null>>({});
+  const [hoveredNavId, setHoveredNavId] = useState<string | null>(null);
+  const [indicator, setIndicator] = useState<{
+    left: number;
+    width: number;
+    visible: boolean;
+  }>({ left: 0, width: 0, visible: false });
+
+  useEffect(() => {
+    let cancelled = false;
+    const updateIndicator = () => {
+      if (cancelled) return;
+      const targetId = hoveredNavId ?? activeSectionId;
+      const targetEl = linkRefs.current[targetId];
+      if (!targetEl || targetEl.offsetWidth === 0) {
+        setIndicator((prev) => (prev.visible ? { ...prev, visible: false } : prev));
+        return;
+      }
+      setIndicator({
+        left: targetEl.offsetLeft,
+        width: targetEl.offsetWidth,
+        visible: true,
+      });
+    };
+
+    updateIndicator();
+    window.addEventListener("resize", updateIndicator, { passive: true });
+    document.fonts?.ready.then(updateIndicator).catch(() => {});
+    return () => {
+      cancelled = true;
+      window.removeEventListener("resize", updateIndicator);
+    };
+  }, [activeSectionId, hoveredNavId]);
+
+  useEffect(() => {
+    if (!mobileOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setMobileOpen(false);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [mobileOpen]);
+
+  // Measure real section scroll offsets for accurate 5-chapter tick marks
+  useEffect(() => {
+    const measureTicks = () => {
+      const maxScroll = Math.max(
+        0,
+        document.documentElement.scrollHeight - window.innerHeight
+      );
+      if (maxScroll <= 0) {
+        setChapterTicks((prev) => {
+          const changed = prev.some(
+            (t, i) => Math.abs(t.pct - FALLBACK_CHAPTER_TICKS[i].pct) > 0.05
+          );
+          return changed ? FALLBACK_CHAPTER_TICKS : prev;
+        });
+        return;
+      }
+
+      const nextTicks: ChapterTick[] = NAV_ITEMS.map((item, idx) => {
+        const indexLabel = String(idx + 1).padStart(2, "0");
+        if (item.id === "top") {
+          return { id: item.id, indexLabel, label: item.label, pct: 0 };
+        }
+        const el = document.getElementById(item.id);
+        if (!el) {
+          return FALLBACK_CHAPTER_TICKS[idx];
+        }
+        const top = el.getBoundingClientRect().top + window.scrollY - 64;
+        const pct = Math.max(0, Math.min(100, (top / maxScroll) * 100));
+        return {
+          id: item.id,
+          indexLabel,
+          label: item.label,
+          pct: Math.round(pct * 100) / 100,
+        };
+      });
+
+      setChapterTicks((prev) => {
+        const changed = nextTicks.some(
+          (t, i) => !prev[i] || Math.abs(t.pct - prev[i].pct) > 0.05
+        );
+        return changed ? nextTicks : prev;
+      });
+    };
+
+    measureTicks();
+    window.addEventListener("resize", measureTicks, { passive: true });
+
+    let observer: ResizeObserver | null = null;
+    if (typeof ResizeObserver !== "undefined") {
+      observer = new ResizeObserver(measureTicks);
+      observer.observe(document.body);
+    }
+
+    return () => {
+      window.removeEventListener("resize", measureTicks);
+      observer?.disconnect();
+    };
+  }, []);
+
+  const clampedProgress = Math.max(0, Math.min(100, scrollProgress));
+  const isScrolled = clampedProgress > 1;
+
+  const getChapterAtPct = useCallback(
+    (pct: number): ChapterTick => {
+      let current = chapterTicks[0];
+      for (const tick of chapterTicks) {
+        if (tick.pct <= pct + 0.5) {
+          current = tick;
+        }
+      }
+      return current;
+    },
+    [chapterTicks]
+  );
+
+  const scrollToPct = useCallback((pct: number, smooth: boolean) => {
+    const clamped = Math.max(0, Math.min(100, pct));
+    const maxScroll = Math.max(
+      0,
+      document.documentElement.scrollHeight - window.innerHeight
+    );
+    const prefersReduced = window.matchMedia(
+      "(prefers-reduced-motion: reduce)"
+    ).matches;
+    window.scrollTo({
+      top: (clamped / 100) * maxScroll,
+      behavior: smooth && !prefersReduced ? "smooth" : "auto",
+    });
+  }, []);
+
+  const getPctFromClientX = useCallback((clientX: number) => {
+    const rect = railRef.current?.getBoundingClientRect();
+    if (!rect || rect.width <= 0) return 0;
+    const raw = ((clientX - rect.left) / rect.width) * 100;
+    return Math.max(0, Math.min(100, raw));
+  }, []);
+
+  const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (e.pointerType !== "mouse" || e.button !== 0) return;
+    setIsDragging(true);
+    e.currentTarget.setPointerCapture(e.pointerId);
+    const pct = getPctFromClientX(e.clientX);
+    setHoverPct(pct);
+    scrollToPct(pct, false);
+  };
+
+  const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (e.pointerType !== "mouse") return;
+    const pct = getPctFromClientX(e.clientX);
+    setHoverPct(pct);
+    if (isDragging) {
+      scrollToPct(pct, false);
+    }
+  };
+
+  const handlePointerUp = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (e.currentTarget.hasPointerCapture(e.pointerId)) {
+      e.currentTarget.releasePointerCapture(e.pointerId);
+    }
+    setIsDragging(false);
+  };
+
+  const handlePointerLeave = () => {
+    if (!isDragging) {
+      setHoverPct(null);
+    }
+  };
+
+  const handleRailKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
+    switch (e.key) {
+      case "ArrowRight":
+      case "ArrowDown":
+        e.preventDefault();
+        scrollToPct(clampedProgress + 5, true);
+        break;
+      case "ArrowLeft":
+      case "ArrowUp":
+        e.preventDefault();
+        scrollToPct(clampedProgress - 5, true);
+        break;
+      case "Home":
+        e.preventDefault();
+        scrollToPct(0, true);
+        break;
+      case "End":
+        e.preventDefault();
+        scrollToPct(100, true);
+        break;
+    }
+  };
+
+  const displayPct =
+    isDragging && hoverPct !== null ? hoverPct : clampedProgress;
+  const isRailActive = hoverPct !== null || isDragging;
+  const activeChapter = getChapterAtPct(displayPct);
+  const hoverChapter =
+    hoverPct !== null ? getChapterAtPct(hoverPct) : activeChapter;
+
+  const navLinks = NAV_ITEMS.filter((item) => item.id !== "top");
 
   const handleNavClick = (
     e: React.MouseEvent<HTMLAnchorElement>,
-    index: number
+    href: string
   ) => {
     e.preventDefault();
     setMobileOpen(false);
-    onSelectSlide(index);
+    onNavigate(href);
   };
 
   return (
     <header
-      className={`fixed top-0 inset-x-0 z-40 transition-all duration-300 ${
-        showDesktopBar
-          ? "bg-[#080B11]/95 border-b border-white/15 translate-y-0 opacity-100"
-          : "md:-translate-y-full md:opacity-0 md:pointer-events-none bg-[#080B11]/95 border-b border-white/15"
+      className={`fixed top-0 inset-x-0 z-40 border-b border-[var(--border-light)] bg-[#F4F4F0]/[0.96] text-[var(--ink-primary)] backdrop-blur-md transition-shadow duration-200 ${
+        isScrolled ? "shadow-[0_6px_24px_rgba(8,11,17,0.08)]" : ""
       }`}
     >
-      <div className="mx-auto max-w-[1440px] px-4 sm:px-6 lg:px-10">
-        <div className="flex h-16 items-center justify-between gap-4">
+      <div className="mx-auto max-w-[1280px] px-5 sm:px-8 lg:px-12">
+        <div className="flex h-16 items-center justify-between gap-6">
+          {/* Zone 1: Brand Wordmark */}
           <a
             href="#top"
-            onClick={(e) => handleNavClick(e, 0)}
-            className="flex items-center gap-3 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FFE600]"
+            onClick={(e) => handleNavClick(e, "#top")}
+            className="flex items-center shrink-0 hover:opacity-80 transition-opacity duration-150"
           >
             <img
-              src="/assets/logo-text-white.svg"
+              src="/assets/logo-text.svg"
               alt="สโมสรนักศึกษาคณะวิทยาศาสตร์ ม.อ."
-              className="h-8 w-auto object-contain"
+              className="h-9 sm:h-10 w-auto object-contain"
             />
           </a>
 
-          <nav
-            aria-label="เมนูหลัก"
-            className="hidden md:flex items-center gap-5 lg:gap-7"
-          >
-            {NAV_ITEMS.map((item) => {
-              const isActive = item.index === activeSlide;
-              return (
-                <a
-                  key={item.href}
-                  href={item.href}
-                  aria-current={isActive ? "page" : undefined}
-                  onClick={(e) => handleNavClick(e, item.index)}
-                  className={`text-xs font-mono tracking-wide transition-colors ${
-                    isActive
-                      ? "text-[#FFE600] font-bold"
-                      : "text-slate-300 hover:text-[#FFE600]"
-                  }`}
-                >
-                  <span
-                    className={`mr-1.5 ${
-                      isActive ? "text-[#FFE600]" : "text-slate-500"
+          {/* Zone 2: Right-Aligned 4-Chapter Editorial Links & Mobile Toggle */}
+          <div className="flex items-center justify-end">
+            <nav
+              ref={navRef}
+              aria-label="เมนูหลัก"
+              onMouseLeave={() => setHoveredNavId(null)}
+              className="relative hidden md:flex items-center gap-7 lg:gap-9"
+            >
+              {navLinks.map((item) => {
+                const isActive = item.id === activeSectionId;
+                return (
+                  <a
+                    key={item.href}
+                    ref={(el) => {
+                      linkRefs.current[item.id] = el;
+                    }}
+                    href={item.href}
+                    aria-current={isActive ? "location" : undefined}
+                    onMouseEnter={() => setHoveredNavId(item.id)}
+                    onFocus={() => setHoveredNavId(item.id)}
+                    onBlur={() => setHoveredNavId(null)}
+                    onClick={(e) => handleNavClick(e, item.href)}
+                    className={`group relative py-2 font-display text-sm transition-colors duration-150 ${
+                      isActive
+                        ? "font-semibold text-[var(--ink-primary)]"
+                        : "font-medium text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]"
                     }`}
                   >
-                    {isActive ? "▸" : "·"}
-                  </span>
-                  {item.label}
-                </a>
-              );
-            })}
-          </nav>
+                    <RollUpText text={item.label} />
+                  </a>
+                );
+              })}
 
-          <div className="flex items-center gap-3">
-            <span className="hidden md:inline-block font-mono text-xs text-slate-300 border border-white/15 bg-[#0D131F] px-2.5 py-1">
-              0{activeSlide + 1} / 06 · SAMO SCI 69
-            </span>
+              <span
+                aria-hidden="true"
+                style={{
+                  transform: `translate3d(${indicator.left}px, 0, 0)`,
+                  width: `${indicator.width}px`,
+                }}
+                className={`pointer-events-none absolute bottom-0 left-0 h-[2px] bg-[var(--ink-primary)] transition-[transform,width,opacity] duration-300 motion-reduce:transition-none ease-[cubic-bezier(0.16,1,0.3,1)] will-change-transform ${
+                  indicator.visible ? "opacity-100" : "opacity-0"
+                }`}
+              />
+            </nav>
 
             <button
               type="button"
               onClick={() => setMobileOpen((prev) => !prev)}
               aria-label={mobileOpen ? "ปิดเมนู" : "เปิดเมนู"}
-              className="md:hidden inline-flex items-center justify-center border border-white/20 bg-[#0D131F] p-2 text-white hover:border-[#FFE600]"
+              aria-expanded={mobileOpen}
+              aria-controls="mobile-nav-drawer"
+              className="md:hidden inline-flex h-11 w-11 items-center justify-center border border-[#080B11]/15 bg-white text-[var(--ink-primary)] hover:border-[var(--ink-primary)] active:scale-95 transition-[transform,border-color,background-color] duration-150"
             >
               {mobileOpen ? (
                 <X className="h-5 w-5" />
@@ -117,34 +347,133 @@ export function Navbar({
         </div>
       </div>
 
-      {/* Subtle top scroll-charge hairline synced with deck tension */}
-      <div className="h-[2px] w-full bg-white/5 overflow-hidden">
+      {/* Interactive Architectural Scrubber Rail */}
+      <div
+        ref={railRef}
+        role="slider"
+        tabIndex={0}
+        aria-label="แถบความคืบหน้าการอ่านหน้าเว็บ"
+        aria-valuemin={0}
+        aria-valuemax={100}
+        aria-valuenow={Math.round(displayPct)}
+        aria-valuetext={`${Math.round(displayPct)}% — ${activeChapter.label}`}
+        onPointerDown={handlePointerDown}
+        onPointerMove={handlePointerMove}
+        onPointerUp={handlePointerUp}
+        onPointerCancel={handlePointerUp}
+        onPointerLeave={handlePointerLeave}
+        onKeyDown={handleRailKeyDown}
+        className="relative w-full h-[3px] select-none touch-none"
+      >
+        {/* Expanded invisible hit-zone for desktop pointer scrubbing */}
         <div
-          className="h-full bg-[#FFE600] transition-all duration-100"
-          style={{ width: `${chargeWidth}%` }}
+          aria-hidden="true"
+          className="hidden md:block absolute -top-2 -bottom-2.5 inset-x-0 cursor-ew-resize"
         />
+
+        {/* Visual Track */}
+        <div
+          className={`relative w-full bg-[#080B11]/10 transition-[height] duration-150 ${
+            isRailActive ? "h-[5px]" : "h-[3px]"
+          }`}
+        >
+          {/* Active GPU Fill Bar */}
+          <div
+            className={`h-full w-full origin-left bg-gradient-to-r from-[#D9A800] via-[#F2C900] to-[#FFE600] ${
+              isDragging
+                ? "transition-none"
+                : "transition-transform duration-75"
+            }`}
+            style={{
+              transform: `scaleX(${(displayPct / 100).toFixed(4)})`,
+            }}
+          />
+
+          {/* 5-Chapter Calibration Tick Marks */}
+          {chapterTicks
+            .filter((tick) => tick.pct > 0 && tick.pct < 99.5)
+            .map((tick) => {
+              const isPassed = displayPct >= tick.pct - 0.5;
+              return (
+                <span
+                  key={tick.id}
+                  aria-hidden="true"
+                  style={{ left: `${tick.pct}%` }}
+                  className={`pointer-events-none absolute -top-[2px] h-[7px] w-[1px] transition-colors duration-150 ${
+                    isPassed ? "bg-[#9A7400]" : "bg-[#080B11]/20"
+                  }`}
+                />
+              );
+            })}
+
+          {/* Ghost Hover Crosshair */}
+          {hoverPct !== null && !isDragging && (
+            <span
+              aria-hidden="true"
+              style={{ left: `${hoverPct}%` }}
+              className="pointer-events-none absolute -top-[3px] h-[9px] w-[1px] bg-[#B88C00]/80"
+            />
+          )}
+
+          {/* Sharp Black/Yellow Square Scan Head */}
+          <span
+            aria-hidden="true"
+            style={{
+              left: `clamp(4px, ${displayPct}%, calc(100% - 4px))`,
+            }}
+            className={`pointer-events-none absolute top-1/2 -translate-x-1/2 -translate-y-1/2 rounded-none bg-[var(--bg-ink)] border-[1.5px] border-[var(--accent)] shadow-[0_0_0_1px_rgba(8,11,17,0.35)] transition-[width,height] duration-150 ${
+              isRailActive ? "h-[9px] w-[9px]" : "h-[7px] w-[7px]"
+            }`}
+          />
+        </div>
+
+        {/* Clamped Floating Hover / Scrub Tooltip */}
+        {hoverPct !== null && !mobileOpen && (
+          <div
+            aria-hidden="true"
+            style={{
+              left: `clamp(76px, ${hoverPct}%, calc(100% - 76px))`,
+            }}
+            className="pointer-events-none absolute top-full mt-2.5 z-50 -translate-x-1/2"
+          >
+            <div className="flex items-center gap-2 whitespace-nowrap border border-white/15 bg-[var(--bg-ink)] px-2.5 py-1 text-white shadow-[0_8px_24px_rgba(0,0,0,0.35)]">
+              <span className="font-mono text-[10px] font-bold text-[var(--accent)]">
+                {hoverChapter.indexLabel}
+              </span>
+              <span className="font-display text-xs font-medium text-white">
+                {hoverChapter.label}
+              </span>
+              <span className="text-white/35">·</span>
+              <span className="font-mono text-[10px] font-semibold tabular-nums text-[var(--accent)]">
+                {Math.round(hoverPct)}%
+              </span>
+            </div>
+          </div>
+        )}
       </div>
 
+      {/* Mobile Navigation Drawer */}
       {mobileOpen && (
-        <div className="md:hidden border-t border-white/10 bg-[#080B11]">
-          <div className="px-4 py-4 space-y-1">
-            {NAV_ITEMS.map((item) => {
-              const isActive = item.index === activeSlide;
+        <div
+          id="mobile-nav-drawer"
+          className="md:hidden border-t border-[var(--border-light)] bg-white"
+        >
+          <div className="px-5 py-4 space-y-1.5">
+            {navLinks.map((item) => {
+              const isActive = item.id === activeSectionId;
               return (
                 <a
                   key={item.href}
                   href={item.href}
-                  onClick={(e) => handleNavClick(e, item.index)}
-                  className={`flex items-center justify-between px-3 py-2.5 text-sm font-medium transition-colors ${
+                  aria-current={isActive ? "location" : undefined}
+                  onClick={(e) => handleNavClick(e, item.href)}
+                  className={`flex items-center justify-between px-3 py-2.5 font-display text-sm transition-colors duration-150 ${
                     isActive
-                      ? "bg-[#FFE600] text-[#080B11] font-bold"
-                      : "text-slate-200 hover:bg-[#FFE600]/15 hover:text-[#FFE600]"
+                      ? "bg-[var(--accent)] text-[var(--ink-primary)] font-semibold"
+                      : "text-[var(--ink-primary)] hover:bg-[var(--bg-paper)]"
                   }`}
                 >
-                  <span>
-                    {item.shortCode} · {item.label}
-                  </span>
-                  {isActive && <span className="font-mono text-xs">ACTIVE</span>}
+                  <span>{item.label}</span>
                 </a>
               );
             })}

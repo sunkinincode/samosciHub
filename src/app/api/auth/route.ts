@@ -23,6 +23,7 @@ export async function POST(request: Request) {
       res.cookies.set(ADMIN_COOKIE_NAME, "", {
         httpOnly: true,
         sameSite: "lax",
+        secure: process.env.NODE_ENV === "production",
         path: "/",
         maxAge: 0,
       });
@@ -44,6 +45,7 @@ export async function POST(request: Request) {
     res.cookies.set(ADMIN_COOKIE_NAME, token, {
       httpOnly: true,
       sameSite: "lax",
+      secure: process.env.NODE_ENV === "production",
       path: "/",
       maxAge: 60 * 60 * 24 * 7, // 7 days
     });
@@ -90,6 +92,7 @@ export async function PUT(request: Request) {
     res.cookies.set(ADMIN_COOKIE_NAME, newToken, {
       httpOnly: true,
       sameSite: "lax",
+      secure: process.env.NODE_ENV === "production",
       path: "/",
       maxAge: 60 * 60 * 24 * 7,
     });

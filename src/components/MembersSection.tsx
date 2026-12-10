@@ -1,87 +1,351 @@
 "use client";
 
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   ArrowLeft,
   ArrowRight,
   ArrowUpRight,
   Check,
+  ChevronDown,
   Copy,
   ExternalLink,
   Instagram,
   Mail,
   MessageCircle,
   Quote,
+  Search,
   Share2,
-  UserCheck,
   X,
 } from "lucide-react";
-import { Member } from "@/types/hub";
+import { KineticHeading } from "@/components/MotionPrimitives";
+import { ScrollReveal } from "@/components/ScrollReveal";
+import { triggerSparkBurst } from "@/lib/spark-burst";
+import { Member, MemberGroup } from "@/types/hub";
 
-const MEMBERS_PER_PAGE = 4;
+const FALLBACK_MEMBER_IMG = "/assets/members/member-1.svg";
+const INITIAL_VISIBLE_COUNT = 4;
+
+function getMemberGroup(member: Member): MemberGroup {
+  return member.group === "subcommittee" ? "subcommittee" : "committee";
+}
 
 interface MembersSectionProps {
   members: Member[];
-  isActive?: boolean;
-  onModalOpenChange?: (isOpen: boolean) => void;
+  requestedMemberId?: string | null;
+  onRequestedMemberHandled?: () => void;
 }
 
 export function MembersSection({
   members,
-  isActive = true,
-  onModalOpenChange,
+  requestedMemberId,
+  onRequestedMemberHandled,
 }: MembersSectionProps) {
+  const [activeGroup, setActiveGroup] = useState<"all" | MemberGroup>("all");
   const [activeDept, setActiveDept] = useState<string>("ทั้งหมด");
-  const [pageIndex, setPageIndex] = useState(0);
+  const [searchQuery, setSearchQuery] = useState("");
+  const [expandedGroups, setExpandedGroups] = useState<
+    Record<MemberGroup, boolean>
+  >({
+    committee: false,
+    subcommittee: false,
+  });
   const [selectedMember, setSelectedMember] = useState<Member | null>(null);
+  const [closingModal, setClosingModal] = useState(false);
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
-
-  const departments = useMemo(() => {
-    const unique = Array.from(
-      new Set(members.map((m) => m.department).filter(Boolean))
-    );
-    return ["ทั้งหมด", ...unique];
-  }, [members]);
-
-  const filteredMembers = useMemo(() => {
-    if (activeDept === "ทั้งหมด") return members;
-    return members.filter((m) => m.department === activeDept);
-  }, [members, activeDept]);
-
-  const totalPages = Math.max(
-    1,
-    Math.ceil(filteredMembers.length / MEMBERS_PER_PAGE)
-  );
-  const safePageIndex = Math.min(pageIndex, totalPages - 1);
-
-  const paginatedMembers = useMemo(() => {
-    const start = safePageIndex * MEMBERS_PER_PAGE;
-    return filteredMembers.slice(start, start + MEMBERS_PER_PAGE);
-  }, [filteredMembers, safePageIndex]);
-
-  const handleSelectDept = (dept: string) => {
-    setActiveDept(dept);
-    setPageIndex(0);
-  };
+  const closeTimerRef = useRef<number | null>(null);
+  const copyTimerRef = useRef<number | null>(null);
+  const modalPanelRef = useRef<HTMLDivElement | null>(null);
+  const closeBtnRef = useRef<HTMLButtonElement | null>(null);
+  const triggerRef = useRef<HTMLElement | null>(null);
+  const wasModalOpenRef = useRef(false);
+  const canTiltRef = useRef(false);
 
   useEffect(() => {
-    onModalOpenChange?.(Boolean(selectedMember));
-  }, [selectedMember, onModalOpenChange]);
+    const fineMq = window.matchMedia("(pointer: fine)");
+    const reducedMq = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const updateTiltCapability = () => {
+      canTiltRef.current = fineMq.matches && !reducedMq.matches;
+    };
+    updateTiltCapability();
+    fineMq.addEventListener("change", updateTiltCapability);
+    reducedMq.addEventListener("change", updateTiltCapability);
+    return () => {
+      fineMq.removeEventListener("change", updateTiltCapability);
+      reducedMq.removeEventListener("change", updateTiltCapability);
+    };
+  }, []);
+
+  const handlePortraitMove = useCallback(
+    (e: React.PointerEvent<HTMLButtonElement>) => {
+      if (e.pointerType !== "mouse" || !canTiltRef.current) {
+        return;
+      }
+      const btn = e.currentTarget;
+      const rect = btn.getBoundingClientRect();
+      if (rect.width <= 0 || rect.height <= 0) return;
+      const x = e.clientX - rect.left;
+      const y = e.clientY - rect.top;
+      const nx = x / rect.width - 0.5;
+      const ny = y / rect.height - 0.5;
+
+      const stage = btn.querySelector<HTMLElement>("[data-tilt-stage]");
+      if (stage) {
+        stage.style.transform = `perspective(800px) rotateX(${(-ny * 8).toFixed(2)}deg) rotateY(${(nx * 8).toFixed(2)}deg)`;
+      }
+    },
+    []
+  );
+
+  const handlePortraitLeave = useCallback(
+    (e: React.PointerEvent<HTMLButtonElement>) => {
+      const stage =
+        e.currentTarget.querySelector<HTMLElement>("[data-tilt-stage]");
+      if (stage) {
+        stage.style.transform = "perspective(800px) rotateX(0deg) rotateY(0deg)";
+      }
+    },
+    []
+  );
+
+  const committeeCount = useMemo(
+    () => members.filter((m) => getMemberGroup(m) === "committee").length,
+    [members]
+  );
+  const subcommitteeCount = useMemo(
+    () => members.filter((m) => getMemberGroup(m) === "subcommittee").length,
+    [members]
+  );
+
+  const groupMembers = useMemo(() => {
+    if (activeGroup === "all") return members;
+    return members.filter((m) => getMemberGroup(m) === activeGroup);
+  }, [members, activeGroup]);
+
+  const departmentOptions = useMemo(() => {
+    const counts = new Map<string, number>();
+    for (const m of groupMembers) {
+      if (m.department) {
+        counts.set(m.department, (counts.get(m.department) ?? 0) + 1);
+      }
+    }
+    const items = Array.from(counts.entries()).map(([name, count]) => ({
+      name,
+      count,
+    }));
+    return [{ name: "ทั้งหมด", count: groupMembers.length }, ...items];
+  }, [groupMembers]);
+
+  const filteredMembers = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    return groupMembers.filter((m) => {
+      const matchDept = activeDept === "ทั้งหมด" || m.department === activeDept;
+      const matchSearch =
+        !q ||
+        m.name.toLowerCase().includes(q) ||
+        m.nickname.toLowerCase().includes(q) ||
+        m.role.toLowerCase().includes(q) ||
+        m.department.toLowerCase().includes(q) ||
+        m.yearAndMajor.toLowerCase().includes(q);
+      return matchDept && matchSearch;
+    });
+  }, [groupMembers, activeDept, searchQuery]);
+
+  const committeeList = useMemo(
+    () => filteredMembers.filter((m) => getMemberGroup(m) === "committee"),
+    [filteredMembers]
+  );
+
+  const subcommitteeList = useMemo(
+    () => filteredMembers.filter((m) => getMemberGroup(m) === "subcommittee"),
+    [filteredMembers]
+  );
+
+  const isFiltering = Boolean(
+    searchQuery.trim() || activeDept !== "ทั้งหมด"
+  );
+
+  const visibleCommittee = useMemo(
+    () =>
+      isFiltering || expandedGroups.committee
+        ? committeeList
+        : committeeList.slice(0, INITIAL_VISIBLE_COUNT),
+    [committeeList, isFiltering, expandedGroups.committee]
+  );
+
+  const visibleSubcommittee = useMemo(
+    () =>
+      isFiltering || expandedGroups.subcommittee
+        ? subcommitteeList
+        : subcommitteeList.slice(0, INITIAL_VISIBLE_COUNT),
+    [subcommitteeList, isFiltering, expandedGroups.subcommittee]
+  );
+
+  const orderedVisibleMembers = useMemo(
+    () => [...visibleCommittee, ...visibleSubcommittee],
+    [visibleCommittee, visibleSubcommittee]
+  );
+
+  const selectedIndex = useMemo(() => {
+    if (!selectedMember) return -1;
+    return orderedVisibleMembers.findIndex((m) => m.id === selectedMember.id);
+  }, [orderedVisibleMembers, selectedMember]);
+
+  const resetGroupExpansion = () =>
+    setExpandedGroups({ committee: false, subcommittee: false });
+
+  const handleSelectGroup = (group: "all" | MemberGroup) => {
+    setActiveGroup(group);
+    setActiveDept("ทั้งหมด");
+    resetGroupExpansion();
+  };
+
+  const openModal = useCallback((member: Member) => {
+    if (closeTimerRef.current) {
+      window.clearTimeout(closeTimerRef.current);
+      closeTimerRef.current = null;
+    }
+    triggerRef.current = document.activeElement as HTMLElement | null;
+    setClosingModal(false);
+    setSelectedMember(member);
+  }, []);
+
+  const restoreFocus = useCallback(() => {
+    const trigger = triggerRef.current;
+    triggerRef.current = null;
+    if (trigger && typeof trigger.focus === "function") {
+      window.requestAnimationFrame(() => trigger.focus());
+    }
+  }, []);
+
+  const closeModal = useCallback(() => {
+    if (!selectedMember || closingModal) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      setSelectedMember(null);
+      setClosingModal(false);
+      restoreFocus();
+      return;
+    }
+    setClosingModal(true);
+    closeTimerRef.current = window.setTimeout(() => {
+      setSelectedMember(null);
+      setClosingModal(false);
+      closeTimerRef.current = null;
+      restoreFocus();
+    }, 180);
+  }, [selectedMember, closingModal, restoreFocus]);
+
+  const goPrevMember = useCallback(() => {
+    if (orderedVisibleMembers.length <= 1 || selectedIndex < 0) return;
+    const prevIdx =
+      (selectedIndex - 1 + orderedVisibleMembers.length) %
+      orderedVisibleMembers.length;
+    setCopiedKey(null);
+    setSelectedMember(orderedVisibleMembers[prevIdx]);
+  }, [orderedVisibleMembers, selectedIndex]);
+
+  const goNextMember = useCallback(() => {
+    if (orderedVisibleMembers.length <= 1 || selectedIndex < 0) return;
+    const nextIdx = (selectedIndex + 1) % orderedVisibleMembers.length;
+    setCopiedKey(null);
+    setSelectedMember(orderedVisibleMembers[nextIdx]);
+  }, [orderedVisibleMembers, selectedIndex]);
+
+  useEffect(() => {
+    return () => {
+      if (closeTimerRef.current) {
+        window.clearTimeout(closeTimerRef.current);
+      }
+      if (copyTimerRef.current) {
+        window.clearTimeout(copyTimerRef.current);
+      }
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!requestedMemberId) return;
+    const match = members.find((m) => m.id === requestedMemberId);
+    if (match) {
+      setActiveGroup("all");
+      setActiveDept("ทั้งหมด");
+      setSearchQuery("");
+      openModal(match);
+    }
+    onRequestedMemberHandled?.();
+  }, [requestedMemberId, members, openModal, onRequestedMemberHandled]);
+
+  // Body scroll lock & initial focus when modal opens
+  useEffect(() => {
+    const isOpen = Boolean(selectedMember);
+    if (!isOpen) {
+      wasModalOpenRef.current = false;
+      return;
+    }
+
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+
+    if (!wasModalOpenRef.current) {
+      wasModalOpenRef.current = true;
+      window.requestAnimationFrame(() => {
+        closeBtnRef.current?.focus();
+      });
+    }
+
+    return () => {
+      document.body.style.overflow = prevOverflow;
+    };
+  }, [selectedMember]);
 
   useEffect(() => {
     if (!selectedMember) return;
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setSelectedMember(null);
+      if (e.key === "Escape") {
+        closeModal();
+      } else if (e.key === "ArrowLeft") {
+        goPrevMember();
+      } else if (e.key === "ArrowRight") {
+        goNextMember();
+      } else if (e.key === "Tab" && modalPanelRef.current) {
+        const focusable = Array.from(
+          modalPanelRef.current.querySelectorAll<HTMLElement>(
+            'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
+          )
+        ).filter((el) => el.offsetParent !== null);
+
+        if (focusable.length === 0) return;
+        const first = focusable[0];
+        const last = focusable[focusable.length - 1];
+        const insideModal =
+          document.activeElement instanceof Node &&
+          modalPanelRef.current.contains(document.activeElement);
+
+        if (!insideModal) {
+          e.preventDefault();
+          (e.shiftKey ? last : first).focus();
+        } else if (e.shiftKey && document.activeElement === first) {
+          e.preventDefault();
+          last.focus();
+        } else if (!e.shiftKey && document.activeElement === last) {
+          e.preventDefault();
+          first.focus();
+        }
+      }
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [selectedMember]);
+  }, [selectedMember, closeModal, goPrevMember, goNextMember]);
 
   const handleCopy = async (value: string, key: string) => {
     try {
       await navigator.clipboard.writeText(value);
+      if (copyTimerRef.current) {
+        window.clearTimeout(copyTimerRef.current);
+      }
       setCopiedKey(key);
-      setTimeout(() => setCopiedKey(null), 2000);
+      copyTimerRef.current = window.setTimeout(() => {
+        setCopiedKey(null);
+        copyTimerRef.current = null;
+      }, 2000);
     } catch {
       // ignore clipboard errors
     }
@@ -90,166 +354,321 @@ export function MembersSection({
   return (
     <section
       id="members"
-      aria-label="มีใครบ้างในสโมสรนักศึกษา"
-      className="h-full w-full bg-[#F4F4F0] text-[#080B11] flex items-center justify-center px-5 pr-9 sm:px-10 lg:px-14 py-4 lg:py-10 overflow-hidden"
+      aria-label="ทำเนียบสโมสรนักศึกษา กรรมการและอนุกรรมการ"
+      className="scroll-mt-16 w-full bg-[var(--bg-paper)] bg-architectural-grid text-[var(--ink-primary)] py-20 sm:py-28 border-t border-[var(--border-light)]"
     >
-      <div className="mx-auto max-w-[1360px] w-full my-auto">
-        <div
-          className={`flex flex-col md:flex-row md:items-end justify-between gap-2 sm:gap-4 border-b border-black/15 pb-3 sm:pb-5 transition-all duration-700 delay-75 ${
-            isActive ? "opacity-100 translate-y-0" : "opacity-0 translate-y-4"
-          }`}
-        >
-          <div className="max-w-2xl">
-            <h2 className="font-display text-2xl sm:text-4xl lg:text-[2.75rem] font-bold tracking-[-0.025em] text-[#080B11]">
-              มีใครบ้างในสโมสรนักศึกษา
-            </h2>
-            <p className="mt-1 sm:mt-2 text-xs sm:text-base text-slate-700">
-              รู้จักคณะกรรมการบริหารและทีมงานแต่ละฝ่าย สามารถ{" "}
-              <span className="font-semibold text-[#080B11] underline decoration-[#FFE600] decoration-4 underline-offset-4">
-                คลิกที่รูปภาพของแต่ละคน
-              </span>{" "}
-              เพื่อดูบทบาทหน้าที่และช่องทางติดต่อโดยตรง
+      <div className="mx-auto max-w-[1280px] w-full px-5 sm:px-8 lg:px-12 space-y-8 sm:space-y-10">
+        <div className="space-y-5">
+          <ScrollReveal className="max-w-2xl space-y-2.5">
+            <KineticHeading
+              as="h2"
+              text="ทำเนียบสโมสรนักศึกษา"
+              className="font-display text-3xl sm:text-4xl lg:text-[2.75rem] font-bold tracking-[-0.025em] text-[var(--ink-primary)]"
+            />
+            <p className="text-sm sm:text-base text-[var(--ink-secondary)]">
+              รู้จัก{" "}
+              <strong className="font-semibold text-[var(--ink-primary)]">
+                กรรมการสโมสรฯ
+              </strong>{" "}
+              และ{" "}
+              <strong className="font-semibold text-[var(--ink-primary)]">
+                อนุกรรมการ
+              </strong>{" "}
+              แต่ละฝ่าย กดที่ภาพเพื่อดูหน้าที่และช่องทางติดต่อโดยตรง
             </p>
-          </div>
+          </ScrollReveal>
 
-          <div className="flex items-center gap-4 font-mono text-[11px] sm:text-xs text-[#080B11]/80 shrink-0">
-            <span className="inline-flex items-center gap-1.5">
-              <UserCheck className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
-              <span>{filteredMembers.length} MEMBERS</span>
-            </span>
-            <span>SLIDE 04 / 06</span>
-          </div>
-        </div>
-
-        {/* Sharp Department Filter Tabs + Slide Pagination Controls */}
-        <div
-          className={`mt-3 sm:mt-5 flex flex-col md:flex-row md:items-center justify-between gap-2.5 sm:gap-3 transition-all duration-700 delay-100 ${
-            isActive ? "opacity-100 translate-y-0" : "opacity-0 translate-y-4"
-          }`}
-        >
-          <div
-            role="tablist"
-            aria-label="กรองตามฝ่ายในสโมสร"
-            className="flex overflow-x-auto max-w-full sm:flex-wrap gap-1.5 pb-1 sm:pb-0"
-          >
-            {departments.map((dept) => {
-              const active = dept === activeDept;
-              return (
-                <button
-                  key={dept}
-                  type="button"
-                  role="tab"
-                  aria-selected={active}
-                  onClick={() => handleSelectDept(dept)}
-                  className={`shrink-0 px-2.5 sm:px-3 py-1 sm:py-1.5 text-[11px] sm:text-xs font-medium border transition-colors ${
-                    active
-                      ? "border-[#080B11] bg-[#FFE600] text-[#080B11] font-semibold"
-                      : "border-black/15 bg-white text-[#080B11]/80 hover:border-[#080B11] hover:text-[#080B11]"
-                  }`}
-                >
-                  {dept}
-                </button>
-              );
-            })}
-          </div>
-
-          {totalPages > 1 && (
-            <div className="flex items-center gap-2 shrink-0">
-              <button
-                type="button"
-                onClick={() => setPageIndex((p) => Math.max(0, p - 1))}
-                disabled={safePageIndex === 0}
-                aria-label="ดูสมาชิกชุดก่อนหน้า"
-                className="inline-flex items-center gap-1 sm:gap-1.5 border border-[#080B11]/25 bg-white px-2.5 sm:px-3 py-1 sm:py-1.5 font-mono text-[11px] sm:text-xs font-semibold text-[#080B11] hover:bg-[#FFE600] hover:border-[#080B11] disabled:opacity-35 disabled:cursor-not-allowed transition-colors"
-              >
-                <ArrowLeft className="h-3.5 w-3.5" />
-                <span>ก่อนหน้า</span>
-              </button>
-
-              <span className="border border-[#080B11]/15 bg-white px-2.5 sm:px-3 py-1 sm:py-1.5 font-mono text-[11px] sm:text-xs font-semibold text-[#080B11]">
-                หน้า {safePageIndex + 1} / {totalPages}
-              </span>
-
-              <button
-                type="button"
-                onClick={() =>
-                  setPageIndex((p) => Math.min(totalPages - 1, p + 1))
-                }
-                disabled={safePageIndex >= totalPages - 1}
-                aria-label="ดูสมาชิกชุดถัดไป"
-                className="inline-flex items-center gap-1 sm:gap-1.5 border border-[#080B11]/25 bg-white px-2.5 sm:px-3 py-1 sm:py-1.5 font-mono text-[11px] sm:text-xs font-semibold text-[#080B11] hover:bg-[#FFE600] hover:border-[#080B11] disabled:opacity-35 disabled:cursor-not-allowed transition-colors"
-              >
-                <span>ถัดไป</span>
-                <ArrowRight className="h-3.5 w-3.5" />
-              </button>
+          {/* Clean Single-Row Filter Bar */}
+          <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 border-b border-[var(--border-light)]">
+            <div
+              role="group"
+              aria-label="กรองตามกลุ่มในทำเนียบสโมสร"
+              className="flex items-center gap-5 sm:gap-7 overflow-x-auto no-scrollbar max-w-full"
+            >
+              {(
+                [
+                  { id: "all", label: "ทั้งหมด", count: members.length },
+                  {
+                    id: "committee",
+                    label: "กรรมการสโมสรฯ",
+                    count: committeeCount,
+                  },
+                  {
+                    id: "subcommittee",
+                    label: "อนุกรรมการ",
+                    count: subcommitteeCount,
+                  },
+                ] as const
+              ).map((tab) => {
+                const active = activeGroup === tab.id;
+                return (
+                  <button
+                    key={tab.id}
+                    type="button"
+                    aria-pressed={active}
+                    onClick={() => handleSelectGroup(tab.id)}
+                    className={`relative shrink-0 min-h-[44px] inline-flex items-center gap-1.5 pb-2 pt-2 font-display text-xs sm:text-sm transition-colors duration-150 ${
+                      active
+                        ? "font-semibold text-[var(--ink-primary)]"
+                        : "font-medium text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]"
+                    }`}
+                  >
+                    <span>{tab.label}</span>
+                    <span
+                      className={`font-mono text-[11px] tabular-nums ${
+                        active
+                          ? "text-[var(--ink-primary)]"
+                          : "text-[var(--ink-secondary)]"
+                      }`}
+                    >
+                      {tab.count}
+                    </span>
+                    {active && (
+                      <span
+                        aria-hidden="true"
+                        className="absolute inset-x-0 bottom-0 h-[2px] bg-[var(--ink-primary)]"
+                      />
+                    )}
+                  </button>
+                );
+              })}
             </div>
-          )}
+
+            <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 pb-2.5 w-full lg:w-auto shrink-0">
+              <div className="relative shrink-0">
+                <select
+                  aria-label="กรองตามฝ่ายในสโมสร"
+                  value={activeDept}
+                  onChange={(e) => {
+                    setActiveDept(e.target.value);
+                    resetGroupExpansion();
+                  }}
+                  className="w-full sm:w-auto min-h-[42px] appearance-none border border-[var(--border-light)] bg-[var(--bg-card)] pl-3 pr-8 py-2 font-display text-xs sm:text-sm text-[var(--ink-primary)] focus:border-[var(--ink-primary)] transition-colors duration-150 cursor-pointer"
+                >
+                  {departmentOptions.map((dept) => (
+                    <option key={dept.name} value={dept.name}>
+                      {dept.name === "ทั้งหมด"
+                        ? `ทุกฝ่าย (${dept.count})`
+                        : `${dept.name} (${dept.count})`}
+                    </option>
+                  ))}
+                </select>
+                <ChevronDown
+                  aria-hidden="true"
+                  className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 h-4 w-4 text-[var(--ink-secondary)]"
+                />
+              </div>
+
+              <div className="relative w-full sm:w-64 shrink-0">
+                <Search className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-[var(--ink-secondary)]" />
+                <input
+                  type="search"
+                  aria-label="ค้นหาชื่อ ตำแหน่ง หรือฝ่าย"
+                  value={searchQuery}
+                  onChange={(e) => {
+                    setSearchQuery(e.target.value);
+                    resetGroupExpansion();
+                  }}
+                  placeholder="ค้นหาชื่อ ชื่อเล่น หรือตำแหน่ง..."
+                  className="w-full min-h-[42px] border border-[var(--border-light)] bg-[var(--bg-card)] pl-9 pr-3 py-2 text-xs sm:text-sm text-[var(--ink-primary)] placeholder:text-slate-500 focus:border-[var(--ink-primary)] transition-colors duration-150"
+                />
+              </div>
+            </div>
+          </div>
         </div>
 
-        {/* Sharp Architectural Members Grid (2x2 Mobile, 1x4 Desktop) */}
-        {paginatedMembers.length === 0 ? (
-          <div className="mt-6 border border-dashed border-black/25 bg-white p-12 text-center">
-            <p className="text-slate-700">ยังไม่มีรายชื่อกรรมการในฝ่ายนี้</p>
+        {/* Clean 2-Group Portrait Gallery */}
+        {orderedVisibleMembers.length === 0 ? (
+          <div className="border border-dashed border-black/25 bg-[var(--bg-card)] p-12 text-center space-y-3">
+            <p className="text-[var(--ink-secondary)]">
+              ไม่พบรายชื่อที่ตรงกับเงื่อนไขการค้นหา
+            </p>
+            <button
+              type="button"
+              onClick={() => {
+                handleSelectGroup("all");
+                setSearchQuery("");
+              }}
+              className="border border-[var(--ink-primary)] bg-[var(--accent)] px-4 py-2 font-display text-xs font-semibold text-[var(--ink-primary)] hover:bg-[var(--bg-ink)] hover:text-[var(--accent)] transition-colors duration-150"
+            >
+              แสดงทำเนียบทั้งหมด
+            </button>
           </div>
         ) : (
-          <div className="mt-3 sm:mt-4 grid grid-cols-2 md:grid-cols-4 border-t border-l border-black/15 bg-white">
-            {paginatedMembers.map((member, index) => (
-              <article
-                key={member.id}
-                style={{ transitionDelay: `${120 + index * 60}ms` }}
-                className={`group flex flex-col border-r border-b border-black/15 bg-white hover:bg-[#FAFAF7] transition-all duration-700 ${
-                  isActive
-                    ? "opacity-100 translate-y-0"
-                    : "opacity-0 translate-y-5"
-                }`}
-              >
-                {/* Clickable Portrait Button */}
-                <button
-                  type="button"
-                  onClick={() => setSelectedMember(member)}
-                  aria-label={`ดูรายละเอียดและช่องทางติดต่อของ ${member.name}`}
-                  className="relative w-full h-28 sm:h-36 md:h-44 lg:h-52 overflow-hidden bg-[#080B11] text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#FFE600] cursor-pointer"
-                >
-                  <img
-                    src={member.imageUrl}
-                    alt={`${member.name} (${member.nickname}) - ${member.role}`}
-                    className="h-full w-full object-cover"
-                  />
-
-                  <span className="absolute top-2 left-2 sm:top-3 sm:left-3 bg-[#080B11]/90 border border-white/15 px-1.5 sm:px-2 py-0.5 font-mono text-[9px] sm:text-[11px] font-medium text-white max-w-[85%] truncate">
-                    {member.department}
-                  </span>
-
-                  <span className="absolute bottom-0 right-0 flex h-7 w-7 sm:h-9 sm:w-9 items-center justify-center bg-[#FFE600] text-[#080B11] group-hover:bg-[#080B11] group-hover:text-[#FFE600] transition-colors">
-                    <ArrowUpRight className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
-                  </span>
-
-                  <span className="absolute bottom-0 left-0 right-7 sm:right-9 bg-[#080B11]/90 px-2 sm:px-3 py-1.5 sm:py-2 text-[9px] sm:text-[11px] font-mono text-slate-200 border-t border-white/10 group-hover:text-[#FFE600] transition-colors truncate">
-                    กดที่รูปเพื่อดูรายละเอียดและติดต่อ
-                  </span>
-                </button>
-
-                {/* Card Footer */}
-                <div className="p-2.5 sm:p-3.5 lg:p-4 flex-1 flex flex-col justify-between gap-1">
-                  <div>
-                    <p className="font-mono text-[10px] sm:text-xs font-semibold text-[#080B11]/70 truncate">
-                      {member.role}
-                    </p>
-                    <h3 className="mt-0.5 sm:mt-1 text-xs sm:text-base font-bold text-[#080B11] leading-snug truncate">
-                      {member.name}{" "}
-                      {member.nickname && (
-                        <span className="text-[11px] sm:text-sm font-medium text-slate-600">
-                          ({member.nickname})
-                        </span>
-                      )}
+          <div
+            key={`${activeGroup}-${activeDept}`}
+            className="space-y-10 sm:space-y-12"
+          >
+            {[
+              {
+                id: "committee" as const,
+                code: "01",
+                title: "กรรมการสโมสรฯ",
+                list: visibleCommittee,
+                total: committeeList.length,
+                isSub: false,
+              },
+              {
+                id: "subcommittee" as const,
+                code: "02",
+                title: "อนุกรรมการ",
+                list: visibleSubcommittee,
+                total: subcommitteeList.length,
+                isSub: true,
+              },
+            ]
+              .filter((group) => group.list.length > 0)
+              .map((group) => (
+                <div key={group.id} className="space-y-6">
+                  {/* Minimal Editorial Divider */}
+                  <div className="flex items-center gap-3">
+                    <span
+                      className={`inline-flex h-7 w-7 shrink-0 items-center justify-center font-mono text-xs font-bold ${
+                        group.isSub
+                          ? "bg-[var(--bg-ink)] text-[var(--accent)]"
+                          : "bg-[var(--accent)] text-[var(--ink-primary)] border border-[var(--ink-primary)]"
+                      }`}
+                    >
+                      {group.code}
+                    </span>
+                    <h3 className="font-display text-lg sm:text-xl font-bold text-[var(--ink-primary)] shrink-0">
+                      {group.title}
                     </h3>
-                    <p className="mt-0.5 sm:mt-1 text-[10px] sm:text-xs text-slate-600 truncate">
-                      {member.yearAndMajor}
-                    </p>
+                    <ScrollReveal
+                      variant="line-x"
+                      className="h-[1px] flex-1 bg-[var(--border-light)]"
+                    />
+                    <span className="font-display text-xs font-medium text-[var(--ink-secondary)] shrink-0 tabular-nums">
+                      {group.total} คน
+                    </span>
                   </div>
+
+                  {/* Clean 4-Column Portrait Grid */}
+                  <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-x-5 gap-y-8 sm:gap-x-6 sm:gap-y-10">
+                    {group.list.map((member, index) => (
+                      <article
+                        key={member.id}
+                        style={{ animationDelay: `${Math.min(index, 7) * 40}ms` }}
+                        className="group min-w-0 h-full flex flex-col animate-card-swap"
+                      >
+                        <ScrollReveal
+                          variant="shutter"
+                          delayMs={Math.min(index % 4, 3) * 65}
+                        >
+                          <button
+                            type="button"
+                            onClick={() => openModal(member)}
+                            onPointerMove={handlePortraitMove}
+                            onPointerLeave={handlePortraitLeave}
+                            aria-label={`ดูรายละเอียดและช่องทางติดต่อของ ${member.name}`}
+                            className="relative aspect-[4/5] w-full text-left cursor-pointer"
+                          >
+                            <span
+                              data-tilt-stage="true"
+                              className="relative block h-full w-full overflow-hidden bg-[var(--bg-ink)] border border-[var(--border-light)] transition-transform duration-200 ease-out will-change-transform group-hover:border-[var(--ink-primary)]"
+                            >
+                              <span
+                                aria-hidden="true"
+                                className="pointer-events-none absolute top-0 inset-x-0 z-10 h-[2px] bg-[var(--accent)] origin-left scale-x-0 group-hover:scale-x-100 transition-transform duration-300 ease-out"
+                              />
+                              <img
+                                src={member.imageUrl || FALLBACK_MEMBER_IMG}
+                                alt={`${member.name} (${member.nickname}) - ${member.role}`}
+                                onError={(e) => {
+                                  if (
+                                    !e.currentTarget.src.endsWith(
+                                      FALLBACK_MEMBER_IMG
+                                    )
+                                  ) {
+                                    e.currentTarget.src = FALLBACK_MEMBER_IMG;
+                                  }
+                                }}
+                                className={`h-full w-full transition-transform duration-500 ease-out group-hover:scale-[1.045] ${
+                                  (member.imageUrl || FALLBACK_MEMBER_IMG)
+                                    .toLowerCase()
+                                    .endsWith(".svg")
+                                    ? "object-contain"
+                                    : "object-cover object-top"
+                                }`}
+                              />
+
+                              <span
+                                aria-hidden="true"
+                                className="pointer-events-none absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-[#080B11]/75 via-[#080B11]/25 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300"
+                              />
+
+                              <span
+                                aria-hidden="true"
+                                className="pointer-events-none absolute bottom-2.5 left-3 z-10 font-display text-xs font-semibold text-white opacity-0 translate-y-1.5 group-hover:opacity-100 group-hover:translate-y-0 transition-[transform,opacity] duration-200 ease-out"
+                              >
+                                ดูโปรไฟล์
+                              </span>
+
+                              <span className="absolute bottom-0 right-0 z-10 flex h-9 w-9 items-center justify-center bg-[var(--accent)] text-[var(--ink-primary)] group-hover:bg-[var(--bg-ink)] group-hover:text-[var(--accent)] transition-colors duration-150">
+                                <ArrowUpRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                              </span>
+                            </span>
+                          </button>
+                        </ScrollReveal>
+
+                        {/* Aligned Metadata below Portrait */}
+                        <div className="pt-3.5 flex-1 flex flex-col justify-between gap-2 select-text min-w-0">
+                          <div className="space-y-1 min-w-0">
+                            <p
+                              className={`border-l-2 pl-2 font-display text-xs font-semibold text-[var(--ink-primary)] truncate ${
+                                group.isSub
+                                  ? "border-[var(--bg-ink)]"
+                                  : "border-[var(--accent)]"
+                              }`}
+                            >
+                              {member.role}
+                            </p>
+
+                            <h4 className="pt-0.5 font-display text-base sm:text-lg font-bold text-[var(--ink-primary)] leading-snug">
+                              {member.name}
+                              {member.nickname && (
+                                <span className="ml-1.5 text-sm font-medium text-[var(--ink-secondary)]">
+                                  ({member.nickname})
+                                </span>
+                              )}
+                            </h4>
+                          </div>
+
+                          <div className="space-y-0.5 min-w-0">
+                            <p className="text-xs text-[var(--ink-secondary)] truncate">
+                              {member.department}
+                            </p>
+                            <p className="text-xs text-[var(--ink-secondary)] truncate">
+                              {member.yearAndMajor}
+                            </p>
+                          </div>
+                        </div>
+                      </article>
+                    ))}
+                  </div>
+
+                  {!isFiltering && group.total > INITIAL_VISIBLE_COUNT && (
+                    <div className="pt-2 flex justify-center">
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setExpandedGroups((prev) => ({
+                            ...prev,
+                            [group.id]: !prev[group.id],
+                          }))
+                        }
+                        className="border border-[var(--ink-primary)] bg-[var(--bg-card)] px-5 py-2 font-display text-xs sm:text-sm font-semibold text-[var(--ink-primary)] hover:bg-[var(--accent)] active:scale-[0.98] transition-[transform,background-color] duration-150"
+                      >
+                        {expandedGroups[group.id]
+                          ? `ย่อรายชื่อ${group.title}`
+                          : `แสดง${group.title}ทั้งหมด (+${
+                              group.total - group.list.length
+                            } คน)`}
+                      </button>
+                    </div>
+                  )}
                 </div>
-              </article>
-            ))}
+              ))}
           </div>
         )}
       </div>
@@ -260,171 +679,248 @@ export function MembersSection({
           role="dialog"
           aria-modal="true"
           aria-labelledby="member-modal-title"
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 bg-[#080B11]/85"
-          onClick={() => setSelectedMember(null)}
+          className={`fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 bg-[#080B11]/60 backdrop-blur-[3px] ${
+            closingModal ? "animate-modal-backdrop-out" : "animate-modal-backdrop"
+          }`}
+          onClick={closeModal}
         >
           <div
-            data-modal-scroll="true"
-            className="relative w-full max-w-3xl max-h-[90vh] overflow-y-auto border border-white/20 bg-[#080B11] text-white shadow-[0_32px_90px_rgba(0,0,0,0.8)]"
+            ref={modalPanelRef}
+            className={`relative w-full max-w-4xl max-h-[90vh] flex flex-col border border-[#080B11]/15 bg-[var(--bg-card)] text-[var(--ink-primary)] shadow-[0_32px_90px_rgba(8,11,17,0.28)] select-text ${
+              closingModal ? "animate-modal-panel-out" : "animate-modal-panel"
+            }`}
             onClick={(e) => e.stopPropagation()}
           >
             <button
+              ref={closeBtnRef}
               type="button"
-              onClick={() => setSelectedMember(null)}
+              onClick={closeModal}
               aria-label="ปิดหน้าต่าง"
-              className="absolute top-0 right-0 z-10 flex h-11 w-11 items-center justify-center bg-[#FFE600] text-[#080B11] hover:bg-white transition-colors"
+              className="group absolute top-3 right-3 z-20 flex h-11 w-11 items-center justify-center border border-[var(--border-light)] bg-[var(--bg-paper)] text-[var(--ink-primary)] hover:bg-[var(--bg-ink)] hover:text-[var(--accent)] hover:border-[var(--bg-ink)] active:scale-95 transition-[transform,background-color,color,border-color] duration-150"
             >
-              <X className="h-5 w-5" />
+              <X className="h-4 w-4 transition-transform duration-200 group-hover:rotate-90" />
             </button>
 
-            <div className="grid grid-cols-1 md:grid-cols-12">
-              <div className="md:col-span-5 bg-[#0D131F] border-b md:border-b-0 md:border-r border-white/15">
-                <div className="aspect-[4/5] w-full h-full">
+            <div data-modal-scroll="true" className="overflow-y-auto flex-1">
+              <div className="grid grid-cols-1 md:grid-cols-12">
+                {/* Full-Bleed Left Portrait Column */}
+                <div className="md:col-span-5 bg-[var(--bg-ink)] border-b md:border-b-0 md:border-r border-[var(--border-light)] flex items-center justify-center overflow-hidden min-h-[240px] max-h-[340px] sm:min-h-[300px] md:min-h-full md:max-h-none">
                   <img
-                    src={selectedMember.imageUrl}
+                    src={selectedMember.imageUrl || FALLBACK_MEMBER_IMG}
                     alt={selectedMember.name}
-                    className="h-full w-full object-cover"
+                    onError={(e) => {
+                      if (!e.currentTarget.src.endsWith(FALLBACK_MEMBER_IMG)) {
+                        e.currentTarget.src = FALLBACK_MEMBER_IMG;
+                      }
+                    }}
+                    className={`h-full w-full animate-modal-media ${
+                      (selectedMember.imageUrl || FALLBACK_MEMBER_IMG)
+                        .toLowerCase()
+                        .endsWith(".svg")
+                        ? "object-contain"
+                        : "object-cover object-top"
+                    }`}
                   />
                 </div>
-              </div>
 
-              <div className="md:col-span-7 p-6 sm:p-8 space-y-5">
-                <div className="pr-10">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <span className="bg-[#FFE600] px-2.5 py-1 text-xs font-bold text-[#080B11]">
-                      {selectedMember.role}
-                    </span>
-                    <span className="border border-white/20 bg-[#0D131F] px-2.5 py-1 text-xs text-slate-200">
-                      {selectedMember.department}
-                    </span>
-                  </div>
-
-                  <h3
-                    id="member-modal-title"
-                    className="mt-4 font-display text-2xl font-bold text-white"
+                {/* Right Editorial Content Column */}
+                <div className="md:col-span-7 p-6 sm:p-8 space-y-5">
+                  <div
+                    style={{ animationDelay: "60ms" }}
+                    className="pr-12 animate-modal-content"
                   >
-                    {selectedMember.name}
-                    {selectedMember.nickname && (
-                      <span className="ml-2 text-lg font-medium text-[#FFE600]">
-                        ({selectedMember.nickname})
-                      </span>
-                    )}
-                  </h3>
-                  <p className="mt-1 text-sm text-slate-400">
-                    {selectedMember.yearAndMajor}
-                  </p>
-                </div>
+                    <div className="border-l-[3px] border-[var(--accent)] pl-3">
+                      <p className="text-xs font-medium text-[var(--ink-secondary)]">
+                        {getMemberGroup(selectedMember) === "subcommittee"
+                          ? "อนุกรรมการ"
+                          : "กรรมการสโมสรฯ"}{" "}
+                        · {selectedMember.department}
+                      </p>
+                      <p className="mt-0.5 font-display text-sm font-bold text-[var(--ink-primary)]">
+                        {selectedMember.role}
+                      </p>
+                    </div>
 
-                <div className="space-y-1.5 border-t border-white/10 pt-4">
-                  <p className="font-mono text-[11px] uppercase tracking-wider text-[#FFE600]">
-                    RESPONSIBILITIES // หน้าที่ความรับผิดชอบ
-                  </p>
-                  <p className="text-sm sm:text-base text-slate-200 leading-relaxed">
-                    {selectedMember.bio ||
-                      "ปฏิบัติหน้าที่ร่วมขับเคลื่อนกิจกรรมและสวัสดิการนักศึกษาคณะวิทยาศาสตร์ ม.อ."}
-                  </p>
-                </div>
-
-                {selectedMember.quote && (
-                  <blockquote className="border border-white/15 bg-[#0D131F] p-4 text-sm italic text-slate-300 flex gap-3">
-                    <Quote className="h-4 w-4 shrink-0 text-[#FFE600] mt-0.5" />
-                    <span>“{selectedMember.quote}”</span>
-                  </blockquote>
-                )}
-
-                <div className="pt-3 border-t border-white/10 space-y-3">
-                  <p className="font-mono text-[11px] uppercase tracking-wider text-slate-300">
-                    DIRECT CONTACTS // ช่องทางติดต่อส่วนตัว
-                  </p>
-
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                    {selectedMember.contacts.line && (
-                      <button
-                        type="button"
-                        onClick={() =>
-                          handleCopy(selectedMember.contacts.line!, "line")
-                        }
-                        className="flex items-center justify-between gap-2 border border-[#FFE600]/45 bg-[#FFE600]/10 px-3.5 py-2.5 text-left text-xs sm:text-sm text-[#FFE600] hover:bg-[#FFE600] hover:text-[#080B11] transition-colors"
-                      >
-                        <span className="flex items-center gap-2 truncate">
-                          <MessageCircle className="h-4 w-4 shrink-0" />
-                          <span className="truncate">
-                            LINE: {selectedMember.contacts.line}
-                          </span>
+                    <h3
+                      id="member-modal-title"
+                      className="mt-3 font-display text-2xl sm:text-[1.65rem] font-bold text-[var(--ink-primary)] leading-snug"
+                    >
+                      {selectedMember.name}
+                      {selectedMember.nickname && (
+                        <span className="ml-2 text-lg font-medium text-[var(--ink-secondary)]">
+                          ({selectedMember.nickname})
                         </span>
-                        {copiedKey === "line" ? (
-                          <Check className="h-4 w-4 shrink-0" />
-                        ) : (
-                          <Copy className="h-3.5 w-3.5 shrink-0 opacity-75" />
-                        )}
-                      </button>
-                    )}
-
-                    {selectedMember.contacts.instagram && (
-                      <a
-                        href={
-                          selectedMember.contacts.instagram.startsWith("http")
-                            ? selectedMember.contacts.instagram
-                            : `https://instagram.com/${selectedMember.contacts.instagram.replace(
-                                /^@/,
-                                ""
-                              )}`
-                        }
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="flex items-center justify-between gap-2 border border-white/20 bg-[#0D131F] px-3.5 py-2.5 text-xs sm:text-sm text-white hover:border-[#FFE600] hover:text-[#FFE600] transition-colors"
-                      >
-                        <span className="flex items-center gap-2 truncate">
-                          <Instagram className="h-4 w-4 shrink-0" />
-                          <span className="truncate">Instagram</span>
-                        </span>
-                        <ExternalLink className="h-3.5 w-3.5 shrink-0" />
-                      </a>
-                    )}
-
-                    {selectedMember.contacts.facebook && (
-                      <a
-                        href={
-                          selectedMember.contacts.facebook.startsWith("http")
-                            ? selectedMember.contacts.facebook
-                            : `https://facebook.com/${selectedMember.contacts.facebook}`
-                        }
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="flex items-center justify-between gap-2 border border-white/20 bg-[#0D131F] px-3.5 py-2.5 text-xs sm:text-sm text-white hover:border-[#FFE600] hover:text-[#FFE600] transition-colors"
-                      >
-                        <span className="flex items-center gap-2 truncate">
-                          <Share2 className="h-4 w-4 shrink-0" />
-                          <span className="truncate">Facebook</span>
-                        </span>
-                        <ExternalLink className="h-3.5 w-3.5 shrink-0" />
-                      </a>
-                    )}
-
-                    {selectedMember.contacts.email && (
-                      <a
-                        href={`mailto:${selectedMember.contacts.email}`}
-                        className="flex items-center justify-between gap-2 border border-white/20 bg-[#0D131F] px-3.5 py-2.5 text-xs sm:text-sm text-white hover:border-[#FFE600] hover:text-[#FFE600] transition-colors"
-                      >
-                        <span className="flex items-center gap-2 truncate">
-                          <Mail className="h-4 w-4 shrink-0" />
-                          <span className="truncate">
-                            {selectedMember.contacts.email}
-                          </span>
-                        </span>
-                        <ExternalLink className="h-3.5 w-3.5 shrink-0" />
-                      </a>
-                    )}
+                      )}
+                    </h3>
+                    <p className="mt-1 text-sm text-[var(--ink-secondary)]">
+                      {selectedMember.yearAndMajor}
+                    </p>
                   </div>
 
-                  {!selectedMember.contacts.line &&
-                    !selectedMember.contacts.instagram &&
-                    !selectedMember.contacts.facebook &&
-                    !selectedMember.contacts.email && (
-                      <p className="text-xs text-slate-400">
-                        ยังไม่ได้ระบุช่องทางติดต่อส่วนตัว สามารถติดต่อผ่านช่องทางกลางของสโมสรในสไลด์สุดท้ายได้
+                  <div
+                    style={{ animationDelay: "120ms" }}
+                    className="space-y-1.5 border-t border-[var(--border-light)] pt-4 animate-modal-content"
+                  >
+                    <h4 className="font-display text-xs font-semibold text-[var(--ink-primary)]">
+                      หน้าที่ความรับผิดชอบ
+                    </h4>
+                    <p className="text-sm sm:text-[15px] text-[var(--ink-secondary)] leading-relaxed">
+                      {selectedMember.bio ||
+                        "ปฏิบัติหน้าที่ร่วมขับเคลื่อนกิจกรรมและสวัสดิการนักศึกษาคณะวิทยาศาสตร์ ม.อ."}
+                    </p>
+                  </div>
+
+                  {selectedMember.quote && (
+                    <blockquote
+                      style={{ animationDelay: "170ms" }}
+                      className="border-l-2 border-[var(--accent)] bg-[var(--bg-paper)] px-4 py-3 text-sm italic text-[var(--ink-primary)] flex gap-2.5 animate-modal-content"
+                    >
+                      <Quote className="h-4 w-4 shrink-0 text-[#080B11]/40 mt-0.5" />
+                      <span>“{selectedMember.quote}”</span>
+                    </blockquote>
+                  )}
+
+                  <div
+                    style={{ animationDelay: "220ms" }}
+                    className="pt-1 space-y-2.5 animate-modal-content"
+                  >
+                    <h4 className="font-display text-xs font-semibold text-[var(--ink-primary)]">
+                      ช่องทางติดต่อส่วนตัว
+                    </h4>
+
+                    <div className="flex flex-col gap-2">
+                      {selectedMember.contacts.line && (
+                        <button
+                          type="button"
+                          onClick={(e) => {
+                            triggerSparkBurst(e);
+                            handleCopy(selectedMember.contacts.line!, "line");
+                          }}
+                          className="group w-full flex items-center justify-between gap-3 bg-[var(--bg-ink)] px-3.5 py-2.5 text-left text-xs sm:text-sm text-white hover:bg-[var(--accent)] hover:text-[var(--ink-primary)] active:scale-[0.99] transition-[transform,background-color,color] duration-150"
+                        >
+                          <span className="flex items-center gap-2 min-w-0">
+                            <MessageCircle className="h-4 w-4 shrink-0 text-[var(--accent)] group-hover:text-[var(--ink-primary)]" />
+                            <span className="font-mono break-all">
+                              LINE: {selectedMember.contacts.line}
+                            </span>
+                          </span>
+                          <span className="inline-flex items-center gap-1.5 shrink-0 font-display text-xs font-semibold">
+                            {copiedKey === "line" ? (
+                              <>
+                                <Check className="h-4 w-4 animate-copy-pop" />
+                                <span>คัดลอกแล้ว</span>
+                              </>
+                            ) : (
+                              <>
+                                <Copy className="h-3.5 w-3.5 opacity-80" />
+                                <span>คัดลอก</span>
+                              </>
+                            )}
+                          </span>
+                        </button>
+                      )}
+
+                      {selectedMember.contacts.instagram && (
+                        <a
+                          href={
+                            selectedMember.contacts.instagram.startsWith("http")
+                              ? selectedMember.contacts.instagram
+                              : `https://instagram.com/${selectedMember.contacts.instagram.replace(
+                                  /^@/,
+                                  ""
+                                )}`
+                          }
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="group w-full flex items-center justify-between gap-2 border border-[var(--border-light)] bg-[var(--bg-paper)] px-3.5 py-2.5 text-xs sm:text-sm text-[var(--ink-primary)] hover:border-[var(--ink-primary)] hover:bg-white active:scale-[0.99] transition-[transform,border-color,background-color] duration-150"
+                        >
+                          <span className="flex items-center gap-2 truncate">
+                            <Instagram className="h-4 w-4 shrink-0 text-[var(--ink-secondary)] group-hover:text-[var(--ink-primary)]" />
+                            <span className="truncate font-medium">Instagram</span>
+                          </span>
+                          <ExternalLink className="h-3.5 w-3.5 shrink-0 text-[var(--ink-secondary)] transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[var(--ink-primary)]" />
+                        </a>
+                      )}
+
+                      {selectedMember.contacts.facebook && (
+                        <a
+                          href={
+                            selectedMember.contacts.facebook.startsWith("http")
+                              ? selectedMember.contacts.facebook
+                              : `https://facebook.com/${selectedMember.contacts.facebook}`
+                          }
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="group w-full flex items-center justify-between gap-2 border border-[var(--border-light)] bg-[var(--bg-paper)] px-3.5 py-2.5 text-xs sm:text-sm text-[var(--ink-primary)] hover:border-[var(--ink-primary)] hover:bg-white active:scale-[0.99] transition-[transform,border-color,background-color] duration-150"
+                        >
+                          <span className="flex items-center gap-2 truncate">
+                            <Share2 className="h-4 w-4 shrink-0 text-[var(--ink-secondary)] group-hover:text-[var(--ink-primary)]" />
+                            <span className="truncate font-medium">Facebook</span>
+                          </span>
+                          <ExternalLink className="h-3.5 w-3.5 shrink-0 text-[var(--ink-secondary)] transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[var(--ink-primary)]" />
+                        </a>
+                      )}
+
+                      {selectedMember.contacts.email && (
+                        <a
+                          href={`mailto:${selectedMember.contacts.email}`}
+                          className="group w-full flex items-center justify-between gap-2 border border-[var(--border-light)] bg-[var(--bg-paper)] px-3.5 py-2.5 text-xs sm:text-sm text-[var(--ink-primary)] hover:border-[var(--ink-primary)] hover:bg-white active:scale-[0.99] transition-[transform,border-color,background-color] duration-150"
+                        >
+                          <span className="flex items-center gap-2 min-w-0">
+                            <Mail className="h-4 w-4 shrink-0 text-[var(--ink-secondary)] group-hover:text-[var(--ink-primary)]" />
+                            <span className="font-mono text-xs sm:text-sm break-all">
+                              {selectedMember.contacts.email}
+                            </span>
+                          </span>
+                          <ExternalLink className="h-3.5 w-3.5 shrink-0 text-[var(--ink-secondary)] transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[var(--ink-primary)]" />
+                        </a>
+                      )}
+                    </div>
+
+                    {!selectedMember.contacts.line &&
+                      !selectedMember.contacts.instagram &&
+                      !selectedMember.contacts.facebook &&
+                      !selectedMember.contacts.email && (
+                        <p className="text-xs text-[var(--ink-secondary)]">
+                          ยังไม่ได้ระบุช่องทางติดต่อส่วนตัว สามารถติดต่อผ่านช่องทางกลางของสโมสรในส่วนท้ายได้
+                        </p>
+                      )}
+                    <span className="sr-only" role="status" aria-live="polite">
+                      {copiedKey ? "คัดลอกข้อมูลติดต่อเรียบร้อยแล้ว" : ""}
+                    </span>
+                  </div>
+
+                  {orderedVisibleMembers.length > 1 && selectedIndex >= 0 && (
+                    <div className="pt-4 border-t border-[var(--border-light)] space-y-2">
+                      <div className="flex items-center justify-between gap-2">
+                        <button
+                          type="button"
+                          onClick={goPrevMember}
+                          className="group inline-flex shrink-0 whitespace-nowrap items-center gap-1.5 border border-[var(--border-light)] bg-[var(--bg-paper)] px-3 py-2 font-display text-xs font-medium text-[var(--ink-primary)] hover:bg-[var(--bg-ink)] hover:text-[var(--accent)] hover:border-[var(--bg-ink)] active:scale-[0.97] transition-[transform,background-color,color,border-color] duration-150"
+                        >
+                          <ArrowLeft className="h-3.5 w-3.5 transition-transform duration-150 group-hover:-translate-x-0.5" />
+                          <span>คนก่อนหน้า</span>
+                        </button>
+
+                        <span className="font-mono text-xs font-medium text-[var(--ink-secondary)] shrink-0">
+                          {selectedIndex + 1} / {orderedVisibleMembers.length}
+                        </span>
+
+                        <button
+                          type="button"
+                          onClick={goNextMember}
+                          className="group inline-flex shrink-0 whitespace-nowrap items-center gap-1.5 border border-[var(--border-light)] bg-[var(--bg-paper)] px-3 py-2 font-display text-xs font-medium text-[var(--ink-primary)] hover:bg-[var(--bg-ink)] hover:text-[var(--accent)] hover:border-[var(--bg-ink)] active:scale-[0.97] transition-[transform,background-color,color,border-color] duration-150"
+                        >
+                          <span>คนถัดไป</span>
+                          <ArrowRight className="h-3.5 w-3.5 transition-transform duration-150 group-hover:translate-x-0.5" />
+                        </button>
+                      </div>
+
+                      <p className="hidden sm:block text-center font-sans text-[11px] text-[var(--ink-secondary)]">
+                        ใช้ปุ่ม ← / → เพื่อเปลี่ยนคน · กด ESC เพื่อปิด
                       </p>
-                    )}
+                    </div>
+                  )}
                 </div>
               </div>
             </div>

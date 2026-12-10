@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { isAdminAuthenticated } from "@/lib/auth";
 import { updateDb } from "@/lib/db";
+import { sanitizeHttpUrl, sanitizeImageUrl } from "@/lib/url-safety";
 import { ServiceStatus, ServiceWebsite } from "@/types/hub";
 
 export const dynamic = "force-dynamic";
@@ -14,9 +15,10 @@ export async function POST(request: Request) {
 
   try {
     const body = (await request.json()) as Partial<ServiceWebsite>;
-    if (!body.title?.trim() || !body.url?.trim()) {
+    const safeUrl = sanitizeHttpUrl(body.url);
+    if (!body.title?.trim() || !safeUrl) {
       return NextResponse.json(
-        { error: "กรุณาระบุชื่อเว็บไซต์และลิงก์ URL" },
+        { error: "กรุณาระบุชื่อเว็บไซต์และลิงก์ URL (http:// หรือ https://)" },
         { status: 400 }
       );
     }
@@ -35,8 +37,8 @@ export async function POST(request: Request) {
         id: `srv-${Date.now()}`,
         title: body.title!.trim(),
         description: body.description?.trim() || "",
-        url: body.url!.trim(),
-        imageUrl: body.imageUrl?.trim() || "/assets/services/service-1.svg",
+        url: safeUrl,
+        imageUrl: sanitizeImageUrl(body.imageUrl, "/assets/services/service-1.svg"),
         category: body.category?.trim() || "บริการทั่วไป",
         status,
         featured: Boolean(body.featured),
@@ -69,9 +71,25 @@ export async function PUT(request: Request) {
       | Partial<ServiceWebsite>;
 
     if ("services" in body && Array.isArray(body.services)) {
+      const normalizedServices: ServiceWebsite[] = [];
+      for (const s of body.services) {
+        const safeUrl = sanitizeHttpUrl(s.url);
+        if (!safeUrl) {
+          return NextResponse.json(
+            { error: "ลิงก์ URL ต้องขึ้นต้นด้วย http:// หรือ https://" },
+            { status: 400 }
+          );
+        }
+        normalizedServices.push({
+          ...s,
+          url: safeUrl,
+          imageUrl: sanitizeImageUrl(s.imageUrl, "/assets/services/service-1.svg"),
+          status: ALLOWED_STATUS.includes(s.status) ? s.status : "active",
+        });
+      }
       const updated = await updateDb((current) => ({
         ...current,
-        services: body.services!,
+        services: normalizedServices,
       }));
       return NextResponse.json({
         services: [...updated.services].sort((a, b) => a.order - b.order),
@@ -81,6 +99,18 @@ export async function PUT(request: Request) {
     const item = body as Partial<ServiceWebsite>;
     if (!item.id) {
       return NextResponse.json({ error: "ไม่พบรหัสบริการ" }, { status: 400 });
+    }
+
+    let nextUrl: string | undefined;
+    if (item.url !== undefined) {
+      const safeUrl = sanitizeHttpUrl(item.url);
+      if (!safeUrl) {
+        return NextResponse.json(
+          { error: "ลิงก์ URL ต้องขึ้นต้นด้วย http:// หรือ https://" },
+          { status: 400 }
+        );
+      }
+      nextUrl = safeUrl;
     }
 
     const updated = await updateDb((current) => ({
@@ -93,13 +123,19 @@ export async function PUT(request: Request) {
               title: item.title !== undefined ? item.title.trim() : srv.title,
               description:
                 item.description !== undefined ? item.description.trim() : srv.description,
-              url: item.url !== undefined ? item.url.trim() : srv.url,
+              url: nextUrl !== undefined ? nextUrl : srv.url,
               imageUrl:
                 item.imageUrl !== undefined && item.imageUrl.trim()
-                  ? item.imageUrl.trim()
+                  ? sanitizeImageUrl(item.imageUrl, srv.imageUrl)
                   : srv.imageUrl,
               category:
                 item.category !== undefined ? item.category.trim() : srv.category,
+              status:
+                item.status !== undefined && ALLOWED_STATUS.includes(item.status)
+                  ? item.status
+                  : ALLOWED_STATUS.includes(srv.status)
+                    ? srv.status
+                    : "active",
             }
           : srv
       ),

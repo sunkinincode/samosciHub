@@ -2,6 +2,7 @@ import fs from "fs/promises";
 import path from "path";
 import { NextResponse } from "next/server";
 import { isAdminAuthenticated } from "@/lib/auth";
+import { getHubKv } from "@/lib/cf-kv";
 
 export const dynamic = "force-dynamic";
 
@@ -39,7 +40,8 @@ export async function POST(request: Request) {
       );
     }
 
-    const ext = ALLOWED_TYPES[file.type.toLowerCase()];
+    const contentType = file.type.toLowerCase();
+    const ext = ALLOWED_TYPES[contentType];
 
     if (!ext) {
       return NextResponse.json(
@@ -48,17 +50,26 @@ export async function POST(request: Request) {
       );
     }
 
-    const baseName = path
-      .basename(file.name, path.extname(file.name))
-      .replace(/[^a-zA-Z0-9_-]/g, "-")
-      .replace(/-+/g, "-")
-      .slice(0, 40) || "upload";
+    const baseName =
+      path
+        .basename(file.name, path.extname(file.name))
+        .replace(/[^a-zA-Z0-9_-]/g, "-")
+        .replace(/-+/g, "-")
+        .slice(0, 40) || "upload";
 
     const fileName = `${Date.now()}-${baseName}${ext}`;
+    const arrayBuffer = await file.arrayBuffer();
+
+    const kv = await getHubKv();
+    if (kv) {
+      await kv.put(`upload:${fileName}`, arrayBuffer, {
+        metadata: { contentType },
+      });
+      return NextResponse.json({ url: `/api/uploads/${fileName}` });
+    }
+
     const uploadsDir = path.join(process.cwd(), "public", "uploads");
     await fs.mkdir(uploadsDir, { recursive: true });
-
-    const arrayBuffer = await file.arrayBuffer();
     const buffer = Buffer.from(arrayBuffer);
     await fs.writeFile(path.join(uploadsDir, fileName), buffer);
 

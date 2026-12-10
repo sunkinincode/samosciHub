@@ -40,7 +40,7 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: "รหัสผ่านไม่ถูกต้อง" }, { status: 401 });
     }
 
-    const token = computeAdminToken(db.adminPassword);
+    const token = await computeAdminToken(db.adminPassword);
     const res = NextResponse.json({ authenticated: true });
     res.cookies.set(ADMIN_COOKIE_NAME, token, {
       httpOnly: true,
@@ -87,7 +87,7 @@ export async function PUT(request: Request) {
       adminPassword: newPassword,
     }));
 
-    const newToken = computeAdminToken(newPassword);
+    const newToken = await computeAdminToken(newPassword);
     const res = NextResponse.json({ success: true, message: "เปลี่ยนรหัสผ่านสำเร็จ" });
     res.cookies.set(ADMIN_COOKIE_NAME, newToken, {
       httpOnly: true,

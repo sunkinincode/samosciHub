@@ -1,15 +1,20 @@
 import crypto from "crypto";
 import { cookies } from "next/headers";
+import { getCloudflareEnvVar } from "@/lib/cf-kv";
 import { getDb } from "@/lib/db";
 
 export const ADMIN_COOKIE_NAME = "samosci_admin_token";
 
-const SESSION_SECRET =
-  process.env.ADMIN_SESSION_SECRET || "samosci-psu-hub-blueprint-secret-key-2026";
+const FALLBACK_SESSION_SECRET = "samosci-psu-hub-blueprint-secret-key-2026";
 
-export function computeAdminToken(adminPassword: string): string {
+export async function computeAdminToken(
+  adminPassword: string
+): Promise<string> {
+  const secret =
+    (await getCloudflareEnvVar("ADMIN_SESSION_SECRET")) ||
+    FALLBACK_SESSION_SECRET;
   return crypto
-    .createHmac("sha256", SESSION_SECRET)
+    .createHmac("sha256", secret)
     .update(`samosci-admin:${adminPassword}`)
     .digest("hex");
 }
@@ -27,7 +32,7 @@ export async function isAdminAuthenticated(): Promise<boolean> {
     const token = cookieStore.get(ADMIN_COOKIE_NAME)?.value;
     if (!token) return false;
     const db = await getDb();
-    const expectedToken = computeAdminToken(db.adminPassword);
+    const expectedToken = await computeAdminToken(db.adminPassword);
     return safeEqual(token, expectedToken);
   } catch {
     return false;

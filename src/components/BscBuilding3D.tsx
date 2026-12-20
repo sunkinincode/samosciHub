@@ -214,11 +214,12 @@ export function BscBuilding3D({ introDone }: BscBuilding3DProps) {
       "(prefers-reduced-motion: reduce)"
     ).matches;
 
-    const getRenderPixelRatio = () => {
-      const isMobile = window.innerWidth < 768;
-      return isMobile
-        ? Math.min(window.devicePixelRatio || 1, 2)
-        : Math.max(2, Math.min(window.devicePixelRatio || 1, 3));
+    const getRenderPixelRatio = () =>
+      Math.min(window.devicePixelRatio || 1, 2);
+
+    const onContextLost = (event: Event) => {
+      event.preventDefault();
+      setWebglFailed(true);
     };
 
     renderer.setPixelRatio(getRenderPixelRatio());
@@ -228,6 +229,7 @@ export function BscBuilding3D({ introDone }: BscBuilding3DProps) {
     renderer.domElement.style.display = "block";
     renderer.domElement.style.width = "100%";
     renderer.domElement.style.height = "100%";
+    renderer.domElement.addEventListener("webglcontextlost", onContextLost);
     container.appendChild(renderer.domElement);
 
     const scene = new THREE.Scene();
@@ -940,7 +942,9 @@ export function BscBuilding3D({ introDone }: BscBuilding3DProps) {
     scanPlane.rotation.x = Math.PI / 2;
 
     const scanBorderGeo = registerDisposable(
-      new THREE.EdgesGeometry(new THREE.BoxGeometry(8.2, 0.02, 5.8))
+      new THREE.EdgesGeometry(
+        registerDisposable(new THREE.BoxGeometry(8.2, 0.02, 5.8))
+      )
     );
     const scanBorderMat = registerDisposable(
       new THREE.LineBasicMaterial({
@@ -1034,14 +1038,15 @@ export function BscBuilding3D({ introDone }: BscBuilding3DProps) {
     };
     handleResize();
 
-    const resizeObserver = new ResizeObserver(handleResize);
-    resizeObserver.observe(container);
-
     let isVisibleInViewport = true;
     let isTabVisible = !document.hidden;
+    let resumeRenderLoop = () => {};
     const io = new IntersectionObserver(
       ([entry]) => {
         isVisibleInViewport = entry ? entry.isIntersecting : true;
+        if (isVisibleInViewport && isTabVisible) {
+          resumeRenderLoop();
+        }
       },
       { threshold: 0.05 }
     );
@@ -1049,6 +1054,9 @@ export function BscBuilding3D({ introDone }: BscBuilding3DProps) {
 
     const onVisibilityChange = () => {
       isTabVisible = !document.hidden;
+      if (isVisibleInViewport && isTabVisible) {
+        resumeRenderLoop();
+      }
     };
     document.addEventListener("visibilitychange", onVisibilityChange);
 
@@ -1193,19 +1201,32 @@ export function BscBuilding3D({ introDone }: BscBuilding3DProps) {
     };
 
     const animate = (nowMs: number) => {
-      rafId = window.requestAnimationFrame(animate);
       if (!isVisibleInViewport || !isTabVisible) {
+        rafId = 0;
         prevTimeMs = nowMs;
         return;
       }
+      rafId = window.requestAnimationFrame(animate);
       stepAndRender(nowMs);
+    };
+
+    resumeRenderLoop = () => {
+      if (
+        prefersReducedMotion ||
+        !isVisibleInViewport ||
+        !isTabVisible ||
+        rafId
+      ) {
+        return;
+      }
+      prevTimeMs = performance.now();
+      rafId = window.requestAnimationFrame(animate);
     };
 
     const onViewportResize = () => {
       handleResize();
       scheduleSingleRender();
     };
-    resizeObserver.disconnect();
     const reducedAwareResizeObserver = new ResizeObserver(onViewportResize);
     reducedAwareResizeObserver.observe(container);
 
@@ -1214,7 +1235,9 @@ export function BscBuilding3D({ introDone }: BscBuilding3DProps) {
       stepAndRender(performance.now());
     } else {
       requestRenderRef.current = null;
-      rafId = window.requestAnimationFrame(animate);
+      if (isVisibleInViewport && isTabVisible) {
+        rafId = window.requestAnimationFrame(animate);
+      }
     }
 
     return () => {
@@ -1224,6 +1247,7 @@ export function BscBuilding3D({ introDone }: BscBuilding3DProps) {
       io.disconnect();
       window.removeEventListener("scroll", onScroll);
       document.removeEventListener("visibilitychange", onVisibilityChange);
+      renderer.domElement.removeEventListener("webglcontextlost", onContextLost);
       if (renderer.domElement.parentNode === container) {
         container.removeChild(renderer.domElement);
       }
@@ -1282,7 +1306,7 @@ export function BscBuilding3D({ introDone }: BscBuilding3DProps) {
     return (
       <div className="w-full flex justify-center lg:justify-end">
         <img
-          src="/assets/bsc-blueprint.png"
+          src="/assets/bsc-blueprint.webp"
           alt="ภาพเส้นสายสถาปัตยกรรมอาคารศูนย์วิทยาศาสตร์ คณะวิทยาศาสตร์ ม.อ."
           loading="lazy"
           decoding="async"
@@ -1293,7 +1317,7 @@ export function BscBuilding3D({ introDone }: BscBuilding3DProps) {
   }
 
   return (
-    <div className="relative w-full h-[320px] sm:h-[440px] lg:h-[530px] flex flex-col">
+    <div className="relative w-full min-h-[350px] sm:h-[440px] lg:h-[530px] flex flex-col">
       {/* Top-Right Zoom +/- Controls (No wheel hijacking) */}
       <div className="absolute top-1 right-1 z-10 inline-flex border border-[var(--border-light)] bg-white/90 divide-x divide-black/15 backdrop-blur-sm">
         <button
@@ -1333,11 +1357,11 @@ export function BscBuilding3D({ introDone }: BscBuilding3DProps) {
       />
 
       {/* Compact Architectural HUD Control Bar */}
-      <div className="relative z-10 pt-2 flex flex-wrap items-center justify-center lg:justify-end gap-1.5">
+      <div className="relative z-10 pt-2 flex flex-nowrap overflow-x-auto no-scrollbar sm:flex-wrap sm:overflow-visible items-center justify-start sm:justify-center lg:justify-end gap-1.5">
         <div
           role="group"
           aria-label="สลับมุมกล้องด่วน"
-          className="inline-flex border border-[var(--border-light)] bg-[var(--bg-card)] divide-x divide-black/15"
+          className="inline-flex shrink-0 border border-[var(--border-light)] bg-[var(--bg-card)] divide-x divide-black/15"
         >
           {(Object.keys(CAMERA_PRESETS) as CameraPresetId[]).map((presetId) => {
             const active = activePreset === presetId;
@@ -1347,7 +1371,7 @@ export function BscBuilding3D({ introDone }: BscBuilding3DProps) {
                 type="button"
                 aria-pressed={active}
                 onClick={() => handleSelectPreset(presetId)}
-                className={`min-h-[40px] sm:min-h-[38px] px-2.5 py-1.5 font-display text-xs transition-colors duration-150 ${
+                className={`min-h-[44px] sm:min-h-[38px] px-2.5 py-1.5 font-display text-xs whitespace-nowrap transition-colors duration-150 ${
                   active
                     ? "bg-[var(--bg-ink)] text-[var(--accent)] font-semibold"
                     : "text-[var(--ink-primary)] hover:bg-[var(--bg-paper)]"
@@ -1363,7 +1387,7 @@ export function BscBuilding3D({ introDone }: BscBuilding3DProps) {
           type="button"
           aria-pressed={exploded}
           onClick={() => setExploded((prev) => !prev)}
-          className={`inline-flex min-h-[40px] sm:min-h-[38px] items-center gap-1.5 border px-3 py-1.5 font-display text-xs font-medium active:scale-[0.97] transition-[transform,background-color,color,border-color] duration-150 ${
+          className={`inline-flex shrink-0 whitespace-nowrap min-h-[44px] sm:min-h-[38px] items-center gap-1.5 border px-3 py-1.5 font-display text-xs font-medium active:scale-[0.97] transition-[transform,background-color,color,border-color] duration-150 ${
             exploded
               ? "border-[var(--ink-primary)] bg-[var(--accent)] text-[var(--ink-primary)] font-semibold"
               : "border-[var(--border-light)] bg-[var(--bg-card)] text-[var(--ink-primary)] hover:border-[var(--ink-primary)]"
@@ -1377,7 +1401,7 @@ export function BscBuilding3D({ introDone }: BscBuilding3DProps) {
           type="button"
           aria-pressed={wireframeMode}
           onClick={() => setWireframeMode((prev) => !prev)}
-          className={`inline-flex min-h-[40px] sm:min-h-[38px] items-center gap-1.5 border px-3 py-1.5 font-display text-xs font-medium active:scale-[0.97] transition-[transform,background-color,color,border-color] duration-150 ${
+          className={`inline-flex shrink-0 whitespace-nowrap min-h-[44px] sm:min-h-[38px] items-center gap-1.5 border px-3 py-1.5 font-display text-xs font-medium active:scale-[0.97] transition-[transform,background-color,color,border-color] duration-150 ${
             wireframeMode
               ? "border-[var(--ink-primary)] bg-[var(--bg-ink)] text-[var(--accent)] font-semibold"
               : "border-[var(--border-light)] bg-[var(--bg-card)] text-[var(--ink-primary)] hover:border-[var(--ink-primary)]"
@@ -1392,7 +1416,7 @@ export function BscBuilding3D({ introDone }: BscBuilding3DProps) {
           onClick={handleResetView}
           aria-label="รีเซ็ตมุมมอง"
           title="รีเซ็ตมุมมอง"
-          className="inline-flex min-h-[40px] sm:min-h-[38px] items-center gap-1.5 border border-[var(--border-light)] bg-[var(--bg-card)] px-2.5 py-1.5 font-display text-xs font-medium text-[var(--ink-secondary)] hover:border-[var(--ink-primary)] hover:text-[var(--ink-primary)] active:scale-[0.97] transition-[transform,border-color,color] duration-150"
+          className="inline-flex shrink-0 min-h-[44px] min-w-[44px] sm:min-h-[38px] sm:min-w-0 items-center justify-center gap-1.5 border border-[var(--border-light)] bg-[var(--bg-card)] px-2.5 py-1.5 font-display text-xs font-medium text-[var(--ink-secondary)] hover:border-[var(--ink-primary)] hover:text-[var(--ink-primary)] active:scale-[0.97] transition-[transform,border-color,color] duration-150"
         >
           <RotateCcw className="h-3.5 w-3.5" />
           <span className="hidden sm:inline">รีเซ็ต</span>

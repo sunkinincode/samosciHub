@@ -96,7 +96,6 @@ async function writeDb(nextDb: HubDatabase): Promise<HubDatabase> {
     await kv.put(KV_HUB_DATA_KEY, JSON.stringify(payload));
     return payload;
   }
-
   await fs.mkdir(DATA_DIR, { recursive: true });
   const tempFile = `${DB_FILE}.tmp`;
   await fs.writeFile(tempFile, JSON.stringify(payload, null, 2), "utf8");
@@ -111,10 +110,6 @@ function enqueueWrite<T>(task: () => Promise<T>): Promise<T> {
     () => undefined
   );
   return next;
-}
-
-export async function saveDb(nextDb: HubDatabase): Promise<HubDatabase> {
-  return enqueueWrite(() => writeDb(nextDb));
 }
 
 export async function updateDb(

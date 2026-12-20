@@ -5,6 +5,7 @@ node_modules
 .wrangler
 out
 next-env.d.ts
+*.tsbuildinfo
 
 # OS & logs
 .DS_Store
